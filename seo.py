@@ -319,7 +319,7 @@ def card(headline, split=None, n=0, blind="", sub="", host="", counts=True, art=
 # ---------------------------------------------------------------- weekly election card ("Nedelja u medijima")
 
 MON = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"]
-RACE_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b"]   # same as the election page (IZ_INK)
+RACE_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00"]   # same as the election page (IZ_INK)
 
 
 def _clanak(n):
@@ -356,7 +356,7 @@ def week_card(election, tall=True, host=""):
     grand = sum(r[2] for r in rows)
     rows.sort(key=lambda r: -r[2])
     ids = [r[4] for r in rows]
-    ink = {c["id"]: RACE_INK[k % 4] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
+    ink = {c["id"]: RACE_INK[k % 5] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
     d0, d1 = days[0]["d"], days[-1]["d"]
     rng = lambda iso: f"{int(iso[8:10])}. {MON[int(iso[5:7]) - 1]}"
     W, H = (1080, 1350) if tall else (1200, 630)
@@ -385,7 +385,7 @@ def week_card(election, tall=True, host=""):
         t = f"{round(n / max(1, grand) * 100)}%"
         f = _font("Bold", 30 if tall else 24)
         if d.textlength(t, font=f) < w - 12:
-            d.text((x + (w - d.textlength(t, font=f)) / 2, y + (bh - 30) / 2 - 3), t, font=f, fill="#141a22" if col in (RACE_INK[0], RACE_INK[2]) else "#ffffff")
+            d.text((x + (w - d.textlength(t, font=f)) / 2, y + (bh - 30) / 2 - 3), t, font=f, fill="#141a22" if col in (RACE_INK[0], RACE_INK[2], RACE_INK[4]) else "#ffffff")
         x += w + gap
     d.text((X, y + bh + 12), "udeo u svim pominjanjima kandidata", font=_font("Regular", 24 if tall else 20), fill="#8a95a5")
     y += bh + (70 if tall else 50)
@@ -407,16 +407,17 @@ def week_card(election, tall=True, host=""):
         t = f"{n} {_clanak(n)}"
         fr = _font("Regular", 34 if tall else 24)
         d.text((X + bw - d.textlength(t, font=fr), y + (6 if tall else 3)), t, font=fr, fill="#cfd6df")
-        by_y = y + ((100 if face else 64) if tall else (44 if face else 40))
+        by_y = y + ((100 if face else 64) if tall else ((44 if rh >= 70 else 40) if face else 40))
+        bt = 28 if tall else (16 if rh >= 70 else 12)
         full = round(bw * n / mx)
         xx = X
         parts = [(by[k], COLOR[k]) for k in camps if by[k]]
         tot = sum(v for v, _ in parts) or 1
         for j, (v, col) in enumerate(parts):
             w = round(full * v / tot) if j < len(parts) - 1 else X + full - xx
-            d.rectangle((xx, by_y, xx + max(1, w) - 1, by_y + (28 if tall else 16)), fill=col)
+            d.rectangle((xx, by_y, xx + max(1, w) - 1, by_y + bt), fill=col)
             xx += w
-        if tall:
+        if tall and rh >= 170:
             f = _font("Regular", 26)
             lab = "  ·  ".join(f"{by[k]} {FORMS[k][2] if k in ('pro_government', 'critical') else FORMS[k][2]}" for k in ("pro_government", "critical") if by[k])
             rest = sum(by[k] for k in ("public", "mixed", "international"))
