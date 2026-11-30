@@ -785,7 +785,8 @@
     if (!C.length || !days.length) return head + `<p class="meta" style="margin:24px 0 60px">Merenje je tek počelo. Prvi podaci se pojavljuju posle prve cele dnevne serije.</p></main>${footer()}`;
     // 1. race for attention: one bar, share of all mentions
     const race = `<section class="iz-race" aria-label="Udeo pominjanja"><div class="sec-head"><h2>Trka za pažnju</h2><span class="meta">udeo u svim pominjanjima kandidata, od ${fmtD(days[0].d)}</span></div>
-      <div class="iz-rbar" role="img">${C.map((c, i) => { const n = tot(c.id); return n ? `<span style="flex:${n};background:${INK[i % 4]};color:${i % 4 < 2 ? "#fff" : "#121212"}" title="${esc(c.name)}: ${n}"><b>${grand ? Math.round(n / grand * 100) : 0}%</b> ${esc(c.short)}</span>` : ""; }).join("")}</div>
+      <div class="iz-rbar" role="img">${C.map((c, i) => { const n = tot(c.id); return n ? `<span style="flex:${n};background:${INK[i % 4]};color:${i % 4 < 2 ? "#fff" : "#121212"}" title="${esc(c.name)}: ${n}">${n / grand >= .14 ? `<b>${Math.round(n / grand * 100)}%</b> ${esc(c.short)}` : ""}</span>` : ""; }).join("")}</div>
+      <ul class="iz-rleg">${C.map((c, i) => { const n = tot(c.id); return n ? `<li><i style="background:${INK[i % 4]}"></i>${esc(c.short)} <b>${grand ? Math.round(n / grand * 100) : 0}%</b></li>` : ""; }).join("")}</ul>
       <p class="meta iz-cardlink">Kartica nedelje za deljenje: <a href="og/izbori-nedelja.png" target="_blank" rel="noopener">za Instagram i Threads</a> · <a href="og/izbori-nedelja-x.png" target="_blank" rel="noopener">za X i Facebook</a></p></section>`;
     // 2. one small column chart per candidate (own scale, so a single big spike does not flatten the others)
     const n = days.length, W = 200, H = 64, bw = W / n;
