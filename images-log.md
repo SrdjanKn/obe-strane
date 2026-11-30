@@ -67,3 +67,5 @@ Still to record for each portrait: the source photo and its licence (see the ope
 Added 2026-11-27: saicic (Radomir Saičić, name confirmed by the user; user-supplied generated art; source photo and licence not recorded).
 
 Added 2026-11-28: karic (Bogoljub Karić), nestorovic (Branimir Nestorović), pavlovic (Branko Pavlović); user-supplied generated art, names taken from the file names the user gave; source photo and licence not recorded.
+
+Updated 2026-11-30: vucic now uses one new user-supplied generated portrait (vucic-1; vucic-2 removed). Added sarovic (Nemanja Šarović, name from the user's Istinomer link); user-supplied generated art; source photo and licence not recorded.
