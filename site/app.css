@@ -9,6 +9,7 @@
   --w:1280px;
 }
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 var(--serif);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 a:hover .hl,a.hl:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
@@ -601,7 +602,7 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 .tk-dot{width:7px;height:7px;border-radius:50%;flex:none}
 .util .u-stats{color:var(--ink3)}
 @media (prefers-reduced-motion:reduce){.tk-track{animation:none}.tk-win{overflow-x:auto}.tk-dup{display:none}.tk-live{animation:none}}
-@media (max-width:760px){.tk{margin-top:0}.tk-in{padding-left:16px;padding-right:0}.tk-lab{font-size:11px;padding-right:10px}.tk-i{font-size:13.5px;padding:0 16px}}
+@media (max-width:760px){.tk{margin-top:0}.tk-in{padding-left:16px;padding-right:0}.tk-lab{font-size:11px;padding-right:10px}.tk-i{font-size:13px;padding:0 14px}}
 @media (max-width:1080px){.util .u-stats{display:none}}
 .prose-page .page-p{max-width:760px}
 .pp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
