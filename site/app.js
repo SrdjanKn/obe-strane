@@ -768,6 +768,17 @@
   }
 
   // ---- izbori: ko o kome piše
+  const IZ_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b"];
+  // election page motion: each .iz-anim section plays once when it scrolls into view; numbers count up
+  function izAnim() {
+    const secs = document.querySelectorAll(".iz-anim"), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || !("IntersectionObserver" in window)) { secs.forEach(el => el.classList.add("on")); return; }
+    secs.forEach(el => el.querySelectorAll("[data-count]").forEach(x => { x.textContent = "0"; }));
+    const go = el => { el.classList.add("on"); el.querySelectorAll("[data-count]").forEach((x, k) => { const end = +x.dataset.count, t0 = performance.now() + k * 70, dur = 1100;
+      const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / dur)); x.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { go(e.target); io.unobserve(e.target); } }), {threshold: .2});
+    secs.forEach(el => io.observe(el));
+  }
   function izboriPage() {
     const E = D.election || {candidates: [], days: []}, C = E.candidates || [];
     const called = (E.election || {}).called || "2026-11-27";
@@ -778,25 +789,28 @@
     const sum = (cand, camp, i) => days.reduce((n, d) => n + ((((d.c[cand] || {})[camp]) || [0, 0])[i]), 0);
     const tot = (cand, i = 1) => camps.reduce((n, k) => n + sum(cand, k, i), 0);
     const grand = C.reduce((n, c) => n + tot(c.id), 0);
-    // candidates get ink tints and dash patterns, not party colours: the camp colours are reserved for outlet groups
-    const INK = ["#121212", "#5a5f66", "#9aa0a8", "#c7b9a0"], DASH = ["", "6 3", "2 3", "10 3 2 3"];
+    // candidate colours follow list order, not parties; red, blue, purple, grey and teal stay reserved for outlet groups
+    const INK = IZ_INK;
     const head = `${compactHeader()}<main class="wrap iz"><h1 class="page-h">Izbori 2026: ko o kome piše</h1>
       <p class="page-p">Predsednički izbori su 27. decembra 2026. Svakog dana brojimo koliko medija piše o kojem kandidatu, koje strane to rade i šta kandidati kažu. Bez anketa, bez prognoza i bez preporuka za koga glasati.</p>`;
     if (!C.length || !days.length) return head + `<p class="meta" style="margin:24px 0 60px">Merenje je tek počelo. Prvi podaci se pojavljuju posle prve cele dnevne serije.</p></main>${footer()}`;
-    // 1. race for attention: one bar, share of all mentions
-    const race = `<section class="iz-race" aria-label="Udeo pominjanja"><div class="sec-head"><h2>Trka za pažnju</h2><span class="meta">udeo u svim pominjanjima kandidata, od ${fmtD(days[0].d)}</span></div>
-      <div class="iz-rbar" role="img">${C.map((c, i) => { const n = tot(c.id); return n ? `<span style="flex:${n};background:${INK[i % 4]};color:${i % 4 < 2 ? "#fff" : "#121212"}" title="${esc(c.name)}: ${n}">${n / grand >= .14 ? `<b>${Math.round(n / grand * 100)}%</b> ${esc(c.short)}` : ""}</span>` : ""; }).join("")}</div>
-      <ul class="iz-rleg">${C.map((c, i) => { const n = tot(c.id); return n ? `<li><i style="background:${INK[i % 4]}"></i>${esc(c.short)} <b>${grand ? Math.round(n / grand * 100) : 0}%</b></li>` : ""; }).join("")}</ul>
+    // 1. race for attention: one row per candidate, bar length relative to the leader, animated in
+    const ranked = C.map((c, i) => ({c, i, n: tot(c.id)})).sort((a, b) => b.n - a.n), lead = Math.max(1, ranked[0].n);
+    const race = `<section class="iz-race iz-anim" aria-label="Udeo pominjanja"><div class="sec-head"><h2>Trka za pažnju</h2><span class="meta">udeo u svim pominjanjima kandidata, od ${fmtD(days[0].d)}</span></div>
+      <div class="iz-rows">${ranked.map(({c, i, n}, r) => `<div class="iz-row" style="--c:${INK[i % 4]};--w:${Math.max(n ? 2 : 0, n / lead * 100).toFixed(1)}%;--d:${r * 140}ms">
+        <img class="iz-av" src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy">
+        <div><div class="iz-rtop"><b>${esc(c.name)}</b><span><b class="iz-pct"><span data-count="${grand ? Math.round(n / grand * 100) : 0}">${grand ? Math.round(n / grand * 100) : 0}</span>%</b> <span class="meta"><span data-count="${n}">${n}</span> ${n === 1 ? "članak" : "članaka"}</span></span></div>
+        <div class="iz-track"><span class="iz-fill"></span></div></div></div>`).join("")}</div>
       <p class="meta iz-cardlink">Kartica nedelje za deljenje: <a href="og/izbori-nedelja.png" target="_blank" rel="noopener">za Instagram i Threads</a> · <a href="og/izbori-nedelja-x.png" target="_blank" rel="noopener">za X i Facebook</a></p></section>`;
     // 2. one small column chart per candidate (own scale, so a single big spike does not flatten the others)
-    const n = days.length, W = 200, H = 64, bw = W / n;
+    const n = days.length, W = 200, H = 84, bw = W / n;
     const series = C.map(c => days.map(d => camps.reduce((a, k) => a + (((d.c[c.id] || {})[k] || [0, 0])[1]), 0)));
     const minis = C.map((c, ci) => { const v = series[ci], m = Math.max(1, ...v), pk = v.indexOf(m), total = v.reduce((a, b) => a + b, 0);
-      const bars = v.map((a, i) => { const h = a ? Math.max(2, a / m * (H - 14)) : 0; return `<rect x="${(i * bw + 1).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${INK[ci % 4]}" opacity="${i === pk ? 1 : .55}"><title>${fmtD(days[i].d)}: ${a}</title></rect>`; }).join("");
+      const bars = v.map((a, i) => { const h = a ? Math.max(3, a / m * (H - 20)) : 0; return `<rect class="iz-col" style="--d:${ci * 90 + i * 55}ms" x="${(i * bw + 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${INK[ci % 4]}" opacity="${i === pk ? 1 : .45}"><title>${fmtD(days[i].d)}: ${a}</title></rect>${i === pk ? `<text class="iz-pk" style="--d:${ci * 90 + n * 55 + 200}ms" x="${(i * bw + bw / 2).toFixed(1)}" y="${(H - h - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#121212">${a}</text>` : ""}`; }).join("");
       return `<div class="iz-mini"><h3><i style="background:${INK[ci % 4]}"></i>${esc(c.short)}</h3>
-        <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(c.name)}: članaka po danima, najviše ${m} dana ${fmtD(days[pk].d)}"><line x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}" stroke="#c9ced4"/>${bars}</svg>
+        <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(c.name)}: članaka po danima, najviše ${m} dana ${fmtD(days[pk].d)}"><line x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}" stroke="#d9dce1"/>${bars}</svg>
         <p class="meta">najviše <b>${m}</b> (${fmtD(days[pk].d)}), ukupno ${total}</p></div>`; }).join("");
-    const trend = `<section><div class="sec-head"><h2>Dan za danom</h2><span class="meta">${fmtD(days[0].d)} – ${fmtD(days[n - 1].d)}</span></div>
+    const trend = `<section class="iz-anim"><div class="sec-head"><h2>Dan za danom</h2><span class="meta">${fmtD(days[0].d)} – ${fmtD(days[n - 1].d)}</span></div>
       <p class="meta iz-how">Svaki stubić je jedan dan. Visina je broj članaka koji taj dan pominju kandidata. Skala je posebna za svakog kandidata, pa se vidi kada je ko bio u vestima; za poređenje među kandidatima gledajte traku iznad.</p>
       <div class="iz-minis">${minis}</div></section>`;
     // 3. candidate cards with the newest headline from each side
@@ -812,9 +826,13 @@
     // 4. heatmap: who writes about whom
     const O = E.outlets || {}, order = Object.keys(O).filter(s => src(s) && src(s).name).map(s => [s, C.reduce((a, c) => a + (O[s][c.id] || 0), 0)]).filter(r => r[1]).sort((a, b) => camps.indexOf(src(a[0]).camp) - camps.indexOf(src(b[0]).camp) || b[1] - a[1]).slice(0, 30);
     const cellMax = Math.max(1, ...order.flatMap(([s]) => C.map(c => O[s][c.id] || 0)));
-    const heat = order.length ? `<section><div class="sec-head"><h2>Ko o kome piše</h2><span class="meta">članaka po mediju, od ${fmtD(days[0].d)}</span></div>
-      <div class="iz-heat" style="--cols:${C.length}"><div class="iz-hh"></div>${C.map(c => `<div class="iz-hh">${esc(c.short)}</div>`).join("")}
-      ${order.map(([s]) => `<div class="iz-hr"><i style="background:${VAR[src(s).camp]}"></i>${esc(src(s).name)}</div>${C.map(c => { const v = O[s][c.id] || 0; return `<div class="iz-hc" style="background:rgba(18,18,18,${v ? (0.08 + 0.72 * v / cellMax).toFixed(2) : 0});color:${v / cellMax > .45 ? "#fff" : "#121212"}">${v || ""}</div>`; }).join("")}`).join("")}</div></section>` : "";
+    const groups = camps.map(k => [k, order.filter(([sid]) => src(sid).camp === k)]).filter(g => g[1].length);
+    let row = 0;
+    const dot = (v, ci) => v ? `<div class="iz-bc"><span class="iz-dot" style="--c:${INK[ci % 4]};--s:${(8 + 30 * Math.sqrt(v / cellMax)).toFixed(0)}px;--d:${Math.min(row, 24) * 35 + ci * 60}ms"></span><em>${v}</em></div>` : `<div class="iz-bc iz-0"></div>`;
+    const heat = order.length ? `<section class="iz-anim"><div class="sec-head"><h2>Ko o kome piše</h2><span class="meta">članaka po mediju, od ${fmtD(days[0].d)}</span></div>
+      <p class="meta iz-how">Veći krug znači više članaka tog medija o kandidatu. Mediji su složeni po grupama, kao na ostatku sajta.</p>
+      <div class="iz-mx" style="--cols:${C.length}"><div></div>${C.map((c, ci) => `<div class="iz-mh"><img src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" style="--c:${INK[ci % 4]}"><span>${esc(c.short)}</span></div>`).join("")}
+      ${groups.map(([k, rows]) => `<div class="iz-gh" style="--g:${VAR[k]}">${esc(cl(k))}</div>${rows.map(([sid]) => { row++; return `<div class="iz-mr">${esc(src(sid).name)}</div>${C.map((c, ci) => dot(O[sid][c.id] || 0, ci)).join("")}`; }).join("")}`).join("")}</div></section>` : "";
     // 5. quotes
     const shortFold = C.map(c => [c.id, fold(toLat(c.short))]);
     const qs = D.stories.flatMap(storyQuotes).filter(q => { const w = fold(toLat(q.who)); return shortFold.some(([, f]) => w.includes(f)); }).sort((a, b) => b.n - a.n).slice(0, 6);
@@ -1218,6 +1236,7 @@
       : page === "izvori" ? sources() : page === "izvor" ? outletPage(arg) : page === "pretraga" ? search(arg)
       : page === "o-nama" ? about() : page === "sacuvano" ? savedPage() : page === "brifing" ? briefingPage() : page === "tema" ? topicPage(arg)
       : page === "moja-ishrana" ? dietPage() : page === "proveri" ? checkPage(arg) : page === "ton" ? tonePage() : page === "izbori" ? izboriPage() : page === "reci" ? wordsPage() : page === "citati" ? quotesPage(arg) : page === "podkasti" ? podcastsPage(arg) : page === "za-medije" ? forPublishers() : page === "najrazlicitije" ? spinPage() : home();
+    if (page === "izbori") izAnim();
     // a story opened inside the app gets its real address (vest/<id>/), so a copied link shows that story's preview card
     if ((page === "vest" || page === "izbori") && location.hash && history.replaceState) { try {
       const clean = shareUrl();

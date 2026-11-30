@@ -319,7 +319,7 @@ def card(headline, split=None, n=0, blind="", sub="", host="", counts=True, art=
 # ---------------------------------------------------------------- weekly election card ("Nedelja u medijima")
 
 MON = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"]
-RACE_INK = ["#ffffff", "#c3cad4", "#8a95a5", "#56606f"]
+RACE_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b"]   # same as the election page (IZ_INK)
 
 
 def _clanak(n):
@@ -356,6 +356,7 @@ def week_card(election, tall=True, host=""):
     grand = sum(r[2] for r in rows)
     rows.sort(key=lambda r: -r[2])
     ids = [r[4] for r in rows]
+    ink = {c["id"]: RACE_INK[k % 4] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
     d0, d1 = days[0]["d"], days[-1]["d"]
     rng = lambda iso: f"{int(iso[8:10])}. {MON[int(iso[5:7]) - 1]}"
     W, H = (1080, 1350) if tall else (1200, 630)
@@ -379,12 +380,12 @@ def week_card(election, tall=True, host=""):
     usable = bw - gap * max(0, len(live) - 1)
     for i, (short, _, n, _, _c) in enumerate(live):
         w = round(usable * n / max(1, grand)) if i < len(live) - 1 else X + bw - x
-        col = RACE_INK[i % 4]
+        col = ink[_c]
         d.rounded_rectangle((x, y, x + w - 1, y + bh), radius=6, fill=col)
         t = f"{round(n / max(1, grand) * 100)}%"
         f = _font("Bold", 30 if tall else 24)
         if d.textlength(t, font=f) < w - 12:
-            d.text((x + (w - d.textlength(t, font=f)) / 2, y + (bh - 30) / 2 - 3), t, font=f, fill="#141a22" if i % 4 < 2 else "#ffffff")
+            d.text((x + (w - d.textlength(t, font=f)) / 2, y + (bh - 30) / 2 - 3), t, font=f, fill="#141a22" if col in (RACE_INK[0], RACE_INK[2]) else "#ffffff")
         x += w + gap
     d.text((X, y + bh + 12), "udeo u svim pominjanjima kandidata", font=_font("Regular", 24 if tall else 20), fill="#8a95a5")
     y += bh + (70 if tall else 50)
@@ -401,7 +402,7 @@ def week_card(election, tall=True, host=""):
         off = (tw + 20) if face else 0
         dot = 22 if tall else 14                      # same tint as this candidate's piece of the share bar above
         if n:
-            d.ellipse((X + off, y + (16 if tall else 9), X + off + dot, y + (16 if tall else 9) + dot), fill=RACE_INK[ri % 4])
+            d.ellipse((X + off, y + (16 if tall else 9), X + off + dot, y + (16 if tall else 9) + dot), fill=ink[_cid])
         d.text((X + off + dot + 14, y), name, font=fn_, fill="#ffffff")
         t = f"{n} {_clanak(n)}"
         fr = _font("Regular", 34 if tall else 24)
@@ -427,9 +428,9 @@ def week_card(election, tall=True, host=""):
     fy = H - (96 if tall else 40)
     if tall:
         d.text((X, fy), "Broj članaka koji u naslovu ili uvodu pominju kandidata. Grupe medija kao na obestrane.rs.", font=_font("Regular", 24), fill="#8a95a5")
-        d.text((X, fy + 38), f"{host}/#/izbori", font=_font("Bold", 28), fill="#cfd6df")
+        d.text((X, fy + 38), f"{host}/izbori/", font=_font("Bold", 28), fill="#cfd6df")
     else:
-        t = f"{host}/#/izbori"
+        t = f"{host}/izbori/"
         d.text((W - X - d.textlength(t, font=_font("Bold", 24)), H - 52), t, font=_font("Bold", 24), fill="#cfd6df")
     buf = io.BytesIO()
     img.quantize(colors=96, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(buf, "PNG", optimize=True)
