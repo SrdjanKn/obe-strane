@@ -743,7 +743,10 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 @media(max-width:600px){.iz-row{grid-template-columns:46px 1fr;gap:12px}.iz-av{width:46px;height:46px}.iz-pct{font-size:20px}.iz-rtop{font-size:15px}.iz-mx{grid-template-columns:minmax(96px,1.2fr) repeat(var(--cols),minmax(52px,1fr));font-size:12px}.iz-mh img{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.iz-fill,.iz-col,.iz-pk,.iz-dot{transition:none}}
 .iz-src{display:flex;align-items:center;gap:7px;margin:0 0 3px}.iz-src .lg{flex:none}
-/* coverage ribbons: every segment is a fully rounded pill, also the dashed "missing side" ones */
-.bar,.dt-bar,.st-bar{border-radius:999px;background:transparent;overflow:visible;gap:3px}
-.bar i,.dt-bar i,.st-bar i,.sil .gone,.bd-gone{border-radius:999px}
-.pf-bar,.pf-bar i{border-radius:999px}
+/* coverage ribbons: one continuous pill, no gaps; only the two outer ends are round */
+.bar,.dt-bar,.st-bar{gap:0;border-radius:999px;background:#ececec}
+.bar{height:10px}
+.bar i,.dt-bar i,.st-bar i,.sil .gone,.bd-gone{border-radius:0}
+.bar>:first-child,.dt-bar>:first-child,.st-bar>:first-child{border-top-left-radius:999px;border-bottom-left-radius:999px}
+.bar>:last-child,.dt-bar>:last-child,.st-bar>:last-child{border-top-right-radius:999px;border-bottom-right-radius:999px}
+.pf-bar{height:10px;border-radius:999px}.pf-bar i{border-radius:999px}
