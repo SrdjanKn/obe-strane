@@ -815,8 +815,8 @@
       <div class="iz-minis">${minis}</div></section>`;
     // 3. candidate cards with the newest headline from each side
     const recent = E.recent || [];
-    const side = (cand, camp) => recent.filter(r => r.c.includes(cand) && camp === (src(r.s).camp)).slice(0, 2)
-      .map(r => `<a class="iz-hl" ${out(r.u, r.s)}><span class="meta">${esc(src(r.s).name)}</span><div>${esc(r.t)}</div></a>`).join("") || `<p class="meta">Nema naslova u ovom periodu.</p>`;
+    const side = (cand, camp) => { const seen = new Set(); return recent.filter(r => r.c.includes(cand) && camp === (src(r.s).camp) && !seen.has(fold(r.t)) && seen.add(fold(r.t))).slice(0, 2)
+      .map(r => `<a class="iz-hl" ${out(r.u, r.s)}><span class="iz-src">${logo(r.s, 20)}<span class="meta">${esc(src(r.s).name)}</span></span><div>${esc(r.t)}</div></a>`).join("") || `<p class="meta">Nema naslova u ovom periodu.</p>`; };
     const bar = cand => `<div class="iz-bar" role="img" aria-label="Podela po grupama medija">${camps.map(k => { const v = sum(cand, k, 1); return v ? `<span style="flex:${v};background:${VAR[k]}" title="${esc(cl(k))}: ${v}"></span>` : ""; }).join("")}</div>`;
     const cards = C.map((c, ci) => { const v = tot(c.id), vt = tot(c.id, 0);
       return `<article class="iz-card"><img class="iz-face" src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><h3><i style="background:${INK[ci % 4]}"></i>${esc(c.name)}</h3><p class="meta">${esc(c.nominator || "")}</p>
