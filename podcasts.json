@@ -1,6 +1,9 @@
 {
   "_note": "Podcasts and talk shows shown on the site. camp: the side label shown next to the show (same keys as sources.json, or 'independent'). feed: RSS/Atom URL; itunes: Apple Podcasts id, used to look the feed up.",
   "shows": [
+    {"id": "dasko-mladja", "name": "Daško i Mlađa", "by": "Alarm · Daško i Mlađa", "camp": "independent",
+     "home": "https://podcast.daskoimladja.com/categories.php?cat=podcasti_bez_muzike",
+     "feed": "https://podcast.daskoimladja.com/external.php?name=RSS"},
     {"id": "radar-nova", "name": "Radar", "by": "Nova", "camp": "critical",
      "home": "https://www.youtube.com/playlist?list=PLD-J4DyIAqFDGDa1r-4Ev_v-pHBSSQ3JT",
      "feed": "https://www.youtube.com/feeds/videos.xml?playlist_id=PLD-J4DyIAqFDGDa1r-4Ev_v-pHBSSQ3JT"},
