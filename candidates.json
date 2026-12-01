@@ -71,6 +71,20 @@
     "\\bsarovic\\w*"
    ],
    "context": "predsedni|kandidat|izbor|trk|trci|trku|potpis|ljubav,? vera"
+  },
+  {
+   "id": "mihajlovic",
+   "name": "Zorana Mihajlović",
+   "short": "Mihajlović",
+   "nominator": "Pokret Uvek za Srbiju",
+   "status": "announced",
+   "name_only": [
+    "\\bzoran\\w*\\s+mihajlovic\\w*"
+   ],
+   "needs_context": [
+    "\\bmihajlovic\\w*"
+   ],
+   "context": "predsedni|kandidat|izbor|trk|trci|trku|potpis|uvek za srbiju"
   }
  ]
 }

@@ -18,7 +18,7 @@
     ["zelenski", /Zelensk/u], ["putin", /Putin/u], ["tramp", /Tramp(?![\p{L}]*\s*(?:tower))/u], ["dodik", /Dodik/u],
     ["vucevic", /Vučević/u], ["bakic", /Jov\p{L}*\s+Baki[ćc]/u], ["jovanovic", /Miloš\p{L}*\s+Jovanovi[ćc]/u],
     ["brnabic", /Brnabi[ćc]/u], ["sapic", /Šapić/u], ["radoicic", /Radoi[čc]i[ćc]/u],
-    ["djukanovic", /Vladimir\p{L}*\s+Đukanovi[ćc]/u], ["radic", /Aleksandar\p{L}*\s+Radi[ćc]/u], ["saicic", /Radomir\p{L}*\s+Sai[čc]i[ćc]|\bSaičić/u], ["karic", /Bogoljub\p{L}*\s+Kari[ćc]/u], ["nestorovic", /Nestorovi[ćc]/u], ["pavlovic", /Branko\p{L}*\s+Pavlovi[ćc]/u], ["vucicevic", /Vučićević/u, 2], ["cupic", /Čupić/u], ["vucic", /Vučić(?!ević)/u, 1], ["sarovic", /Nemanj\p{L}*\s+Šarovi[ćc]|\bŠarovi[ćc]/u]];
+    ["djukanovic", /Vladimir\p{L}*\s+Đukanovi[ćc]/u], ["radic", /Aleksandar\p{L}*\s+Radi[ćc]/u], ["saicic", /Radomir\p{L}*\s+Sai[čc]i[ćc]|\bSaičić/u], ["karic", /Bogoljub\p{L}*\s+Kari[ćc]/u], ["nestorovic", /Nestorovi[ćc]/u], ["pavlovic", /Branko\p{L}*\s+Pavlovi[ćc]/u], ["vucicevic", /Vučićević/u, 2], ["cupic", /Čupić/u], ["vucic", /Vučić(?!ević)/u, 1], ["mihajlovic", /Zoran\p{L}*\s+Mihajlovi[ćc]/u], ["sarovic", /Nemanj\p{L}*\s+Šarovi[ćc]|\bŠarovi[ćc]/u]];
   const personArt = x => {
     const h = x.headline || ""; let best = null;
     for (const [k, re, n] of PEOPLE) { const m = re.exec(h); if (m && (!best || m.index < best.i)) best = {i: m.index, k, n}; }
@@ -768,7 +768,7 @@
   }
 
   // ---- izbori: ko o kome piše
-  const IZ_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00"];
+  const IZ_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00", "#2b2b2b"];
   // election page motion: each .iz-anim section plays once when it scrolls into view; numbers count up
   function izAnim() {
     const secs = document.querySelectorAll(".iz-anim"), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -797,7 +797,7 @@
     // 1. race for attention: one row per candidate, bar length relative to the leader, animated in
     const ranked = C.map((c, i) => ({c, i, n: tot(c.id)})).sort((a, b) => b.n - a.n), lead = Math.max(1, ranked[0].n);
     const race = `<section class="iz-race iz-anim" aria-label="Udeo pominjanja"><div class="sec-head"><h2>Trka za pažnju</h2><span class="meta">udeo u svim pominjanjima kandidata, od ${fmtD(days[0].d)}</span></div>
-      <div class="iz-rows">${ranked.map(({c, i, n}, r) => `<div class="iz-row" style="--c:${INK[i % 5]};--w:${Math.max(n ? 2 : 0, n / lead * 100).toFixed(1)}%;--d:${r * 140}ms">
+      <div class="iz-rows">${ranked.map(({c, i, n}, r) => `<div class="iz-row" style="--c:${INK[i % 6]};--w:${Math.max(n ? 2 : 0, n / lead * 100).toFixed(1)}%;--d:${r * 140}ms">
         <img class="iz-av" src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy">
         <div><div class="iz-rtop"><b>${esc(c.name)}</b><span><b class="iz-pct"><span data-count="${grand ? Math.round(n / grand * 100) : 0}">${grand ? Math.round(n / grand * 100) : 0}</span>%</b> <span class="meta"><span data-count="${n}">${n}</span> ${n === 1 ? "članak" : "članaka"}</span></span></div>
         <div class="iz-track"><span class="iz-fill"></span></div></div></div>`).join("")}</div>
@@ -806,8 +806,8 @@
     const n = days.length, W = 200, H = 84, bw = W / n;
     const series = C.map(c => days.map(d => camps.reduce((a, k) => a + (((d.c[c.id] || {})[k] || [0, 0])[1]), 0)));
     const minis = C.map((c, ci) => { const v = series[ci], m = Math.max(1, ...v), pk = v.indexOf(m), total = v.reduce((a, b) => a + b, 0);
-      const bars = v.map((a, i) => { const h = a ? Math.max(3, a / m * (H - 20)) : 0; return `<rect class="iz-col" style="--d:${ci * 90 + i * 55}ms" x="${(i * bw + 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${INK[ci % 5]}" opacity="${i === pk ? 1 : .45}"><title>${fmtD(days[i].d)}: ${a}</title></rect>${i === pk ? `<text class="iz-pk" style="--d:${ci * 90 + n * 55 + 200}ms" x="${(i * bw + bw / 2).toFixed(1)}" y="${(H - h - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#121212">${a}</text>` : ""}`; }).join("");
-      return `<div class="iz-mini"><h3><i style="background:${INK[ci % 5]}"></i>${esc(c.short)}</h3>
+      const bars = v.map((a, i) => { const h = a ? Math.max(3, a / m * (H - 20)) : 0; return `<rect class="iz-col" style="--d:${ci * 90 + i * 55}ms" x="${(i * bw + 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${INK[ci % 6]}" opacity="${i === pk ? 1 : .45}"><title>${fmtD(days[i].d)}: ${a}</title></rect>${i === pk ? `<text class="iz-pk" style="--d:${ci * 90 + n * 55 + 200}ms" x="${(i * bw + bw / 2).toFixed(1)}" y="${(H - h - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#121212">${a}</text>` : ""}`; }).join("");
+      return `<div class="iz-mini"><h3><i style="background:${INK[ci % 6]}"></i>${esc(c.short)}</h3>
         <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(c.name)}: članaka po danima, najviše ${m} dana ${fmtD(days[pk].d)}"><line x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}" stroke="#d9dce1"/>${bars}</svg>
         <p class="meta">najviše <b>${m}</b> (${fmtD(days[pk].d)}), ukupno ${total}</p></div>`; }).join("");
     const trend = `<section class="iz-anim"><div class="sec-head"><h2>Dan za danom</h2><span class="meta">${fmtD(days[0].d)} – ${fmtD(days[n - 1].d)}</span></div>
@@ -819,7 +819,7 @@
       .map(r => `<a class="iz-hl" ${out(r.u, r.s)}><span class="iz-src">${logo(r.s, 20)}<span class="meta">${esc(src(r.s).name)}</span></span><div>${esc(r.t)}</div></a>`).join("") || `<p class="meta">Nema naslova u ovom periodu.</p>`; };
     const bar = cand => `<div class="iz-bar" role="img" aria-label="Podela po grupama medija">${camps.map(k => { const v = sum(cand, k, 1); return v ? `<span style="flex:${v};background:${VAR[k]}" title="${esc(cl(k))}: ${v}"></span>` : ""; }).join("")}</div>`;
     const cards = C.map((c, ci) => { const v = tot(c.id), vt = tot(c.id, 0);
-      return `<article class="iz-card"><img class="iz-face" src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><h3><i style="background:${INK[ci % 5]}"></i>${esc(c.name)}</h3><p class="meta">${esc(c.nominator || "")}</p>
+      return `<article class="iz-card"><img class="iz-face" src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><h3><i style="background:${INK[ci % 6]}"></i>${esc(c.name)}</h3><p class="meta">${esc(c.nominator || "")}</p>
         <div class="iz-n"><b>${v}</b> ${v === 1 ? "članak" : "članaka"} <span class="meta">(${vt} u naslovu)</span></div>
         ${bar(c.id)}<ul class="iz-leg">${camps.filter(k => sum(c.id, k, 1)).map(k => `<li><i style="background:${VAR[k]}"></i>${esc(cl(k))} <b>${sum(c.id, k, 1)}</b></li>`).join("")}</ul>
         <div class="iz-two"><div><h4 style="color:var(--pg)">${esc(cl("pro_government"))}</h4>${side(c.id, "pro_government")}</div><div><h4 style="color:var(--cr)">${esc(cl("critical"))}</h4>${side(c.id, "critical")}</div></div></article>`; }).join("");
@@ -828,10 +828,10 @@
     const cellMax = Math.max(1, ...order.flatMap(([s]) => C.map(c => O[s][c.id] || 0)));
     const groups = camps.map(k => [k, order.filter(([sid]) => src(sid).camp === k)]).filter(g => g[1].length);
     let row = 0;
-    const dot = (v, ci) => v ? `<div class="iz-bc"><span class="iz-dot" style="--c:${INK[ci % 5]};--s:${(8 + 30 * Math.sqrt(v / cellMax)).toFixed(0)}px;--d:${Math.min(row, 24) * 35 + ci * 60}ms"></span><em>${v}</em></div>` : `<div class="iz-bc iz-0"></div>`;
+    const dot = (v, ci) => v ? `<div class="iz-bc"><span class="iz-dot" style="--c:${INK[ci % 6]};--s:${(8 + 30 * Math.sqrt(v / cellMax)).toFixed(0)}px;--d:${Math.min(row, 24) * 35 + ci * 60}ms"></span><em>${v}</em></div>` : `<div class="iz-bc iz-0"></div>`;
     const heat = order.length ? `<section class="iz-anim"><div class="sec-head"><h2>Ko o kome piše</h2><span class="meta">članaka po mediju, od ${fmtD(days[0].d)}</span></div>
       <p class="meta iz-how">Veći krug znači više članaka tog medija o kandidatu. Mediji su složeni po grupama, kao na ostatku sajta.</p>
-      <div class="iz-mx" style="--cols:${C.length}"><div></div>${C.map((c, ci) => `<div class="iz-mh"><img src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" style="--c:${INK[ci % 5]}"><span>${esc(c.short)}</span></div>`).join("")}
+      <div class="iz-mx" style="--cols:${C.length}"><div></div>${C.map((c, ci) => `<div class="iz-mh"><img src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" style="--c:${INK[ci % 6]}"><span>${esc(c.short)}</span></div>`).join("")}
       ${groups.map(([k, rows]) => `<div class="iz-gh" style="--g:${VAR[k]}">${esc(cl(k))}</div>${rows.map(([sid]) => { row++; return `<div class="iz-mr">${esc(src(sid).name)}</div>${C.map((c, ci) => dot(O[sid][c.id] || 0, ci)).join("")}`; }).join("")}`).join("")}</div></section>` : "";
     // 5. quotes
     const shortFold = C.map(c => [c.id, fold(toLat(c.short))]);

@@ -167,7 +167,7 @@ PEOPLE = [("makron", r"Makron"), ("si", r"\bSi\s+(?:Đinping|Džinping|Điping)"
           ("bakic", r"Jov" + _L + r"*\s+Baki[ćc]"), ("jovanovic", r"Miloš" + _L + r"*\s+Jovanovi[ćc]"), ("brnabic", r"Brnabi[ćc]"), ("sapic", r"Šapić"), ("radoicic", r"Radoi[čc]i[ćc]"),
           ("djukanovic", r"Vladimir" + _L + r"*\s+Đukanovi[ćc]"), ("radic", r"Aleksandar" + _L + r"*\s+Radi[ćc]"), ("saicic", r"Radomir" + _L + r"*\s+Sai[čc]i[ćc]|\bSaičić"),
           ("karic", r"Bogoljub" + _L + r"*\s+Kari[ćc]"), ("nestorovic", r"Nestorovi[ćc]"), ("pavlovic", r"Branko" + _L + r"*\s+Pavlovi[ćc]"),
-          ("vucicevic", r"Vučićević", 2), ("cupic", r"Čupić"), ("vucic", r"Vučić(?!ević)", 1), ("sarovic", r"Nemanj" + _L + r"*\s+Šarovi[ćc]|\bŠarovi[ćc]")]
+          ("vucicevic", r"Vučićević", 2), ("cupic", r"Čupić"), ("vucic", r"Vučić(?!ević)", 1), ("mihajlovic", r"Zoran" + _L + r"*\s+Mihajlovi[ćc]"), ("sarovic", r"Nemanj" + _L + r"*\s+Šarovi[ćc]|\bŠarovi[ćc]")]
 TOPICS = [("rem", r"\brem(?:a|u|om|e|i)?\b|regulatorn\w* tel\w* za elektronsk|elektronsk\w* medij"),
           ("nadstresnica", r"nadstresnic|kanop"), ("litijum", r"litijum|rio tinto|jadar"), ("kosovo", r"kosov|pristin|kurti|kfor"),
           ("kina", r"\bkin[aeiu]\b|kinesk|peking"), ("sad", r"tramp|trump|vasington|bela kuc|ameri[ck]"),
@@ -319,7 +319,7 @@ def card(headline, split=None, n=0, blind="", sub="", host="", counts=True, art=
 # ---------------------------------------------------------------- weekly election card ("Nedelja u medijima")
 
 MON = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"]
-RACE_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00"]   # same as the election page (IZ_INK)
+RACE_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00", "#2b2b2b"]   # same as the election page (IZ_INK)
 
 
 def _clanak(n):
@@ -356,7 +356,7 @@ def week_card(election, tall=True, host=""):
     grand = sum(r[2] for r in rows)
     rows.sort(key=lambda r: -r[2])
     ids = [r[4] for r in rows]
-    ink = {c["id"]: RACE_INK[k % 5] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
+    ink = {c["id"]: RACE_INK[k % 6] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
     d0, d1 = days[0]["d"], days[-1]["d"]
     rng = lambda iso: f"{int(iso[8:10])}. {MON[int(iso[5:7]) - 1]}"
     W, H = (1080, 1350) if tall else (1200, 630)

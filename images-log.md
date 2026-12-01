@@ -71,3 +71,5 @@ Added 2026-11-28: karic (Bogoljub Karić), nestorovic (Branimir Nestorović), pa
 Updated 2026-11-30: vucic now uses one new user-supplied generated portrait (vucic-1; vucic-2 removed). Added sarovic (Nemanja Šarović, name from the user's Istinomer link); user-supplied generated art; source photo and licence not recorded.
 
 Updated 2026-11-30: teme/protesti (topic art for students/protests) replaced with a new user-supplied generated image.
+
+Added 2026-12-01: mihajlovic (Zorana Mihajlović, name from the file name the user gave); user-supplied generated art; source photo and licence not recorded.
