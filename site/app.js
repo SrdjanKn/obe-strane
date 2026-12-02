@@ -359,12 +359,19 @@
   }
 
   // ---- v2: redesigned home (preview). ?v2 turns it on in this browser, ?v1 turns it off. Other pages keep the current design.
+  // a SHOUTED opening ("KAKVO NAS VREME OČEKUJE:") becomes sentence case; acronyms (EPS, SNS, NATO) stay
+  const ACR = /^(?:\p{Lu}{2,3}|NATO|BIRN|CRTA|KFOR|UEFA|FIFA|OEBS|OSCE|UNHCR|ELSA|NALED)$/u, WORDS = /^(?:I|U|NA|DA|ZA|SA|OD|DO|JE|SE|NE|LI|ILI|NI|TO|TA|TI|MI|VI|ON|ONA|ONI|NAS|VAS|SAM|SVE|JOŠ|ŠTA|KO|GDE|BEZ|PRE|POD|NAD|OVO|OVA|TOJ|ČAK|SAD|DAN|NOĆ|MOJ|TVOJ|KAD|ALI|ZBOG|IMA|NEMA|BIO|BILA|DVA|TRI|SVI|NJU|NJE|NJIH|NJEGA|NJOJ|MU|JOJ|IH|GA|ĆE|HIT|ŠOK|UŽAS|HAOS|VIDEO|FOTO|EVO|OVDE)$/u;
+  const calm = t => String(t || "").replace(/^[^a-zčćžšđ]{12,}?(?=[:\u201c"]|\s[a-zčćžšđ]|$)/u, run => { const w = run.split(/(\s+)/);
+    if (w.filter(x => /\p{Lu}{2}/u.test(x)).length < 3) return run; let first = true;
+    return w.map(x => { if (!/\p{L}/u.test(x)) return x; const core = x.replace(/[^\p{L}]/gu, "");
+      let o = ACR.test(core) && !WORDS.test(core) ? x : x.toLowerCase();
+      if (first) { first = false; o = o.replace(/\p{L}/u, c => c.toUpperCase()); } return o; }).join(""); });
   const v2Ago = t => { const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 6e4)); return m < 60 ? `pre ${m} min` : m < 1440 ? `pre ${Math.round(m / 60)} h` : `pre ${Math.round(m / 1440)} d`; };
   const v2Last = s => s.items.reduce((a, i) => i.published > a ? i.published : a, s.first || "");
   const CHEV = '<svg class="x-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
   const v2Kick = (s, extra) => `<div class="x-kick">${[s.section ? esc(s.section) : "", extra].filter(Boolean).join(" · ")}</div>`;
   const v2Meta = s => `<div class="x-meta">${s.sources} medija · prvi ${esc(src(s.broke).name)}, ${clock(s.first)}</div>`;
-  const v2Card = (s, ratio = "3/2", dek = 0) => `<a class="x-card" href="${link(s)}">${photo(s, ratio)}${v2Kick(s)}<h3 class="x-h3">${esc(s.headline)}</h3>${dek && s.summary ? `<p class="x-dek">${esc(tidy(s.summary, dek))}</p>` : ""}${bar(s, 4)}${v2Meta(s)}</a>`;
+  const v2Card = (s, ratio = "3/2", dek = 0) => `<a class="x-card" href="${link(s)}">${photo(s, ratio)}${v2Kick(s)}<h3 class="x-h3">${esc(calm(s.headline))}</h3>${dek && s.summary ? `<p class="x-dek">${esc(tidy(s.summary, dek))}</p>` : ""}${bar(s, 4)}${v2Meta(s)}</a>`;
   const v2Head = () => {
     const tops = (D.topics || []).filter(x => x.stories >= 2).sort((a, b) => b.stories - a.stories).slice(0, 6);
     return `<div class="x-util"><div class="x-wrap">
@@ -439,7 +446,7 @@
     const bsFree = bsAll.filter(s => !used.has(s.id)).sort((a, b) => b.sources - a.sources);
     const bsDay = bsFree[0]; if (bsDay) used.add(bsDay.id);
     const qPg = take(bsAll.filter(s => s.blindspot === "pro_government"), 4), qCr = take(bsAll.filter(s => s.blindspot === "critical"), 4);
-    const bsItem = s => `<a class="x-bs-i" href="${link(s)}"><h3 class="x-h4">${esc(s.headline)}</h3>${silence(s)}</a>`;
+    const bsItem = s => `<a class="x-bs-i" href="${link(s)}"><h3 class="x-h4">${esc(calm(s.headline))}</h3>${silence(s)}</a>`;
     const bsCol = (list, k, t) => list.length ? `<div class="x-bs-col"><h3 class="x-bs-ch" style="--c:${VAR[k]}">${t}</h3>${list.map(bsItem).join("")}</div>` : "";
     const loud = bsDay && (bsDay.blindspot === "pro_government" ? "critical" : "pro_government"), nl = bsDay ? bsDay.split[loud] || 0 : 0;
     const ranked = S.slice().sort((a, b) => b.sources - a.sources).slice(0, 6);
@@ -455,35 +462,35 @@
       <h1 class="vh">Obe strane: ista vest, dve strane</h1>
       <section class="x-top" aria-label="Glavne vesti">
         <aside class="x-latest" aria-label="Najnovije"><h2 class="x-lab"><span class="x-live" aria-hidden="true"></span>Najnovije</h2>
-          ${latest.map(s => `<a class="x-lt" href="${link(s)}"><time>${v2Ago(v2Last(s))}</time><h3 class="x-h5">${esc(s.headline)}</h3>${bar(s, 4)}</a>`).join("")}
+          ${latest.map(s => `<a class="x-lt" href="${link(s)}"><time>${v2Ago(v2Last(s))}</time><h3 class="x-h5">${esc(calm(s.headline))}</h3>${bar(s, 4)}</a>`).join("")}
         </aside>
         <article class="x-lead">
-          <a href="${link(lead)}" class="x-lead-a">${photo(lead, "16/10", true)}${v2Kick(lead, lead.sources + " medija")}<h2 class="x-h1${lead.headline.length > 90 ? " long" : ""}">${esc(lead.headline)}</h2></a>
+          <a href="${link(lead)}" class="x-lead-a">${photo(lead, "16/10", true)}${v2Kick(lead, lead.sources + " medija")}<h2 class="x-h1${lead.headline.length > 90 ? " long" : ""}">${esc(calm(lead.headline))}</h2></a>
           ${lead.summary ? `<p class="x-lead-dek">${esc(tidy(lead.summary, 230))}</p>` : ""}
           <div class="x-lead-cov">${bar(lead, 10)}${cov(lead)}</div>
           ${v2Quotes(lead)}
         </article>
-        <div class="x-right">${right.map((s, i) => i === 0 ? v2Card(s, "3/2", 110) : `<a class="x-card x-card-t" href="${link(s)}">${v2Kick(s)}<h3 class="x-h4">${esc(s.headline)}</h3>${bar(s, 4)}${v2Meta(s)}</a>`).join("")}</div>
+        <div class="x-right">${right.map((s, i) => i === 0 ? v2Card(s, "3/2", 110) : `<a class="x-card x-card-t" href="${link(s)}">${v2Kick(s)}<h3 class="x-h4">${esc(calm(s.headline))}</h3>${bar(s, 4)}${v2Meta(s)}</a>`).join("")}</div>
       </section>
-      ${row4.length ? `<section class="x-strip" aria-label="Još važnih vesti">${row4.map(s => `<a class="x-st" href="${link(s)}">${photo(s, "1/1")}<div>${v2Kick(s)}<h3 class="x-h5">${esc(s.headline)}</h3><div class="x-meta">${s.sources} medija</div></div></a>`).join("")}</section>` : ""}
+      ${row4.length ? `<section class="x-strip" aria-label="Još važnih vesti">${row4.map(s => `<a class="x-st" href="${link(s)}">${photo(s, "1/1")}<div>${v2Kick(s)}<h3 class="x-h5">${esc(calm(s.headline))}</h3><div class="x-meta">${s.sources} medija</div></div></a>`).join("")}</section>` : ""}
     </main>
     ${bsDay ? `<section class="x-bs" aria-label="Slepe tačke"><div class="x-wrap">
       <div class="x-bs-head"><h2><a href="#/slepe-tacke">${EYE}Slepe tačke${CHEV}</a></h2><p>Vesti koje je objavila samo jedna strana. Druga ih je prećutala.</p><a class="x-bs-all" href="#/slepe-tacke">Sve slepe tačke (${bsAll.length})</a></div>
       <div class="x-bs-grid">
-        <a class="x-bs-day" href="${link(bsDay)}">${photo(bsDay, "4/3")}<div class="x-kick">Slepa tačka dana</div><h3 class="x-h2">${esc(bsDay.headline)}</h3>
+        <a class="x-bs-day" href="${link(bsDay)}">${photo(bsDay, "4/3")}<div class="x-kick">Slepa tačka dana</div><h3 class="x-h2">${esc(calm(bsDay.headline))}</h3>
           <p class="x-bs-dek">Objavilo ${nl} ${form(nl, loud)} ${form(nl, "medij")}. <b>Nijedan ${bsDay.blindspot === "pro_government" ? "režimski" : "kritički"} medij je nije preneo.</b></p>${silence(bsDay)}</a>
         ${bsCol(qPg, "pro_government", "Režimski mediji prećutali")}${bsCol(qCr, "critical", "Kritički mediji prećutali")}
       </div></div></section>` : ""}
     <div class="x-wrap">
       <section class="x-sec" aria-label="Najviše medija">${v2SecHead("O čemu svi pišu", "", `<span class="x-meta">Priče sa najviše medija u poslednjih ${D.hours} h</span>`)}
-        <ol class="x-rank">${ranked.map(s => `<li><a href="${link(s)}"><span class="x-rn" aria-hidden="true"></span><div><h3 class="x-h4">${esc(s.headline)}</h3>${bar(s, 4)}<div class="x-meta">${s.sources} medija · ${pct(s, "pro_government")}% režimskih · ${pct(s, "critical")}% kritičkih</div></div></a></li>`).join("")}</ol></section>
+        <ol class="x-rank">${ranked.map(s => `<li><a href="${link(s)}"><span class="x-rn" aria-hidden="true"></span><div><h3 class="x-h4">${esc(calm(s.headline))}</h3>${bar(s, 4)}<div class="x-meta">${s.sources} medija · ${pct(s, "pro_government")}% režimskih · ${pct(s, "critical")}% kritičkih</div></div></a></li>`).join("")}</ol></section>
     </div>
     ${v2Election()}
     <div class="x-wrap">
       ${secRows}
       ${spin ? `<section class="x-sec x-spin">${v2Split()}${spin}</section>` : ""}
       ${v2Pods()}
-      ${more.length ? `<section class="x-sec" aria-label="Još vesti">${v2SecHead("Još vesti", "", `<span class="x-meta">${S.length} priča sa 2+ medija</span>`)}<div class="x-more">${more.map(s => `<a class="x-mo" href="${link(s)}">${v2Kick(s)}<h3 class="x-h5">${esc(s.headline)}</h3>${bar(s, 4)}${v2Meta(s)}</a>`).join("")}</div></section>` : ""}
+      ${more.length ? `<section class="x-sec" aria-label="Još vesti">${v2SecHead("Još vesti", "", `<span class="x-meta">${S.length} priča sa 2+ medija</span>`)}<div class="x-more">${more.map(s => `<a class="x-mo" href="${link(s)}">${v2Kick(s)}<h3 class="x-h5">${esc(calm(s.headline))}</h3>${bar(s, 4)}${v2Meta(s)}</a>`).join("")}</div></section>` : ""}
     </div>
     ${v2News()}
     ${v2Foot()}`;
