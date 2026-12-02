@@ -53,6 +53,10 @@
     ((d.briefing || {}).stories || []).forEach(x => { x.headline = lat(x.headline); });
     return d; };
   let D = prep(window.NEWS_DATA);
+  // redesign preview: ?v2 turns the new home on in this browser, ?v1 turns it off
+  const V2 = (() => { const q = location.search; try { if (/[?&]v2\b/.test(q)) localStorage.setItem("os_v2", "1"); if (/[?&]v1\b/.test(q)) localStorage.removeItem("os_v2"); return localStorage.getItem("os_v2") === "1"; } catch (_) { return /[?&]v2\b/.test(q); } })();
+  if (V2) { const add = (rel, href) => { const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.appendChild(l); };
+    add("stylesheet", "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap"); add("stylesheet", "v2.css?v=1"); }
   const app = document.getElementById("app");
   const MOTION = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) && "IntersectionObserver" in window;
   const ORDER = ["pro_government", "public", "mixed", "international", "critical"];
@@ -352,6 +356,137 @@
       ${more.length ? `<section aria-label="Još vesti"><div class="sec-head"><h2>Još vesti</h2><span class="meta">${S.length} priča sa 2+ medija</span></div><div class="grid3">${more.map(s => listItem(s, true)).join("")}</div></section>` : ""}
       ${newsletter()}
     </div>${footer()}`;
+  }
+
+  // ---- v2: redesigned home (preview). ?v2 turns it on in this browser, ?v1 turns it off. Other pages keep the current design.
+  const v2Ago = t => { const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 6e4)); return m < 60 ? `pre ${m} min` : m < 1440 ? `pre ${Math.round(m / 60)} h` : `pre ${Math.round(m / 1440)} d`; };
+  const v2Last = s => s.items.reduce((a, i) => i.published > a ? i.published : a, s.first || "");
+  const CHEV = '<svg class="x-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+  const v2Kick = (s, extra) => `<div class="x-kick">${[s.section ? esc(s.section) : "", extra].filter(Boolean).join(" · ")}</div>`;
+  const v2Meta = s => `<div class="x-meta">${s.sources} medija · prvi ${esc(src(s.broke).name)}, ${clock(s.first)}</div>`;
+  const v2Card = (s, ratio = "3/2", dek = 0) => `<a class="x-card" href="${link(s)}">${photo(s, ratio)}${v2Kick(s)}<h3 class="x-h3">${esc(s.headline)}</h3>${dek && s.summary ? `<p class="x-dek">${esc(tidy(s.summary, dek))}</p>` : ""}${bar(s, 4)}${v2Meta(s)}</a>`;
+  const v2Head = () => {
+    const tops = (D.topics || []).filter(x => x.stories >= 2).sort((a, b) => b.stories - a.stories).slice(0, 6);
+    return `<div class="x-util"><div class="x-wrap">
+      <span>${esc(day(D.generated))}<span class="x-hide-s"> · ažurirano u ${clock(D.generated)} · ${D.articles.toLocaleString("sr-RS")} članaka iz ${D.sources.filter(x => !x.paused).length} medija</span></span>
+      <form id="search" role="search"><label class="vh" for="q">Pretraga</label><input id="q" type="search" placeholder="Pretraži vesti"><button type="submit" aria-label="Traži"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></form>
+    </div></div>
+    <header class="x-mast"><div class="x-wrap">
+      <a href="#/" class="x-logo">${brand(46)}</a>
+      <p class="x-tag">Ista vest, dve strane.</p>
+      <button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    </div></header>
+    <nav class="x-nav" aria-label="Rubrike"><div class="x-wrap">
+      <a href="#/slepe-tacke" class="x-sig">${EYE}Slepe tačke</a>
+      ${D.election ? `<a href="izbori/" class="x-iz-l">Izbori 2026</a>` : ""}
+      ${secsWithNews().map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}
+      <a href="#/brifing">Brifing</a><a href="#/izvori">Izvori</a>
+    </div></nav>
+    ${tops.length ? `<div class="x-wrap x-focus"><b>U fokusu</b>${tops.map(x => `<a href="#/tema/${x.slug}">${esc(x.name)}</a>`).join('<span aria-hidden="true">/</span>')}</div>` : ""}`;
+  };
+  const v2Split = () => `<div class="x-split" aria-hidden="true"><i></i><i></i></div>`;
+  const v2SecHead = (title, href, aside = "") => `${v2Split()}<div class="x-sh"><h2>${href ? `<a href="${href}">${title}${CHEV}</a>` : title}</h2>${aside}</div>`;
+  function v2Quotes(s) {
+    const p = firstOf(s, "pro_government"), c = firstOf(s, "critical");
+    if (!p || !c) return "";
+    const q = (i, k) => `<a class="x-q" style="--c:${VAR[k]}" ${out(i.url, i.source)}><span class="x-q-who">${logo(i.source, 16)}${esc(src(i.source).name)}</span><span class="x-q-t">${esc(tidy(i.title, 140))}</span></a>`;
+    return `<div class="x-qs"><div class="x-q-lab">Kako su naslovili</div>${q(p, "pro_government")}${q(c, "critical")}</div>`;
+  }
+  function v2Election() {
+    const E = D.election; if (!E || !(E.candidates || []).length || !(E.days || []).length) return "";
+    const called = (E.election || {}).called || "2026-11-27", date = (E.election || {}).date || "2026-12-27";
+    const days = E.days.filter(d => d.d >= called).slice(-7);
+    const n = c => days.reduce((t, d) => t + Object.values(d.c[c.id] || {}).reduce((a, v) => a + (v[1] || 0), 0), 0);
+    const C = E.candidates.map((c, i) => ({c, i, n: n(c)})), tot = C.reduce((a, x) => a + x.n, 0) || 1;
+    C.sort((a, b) => b.n - a.n);
+    const left = Math.max(0, Math.ceil((new Date(date + "T07:00:00") - Date.now()) / 864e5));
+    return `<section class="x-iz" aria-label="Izbori 2026"><div class="x-wrap x-iz-in">
+      <a class="x-iz-txt" href="izbori/"><span class="x-iz-n">${left}</span><span class="x-iz-d">${left === 1 ? "dan" : "dana"} do izbora</span>
+        <span class="x-iz-h">Ko o kome piše u predsedničkoj trci${CHEV}</span><span class="x-iz-p">Udeo kandidata u pominjanjima, poslednjih ${days.length} dana. Bez anketa i prognoza.</span></a>
+      <div class="x-iz-c">${C.map(({c, i, n}) => `<a href="izbori/" class="x-iz-k" style="--c:${IZ_INK[i % 6]}"><img src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${Math.round(100 * n / tot)}%</b><span>${esc(c.short)}</span><i style="width:${Math.max(4, 100 * n / C[0].n || 0)}%"></i></a>`).join("")}</div>
+    </div></section>`;
+  }
+  function v2Pods() {
+    const P = D.podcasts; if (!P || !P.episodes.length) return "";
+    const seen = new Set(), pick = [];
+    P.episodes.forEach(e => { if (!seen.has(e.show) && pick.length < 4) { seen.add(e.show); pick.push(e); } });
+    return `<section class="x-sec" aria-label="Podkasti i emisije">${v2SecHead("Podkasti i emisije", "#/podkasti")}
+      <div class="x-pods">${pick.map(e => { const sh = P.shows.find(x => x.id === e.show) || {};
+        return `<a class="x-pod" href="${esc(safe(e.url))}" target="_blank" rel="noopener"><div class="x-pod-img">${e.img ? `<img src="${esc(safe(e.img))}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="x-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></div>
+          <div class="x-pod-sh">${esc(sh.name || "")}<span> · ${e.date ? epAgo(e.date) : ""}</span></div><h3 class="x-h4">${esc(tidy(e.title, 110))}</h3></a>`; }).join("")}</div></section>`;
+  }
+  const v2News = () => `<section class="x-nl" aria-label="Bilten"><div class="x-wrap x-nl-in">
+      <div><h2>Obe strane u pet minuta.</h2><p>Najvažnije vesti dana i kako ih je koja strana uokvirila. Svako jutro u 8, e-poštom. <a href="#/brifing">Današnji brifing</a></p></div>
+      <form id="nl"${BRIEFING_LIST ? ` action="https://buttondown.com/api/emails/embed-subscribe/${BRIEFING_LIST}" method="post" target="buttondown-popup"` : ""}><label class="vh" for="nl-e">Vaša e-adresa</label><input id="nl-e" type="email" name="email" required placeholder="Vaša e-adresa" autocomplete="email">${BRIEFING_LIST ? '<input type="hidden" value="1" name="embed">' : ""}<button type="submit">Prijavi se</button>
+      <p>Jedan mejl dnevno. Odjava jednim klikom.</p></form></div></section>`;
+  const v2Foot = () => `<footer class="x-foot"><div class="x-wrap">
+      <div class="x-foot-top"><div class="x-foot-b">${brand(40)}<p>Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti, povezujemo ih sa izvorima.</p></div>
+        <div><b>Rubrike</b>${secsWithNews().map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
+        <div><b>Alati</b><a href="#/slepe-tacke">Slepe tačke</a><a href="izbori/">Izbori 2026</a><a href="#/proveri">Proveri link</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/ton">Kako se menja ton</a><a href="#/moja-ishrana">Moja medijska ishrana</a></div>
+        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div></div>
+      <div class="x-foot-bot">${balanceLine()}. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima. <a href="?v1#/">Stari izgled</a></div>
+    </div></footer>`;
+  function homeV2() {
+    const S = D.stories;
+    if (!S.length) return `${v2Head()}<div class="x-wrap empty">Još nema dovoljno podataka.</div>${v2Foot()}`;
+    const used = new Set(), take = (list, n) => list.filter(s => !used.has(s.id)).slice(0, n).map(s => (used.add(s.id), s));
+    const [lead] = take(S.filter(s => !s.blindspot), 1);
+    const right = take(S.filter(s => !s.blindspot), 3);
+    const latest = take(S.filter(s => s.sources >= 3).slice().sort((a, b) => v2Last(b).localeCompare(v2Last(a))), 7);
+    const row4 = take(S.filter(s => !s.blindspot), 4);
+    // blindspots: the day's biggest one large, the rest in two lists by the side that stayed silent
+    const bsAll = S.filter(s => s.blindspot);
+    const bsFree = bsAll.filter(s => !used.has(s.id)).sort((a, b) => b.sources - a.sources);
+    const bsDay = bsFree[0]; if (bsDay) used.add(bsDay.id);
+    const qPg = take(bsAll.filter(s => s.blindspot === "pro_government"), 4), qCr = take(bsAll.filter(s => s.blindspot === "critical"), 4);
+    const bsItem = s => `<a class="x-bs-i" href="${link(s)}"><h3 class="x-h4">${esc(s.headline)}</h3>${silence(s)}</a>`;
+    const bsCol = (list, k, t) => list.length ? `<div class="x-bs-col"><h3 class="x-bs-ch" style="--c:${VAR[k]}">${t}</h3>${list.map(bsItem).join("")}</div>` : "";
+    const loud = bsDay && (bsDay.blindspot === "pro_government" ? "critical" : "pro_government"), nl = bsDay ? bsDay.split[loud] || 0 : 0;
+    const ranked = S.slice().sort((a, b) => b.sources - a.sources).slice(0, 6);
+    const spin = homeSpin(used);
+    const secs = SECTION_ORDER.map(n => [n, S.filter(s => s.section === n && !used.has(s.id) && !s.blindspot)]).filter(x => x[1].length >= 3).sort((a, b) => b[1].length - a[1].length).slice(0, 3);
+    const secRows = secs.map(([n, list]) => { const three = take(list, 3);
+      return `<section class="x-sec x-row" aria-label="${esc(n)}"><div class="x-row-h">${v2Split()}<h2><a href="#/rubrika/${encodeURIComponent(n)}">${esc(n)}${CHEV}</a></h2><p class="x-meta">${S.filter(s => s.section === n).length} priča</p></div>
+        <div class="x-row-c">${three.map(s => v2Card(s, "3/2")).join("")}</div></section>`; }).join("");
+    const more = take(S, 12);
+    return `${v2Head()}
+    ${introStrip()}
+    <main class="x-wrap x-main">
+      <h1 class="vh">Obe strane: ista vest, dve strane</h1>
+      <section class="x-top" aria-label="Glavne vesti">
+        <aside class="x-latest" aria-label="Najnovije"><h2 class="x-lab"><span class="x-live" aria-hidden="true"></span>Najnovije</h2>
+          ${latest.map(s => `<a class="x-lt" href="${link(s)}"><time>${v2Ago(v2Last(s))}</time><h3 class="x-h5">${esc(s.headline)}</h3>${bar(s, 4)}</a>`).join("")}
+        </aside>
+        <article class="x-lead">
+          <a href="${link(lead)}" class="x-lead-a">${photo(lead, "16/10", true)}${v2Kick(lead, lead.sources + " medija")}<h2 class="x-h1${lead.headline.length > 90 ? " long" : ""}">${esc(lead.headline)}</h2></a>
+          ${lead.summary ? `<p class="x-lead-dek">${esc(tidy(lead.summary, 230))}</p>` : ""}
+          <div class="x-lead-cov">${bar(lead, 10)}${cov(lead)}</div>
+          ${v2Quotes(lead)}
+        </article>
+        <div class="x-right">${right.map((s, i) => i === 0 ? v2Card(s, "3/2", 110) : `<a class="x-card x-card-t" href="${link(s)}">${v2Kick(s)}<h3 class="x-h4">${esc(s.headline)}</h3>${bar(s, 4)}${v2Meta(s)}</a>`).join("")}</div>
+      </section>
+      ${row4.length ? `<section class="x-strip" aria-label="Još važnih vesti">${row4.map(s => `<a class="x-st" href="${link(s)}">${photo(s, "1/1")}<div>${v2Kick(s)}<h3 class="x-h5">${esc(s.headline)}</h3><div class="x-meta">${s.sources} medija</div></div></a>`).join("")}</section>` : ""}
+    </main>
+    ${bsDay ? `<section class="x-bs" aria-label="Slepe tačke"><div class="x-wrap">
+      <div class="x-bs-head"><h2><a href="#/slepe-tacke">${EYE}Slepe tačke${CHEV}</a></h2><p>Vesti koje je objavila samo jedna strana. Druga ih je prećutala.</p><a class="x-bs-all" href="#/slepe-tacke">Sve slepe tačke (${bsAll.length})</a></div>
+      <div class="x-bs-grid">
+        <a class="x-bs-day" href="${link(bsDay)}">${photo(bsDay, "4/3")}<div class="x-kick">Slepa tačka dana</div><h3 class="x-h2">${esc(bsDay.headline)}</h3>
+          <p class="x-bs-dek">Objavilo ${nl} ${form(nl, loud)} ${form(nl, "medij")}. <b>Nijedan ${bsDay.blindspot === "pro_government" ? "režimski" : "kritički"} medij je nije preneo.</b></p>${silence(bsDay)}</a>
+        ${bsCol(qPg, "pro_government", "Režimski mediji prećutali")}${bsCol(qCr, "critical", "Kritički mediji prećutali")}
+      </div></div></section>` : ""}
+    <div class="x-wrap">
+      <section class="x-sec" aria-label="Najviše medija">${v2SecHead("O čemu svi pišu", "", `<span class="x-meta">Priče sa najviše medija u poslednjih ${D.hours} h</span>`)}
+        <ol class="x-rank">${ranked.map(s => `<li><a href="${link(s)}"><span class="x-rn" aria-hidden="true"></span><div><h3 class="x-h4">${esc(s.headline)}</h3>${bar(s, 4)}<div class="x-meta">${s.sources} medija · ${pct(s, "pro_government")}% režimskih · ${pct(s, "critical")}% kritičkih</div></div></a></li>`).join("")}</ol></section>
+    </div>
+    ${v2Election()}
+    <div class="x-wrap">
+      ${secRows}
+      ${spin ? `<section class="x-sec x-spin">${v2Split()}${spin}</section>` : ""}
+      ${v2Pods()}
+      ${more.length ? `<section class="x-sec" aria-label="Još vesti">${v2SecHead("Još vesti", "", `<span class="x-meta">${S.length} priča sa 2+ medija</span>`)}<div class="x-more">${more.map(s => `<a class="x-mo" href="${link(s)}">${v2Kick(s)}<h3 class="x-h5">${esc(s.headline)}</h3>${bar(s, 4)}${v2Meta(s)}</a>`).join("")}</div></section>` : ""}
+    </div>
+    ${v2News()}
+    ${v2Foot()}`;
   }
 
   function homeQuotes(used = new Set()) {
@@ -1235,7 +1370,8 @@
     app.innerHTML = page === "vest" ? story(arg) : page === "rubrika" ? section(arg) : page === "slepe-tacke" ? blindspots(arg)
       : page === "izvori" ? sources() : page === "izvor" ? outletPage(arg) : page === "pretraga" ? search(arg)
       : page === "o-nama" ? about() : page === "sacuvano" ? savedPage() : page === "brifing" ? briefingPage() : page === "tema" ? topicPage(arg)
-      : page === "moja-ishrana" ? dietPage() : page === "proveri" ? checkPage(arg) : page === "ton" ? tonePage() : page === "izbori" ? izboriPage() : page === "reci" ? wordsPage() : page === "citati" ? quotesPage(arg) : page === "podkasti" ? podcastsPage(arg) : page === "za-medije" ? forPublishers() : page === "najrazlicitije" ? spinPage() : home();
+      : page === "moja-ishrana" ? dietPage() : page === "proveri" ? checkPage(arg) : page === "ton" ? tonePage() : page === "izbori" ? izboriPage() : page === "reci" ? wordsPage() : page === "citati" ? quotesPage(arg) : page === "podkasti" ? podcastsPage(arg) : page === "za-medije" ? forPublishers() : page === "najrazlicitije" ? spinPage() : V2 ? homeV2() : home();
+    document.body.classList.toggle("v2", V2 && !app.querySelector(".compact-head, .util"));
     if (page === "izbori") izAnim();
     // a story opened inside the app gets its real address (vest/<id>/), so a copied link shows that story's preview card
     if ((page === "vest" || page === "izbori") && location.hash && history.replaceState) { try {
