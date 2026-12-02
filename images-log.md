@@ -75,3 +75,4 @@ Updated 2026-11-30: teme/protesti (topic art for students/protests) replaced wit
 Added 2026-12-01: mihajlovic (Zorana Mihajlović, name from the file name the user gave); user-supplied generated art; source photo and licence not recorded.
 
 Added 2026-12-02: new risograph style (black + yellow #F5B800 on paper, no red/blue), generated with Higgsfield GPT Image 2.6 from text prompts only (no reference photos, no real people): sekcije/kultura, sekcije/vesti; teme/kina, sad, mediji, eu, energetika, pravosudje, rusija-ukrajina, rem, izbori, litijum, skupstina, kosovo. Prompts kept in the chat; style rules in claude/design-direction.md.
+Added 2026-12-02: same risograph style, sekcije/politika, drustvo, hronika, ekonomija, svet, region (Higgsfield GPT Image 2.6, text prompts only).
