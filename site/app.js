@@ -452,7 +452,10 @@
   function v2SecRows(used, n) {
     const S = D.stories, take = (list, k) => list.filter(s => !used.has(s.id)).slice(0, k).map(s => (used.add(s.id), s));
     const secs = SECTION_ORDER.map(x => [x, S.filter(s => s.section === x && !used.has(s.id) && !s.blindspot)]).filter(x => x[1].length >= 3).sort((a, b) => b[1].length - a[1].length).slice(0, n);
-    return secs.map(([x, list]) => { const three = take(list, 3);
+    // three stories with three different pictures where possible (many stories share their section's image)
+    const pick3 = list => { const imgs = new Set(), out = []; list.forEach(s => { if (out.length < 3 && !used.has(s.id) && !imgs.has(s.image)) { imgs.add(s.image); out.push(s); } });
+      list.forEach(s => { if (out.length < 3 && !used.has(s.id) && !out.includes(s)) out.push(s); }); out.forEach(s => used.add(s.id)); return out; };
+    return secs.map(([x, list]) => { const three = pick3(list);
       return `<section class="x-sec x-row" aria-label="${esc(x)}"><div class="x-row-h">${v2Split()}<h2><a href="#/rubrika/${encodeURIComponent(x)}">${esc(x)}${CHEV}</a></h2><p class="x-meta">${S.filter(s => s.section === x).length} priča</p></div>
         <div class="x-row-c">${three.map(s => v2Card(s, "3/2")).join("")}</div></section>`; }).join("");
   }
