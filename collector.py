@@ -1248,7 +1248,7 @@ def election_trends(con, sources):
     for day, cand, camp, tn, an in con.execute("SELECT day, cand, camp, title_n, any_n FROM election ORDER BY day"):
         days[day][cand][camp] = [tn, an]
     return {"election": cfg["election"],
-            "candidates": [{k: c.get(k, "") for k in ("id", "name", "short", "nominator", "status", "announced")} for c in cfg["candidates"]],
+            "candidates": [{k: c.get(k, "") for k in ("id", "name", "short", "nominator", "status", "announced", "withdrawn")} for c in cfg["candidates"]],
             "days": [{"d": d, "c": days[d]} for d in sorted(days)],
             "outlets": {k: dict(v) for k, v in outlets.items()}, "recent": recent}
 

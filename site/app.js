@@ -404,7 +404,7 @@
     const called = (E.election || {}).called || "2026-11-27", date = (E.election || {}).date || "2026-12-27";
     const days = E.days.filter(d => d.d >= called).slice(-7);
     const n = c => days.reduce((t, d) => t + Object.values(d.c[c.id] || {}).reduce((a, v) => a + (v[1] || 0), 0), 0);
-    const C = E.candidates.map((c, i) => ({c, i, n: n(c)})), tot = C.reduce((a, x) => a + x.n, 0) || 1;
+    const C = E.candidates.map((c, i) => ({c, i, n: n(c)})).filter(x => x.c.status !== "withdrawn"), tot = C.reduce((a, x) => a + x.n, 0) || 1;
     C.sort((a, b) => b.n - a.n);
     const left = Math.max(0, Math.ceil((new Date(date + "T07:00:00") - Date.now()) / 864e5));
     return `<section class="x-iz" aria-label="Izbori 2026"><div class="x-wrap x-iz-in">
@@ -940,26 +940,30 @@
     const fmtD = k => { const [, m, d] = k.split("-"); return `${+d}. ${+m}.`; };
     const sum = (cand, camp, i) => days.reduce((n, d) => n + ((((d.c[cand] || {})[camp]) || [0, 0])[i]), 0);
     const tot = (cand, i = 1) => camps.reduce((n, k) => n + sum(cand, k, i), 0);
-    const grand = C.reduce((n, c) => n + tot(c.id), 0);
+    const out_ = c => c.status === "withdrawn", run = C.filter(c => !out_(c));
+    const grand = run.reduce((n, c) => n + tot(c.id), 0);
+    const wdate = c => c.withdrawn ? fmtD(c.withdrawn) : "";
     // candidate colours follow list order, not parties; red, blue, purple, grey and teal stay reserved for outlet groups
     const INK = IZ_INK;
     const head = `${compactHeader()}<main class="wrap iz"><h1 class="page-h">Izbori 2026: ko o kome piše</h1>
       <p class="page-p">Predsednički izbori su 27. decembra 2026. Svakog dana brojimo koliko medija piše o kojem kandidatu, koje strane to rade i šta kandidati kažu. Bez anketa, bez prognoza i bez preporuka za koga glasati.</p>`;
     if (!C.length || !days.length) return head + `<p class="meta" style="margin:24px 0 60px">Merenje je tek počelo. Prvi podaci se pojavljuju posle prve cele dnevne serije.</p></main>${footer()}`;
     // 1. race for attention: one row per candidate, bar length relative to the leader, animated in
-    const ranked = C.map((c, i) => ({c, i, n: tot(c.id)})).sort((a, b) => b.n - a.n), lead = Math.max(1, ranked[0].n);
+    const ranked = C.map((c, i) => ({c, i, n: tot(c.id)})).filter(x => !out_(x.c)).sort((a, b) => b.n - a.n), lead = Math.max(1, (ranked[0] || {n: 1}).n);
+    const gone = C.filter(out_);
     const race = `<section class="iz-race iz-anim" aria-label="Udeo pominjanja"><div class="sec-head"><h2>Trka za pažnju</h2><span class="meta">udeo u svim pominjanjima kandidata, od ${fmtD(days[0].d)}</span></div>
       <div class="iz-rows">${ranked.map(({c, i, n}, r) => `<div class="iz-row" style="--c:${INK[i % 6]};--w:${Math.max(n ? 2 : 0, n / lead * 100).toFixed(1)}%;--d:${r * 140}ms">
         <img class="iz-av" src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy">
         <div><div class="iz-rtop"><b>${esc(c.name)}</b><span><b class="iz-pct"><span data-count="${grand ? Math.round(n / grand * 100) : 0}">${grand ? Math.round(n / grand * 100) : 0}</span>%</b> <span class="meta"><span data-count="${n}">${n}</span> ${n === 1 ? "članak" : "članaka"}</span></span></div>
         <div class="iz-track"><span class="iz-fill"></span></div></div></div>`).join("")}</div>
+      ${gone.length ? `<p class="meta iz-gone">Odustali iz trke: ${gone.map(c => `${esc(c.name)} (${wdate(c)}, ${tot(c.id)} ${tot(c.id) === 1 ? "članak" : "članaka"} do tada)`).join(", ")}. Ne ulaze u udeo.</p>` : ""}
       <p class="meta iz-cardlink">Kartica nedelje za deljenje: <a href="og/izbori-nedelja.png" target="_blank" rel="noopener">za Instagram i Threads</a> · <a href="og/izbori-nedelja-x.png" target="_blank" rel="noopener">za X i Facebook</a></p></section>`;
     // 2. one small column chart per candidate (own scale, so a single big spike does not flatten the others)
     const n = days.length, W = 200, H = 84, bw = W / n;
     const series = C.map(c => days.map(d => camps.reduce((a, k) => a + (((d.c[c.id] || {})[k] || [0, 0])[1]), 0)));
     const minis = C.map((c, ci) => { const v = series[ci], m = Math.max(1, ...v), pk = v.indexOf(m), total = v.reduce((a, b) => a + b, 0);
       const bars = v.map((a, i) => { const h = a ? Math.max(3, a / m * (H - 20)) : 0; return `<rect class="iz-col" style="--d:${ci * 90 + i * 55}ms" x="${(i * bw + 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${INK[ci % 6]}" opacity="${i === pk ? 1 : .45}"><title>${fmtD(days[i].d)}: ${a}</title></rect>${i === pk ? `<text class="iz-pk" style="--d:${ci * 90 + n * 55 + 200}ms" x="${(i * bw + bw / 2).toFixed(1)}" y="${(H - h - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#121212">${a}</text>` : ""}`; }).join("");
-      return `<div class="iz-mini"><h3><i style="background:${INK[ci % 6]}"></i>${esc(c.short)}</h3>
+      return `<div class="iz-mini${out_(c) ? " iz-out" : ""}"><h3><i style="background:${INK[ci % 6]}"></i>${esc(c.short)}${out_(c) ? ` <span class="meta">odustao ${wdate(c)}</span>` : ""}</h3>
         <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(c.name)}: članaka po danima, najviše ${m} dana ${fmtD(days[pk].d)}"><line x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}" stroke="#d9dce1"/>${bars}</svg>
         <p class="meta">najviše <b>${m}</b> (${fmtD(days[pk].d)}), ukupno ${total}</p></div>`; }).join("");
     const trend = `<section class="iz-anim"><div class="sec-head"><h2>Dan za danom</h2><span class="meta">${fmtD(days[0].d)} – ${fmtD(days[n - 1].d)}</span></div>
@@ -971,7 +975,7 @@
       .map(r => `<a class="iz-hl" ${out(r.u, r.s)}><span class="iz-src">${logo(r.s, 20)}<span class="meta">${esc(src(r.s).name)}</span></span><div>${esc(r.t)}</div></a>`).join("") || `<p class="meta">Nema naslova u ovom periodu.</p>`; };
     const bar = cand => `<div class="iz-bar" role="img" aria-label="Podela po grupama medija">${camps.map(k => { const v = sum(cand, k, 1); return v ? `<span style="flex:${v};background:${VAR[k]}" title="${esc(cl(k))}: ${v}"></span>` : ""; }).join("")}</div>`;
     const cards = C.map((c, ci) => { const v = tot(c.id), vt = tot(c.id, 0);
-      return `<article class="iz-card"><img class="iz-face" src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><h3><i style="background:${INK[ci % 6]}"></i>${esc(c.name)}</h3><p class="meta">${esc(c.nominator || "")}</p>
+      return `<article class="iz-card${out_(c) ? " iz-out" : ""}">${out_(c) ? `<div class="iz-out-b">Odustao ${wdate(c)}</div>` : ""}<img class="iz-face" src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><h3><i style="background:${INK[ci % 6]}"></i>${esc(c.name)}</h3><p class="meta">${esc(c.nominator || "")}</p>
         <div class="iz-n"><b>${v}</b> ${v === 1 ? "članak" : "članaka"} <span class="meta">(${vt} u naslovu)</span></div>
         ${bar(c.id)}<ul class="iz-leg">${camps.filter(k => sum(c.id, k, 1)).map(k => `<li><i style="background:${VAR[k]}"></i>${esc(cl(k))} <b>${sum(c.id, k, 1)}</b></li>`).join("")}</ul>
         <div class="iz-two"><div><h4 style="color:var(--pg)">${esc(cl("pro_government"))}</h4>${side(c.id, "pro_government")}</div><div><h4 style="color:var(--cr)">${esc(cl("critical"))}</h4>${side(c.id, "critical")}</div></div></article>`; }).join("");

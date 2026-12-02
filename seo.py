@@ -351,6 +351,8 @@ def week_card(election, tall=True, host=""):
     camps = ("pro_government", "public", "mixed", "critical", "international")
     rows = []
     for c in cands:
+        if c.get("status") == "withdrawn":                                   # out of the race: not in the weekly share
+            continue
         by = {k: sum(((d["c"].get(c["id"]) or {}).get(k) or [0, 0])[1] for d in days) for k in camps}
         rows.append((c["short"], c["name"], sum(by.values()), by, c["id"]))
     grand = sum(r[2] for r in rows)

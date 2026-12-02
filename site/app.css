@@ -750,3 +750,5 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 .bar>:first-child,.dt-bar>:first-child,.st-bar>:first-child{border-top-left-radius:999px;border-bottom-left-radius:999px}
 .bar>:last-child,.dt-bar>:last-child,.st-bar>:last-child{border-top-right-radius:999px;border-bottom-right-radius:999px}
 .pf-bar{height:10px;border-radius:999px}.pf-bar i{border-radius:999px}
+
+.iz-out{opacity:.55;filter:grayscale(1)}.iz-card.iz-out{position:relative}.iz-out-b{position:absolute;top:12px;left:12px;z-index:1;background:#121212;color:#fff;font:700 12px/1 var(--sans);padding:6px 9px;border-radius:4px}.iz-gone{margin-top:10px}

@@ -63,14 +63,15 @@
    "name": "Nemanja Šarović",
    "short": "Šarović",
    "nominator": "Pokret Ljubav, vera, nada",
-   "status": "announced",
+   "status": "withdrawn",
    "name_only": [
     "\\bnemanj\\w*\\s+sarovic\\w*"
    ],
    "needs_context": [
     "\\bsarovic\\w*"
    ],
-   "context": "predsedni|kandidat|izbor|trk|trci|trku|potpis|ljubav,? vera"
+   "context": "predsedni|kandidat|izbor|trk|trci|trku|potpis|ljubav,? vera",
+   "withdrawn": "2026-12-02"
   },
   {
    "id": "mihajlovic",
