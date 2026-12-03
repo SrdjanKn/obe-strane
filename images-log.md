@@ -79,3 +79,4 @@ Added 2026-12-02: same risograph style, sekcije/politika, drustvo, hronika, ekon
 Replaced/added 2026-12-02 (new engraving style, black + yellow circle): lica/mihajlovic, bakic, karic, nestorovic, vucevic, brnabic, saicic, vucic-1 (collage variant); new: aleksic (Miroslav Aleksić), jovanov (Milenko Jovanov), dacic (Ivica Dačić). AI drawings (Higgsfield GPT Image 2.6) made from reference photos/TV frames supplied by Srdjan; references not published.
 Replaced 2026-12-03 (engraving style): lica/si, tramp, putin, cupic, radoicic. AI drawings (Higgsfield GPT Image 2.6) from reference photos supplied by Srdjan; references not published.
 Replaced 2026-12-03 (engraving style): lica/vucicevic-1 (vucicevic-2 removed), makron, dodik, merc, radic, djukanovic, sapic. AI drawings from reference photos supplied by Srdjan.
+Replaced 2026-12-03 (engraving style): lica/zelenski. AI drawing from a reference photo supplied by Srdjan.
