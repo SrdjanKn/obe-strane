@@ -86,6 +86,20 @@
     "\\bmihajlovic\\w*"
    ],
    "context": "predsedni|kandidat|izbor|trk|trci|trku|potpis|uvek za srbiju"
+  },
+  {
+   "id": "dacic",
+   "name": "Ivica Dačić",
+   "short": "Dačić",
+   "nominator": "Socijalistička partija Srbije (SPS)",
+   "status": "announced",
+   "name_only": [
+    "\\bivic\\w*\\s+dacic\\w*"
+   ],
+   "needs_context": [
+    "\\bdacic\\w*"
+   ],
+   "context": "predsedni|kandidat|izbor|trk|trci|trku|potpis|sps|socijalist"
   }
  ]
 }

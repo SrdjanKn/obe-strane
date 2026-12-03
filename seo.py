@@ -319,7 +319,7 @@ def card(headline, split=None, n=0, blind="", sub="", host="", counts=True, art=
 # ---------------------------------------------------------------- weekly election card ("Nedelja u medijima")
 
 MON = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"]
-RACE_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00", "#2b2b2b"]   # same as the election page (IZ_INK)
+RACE_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00", "#2b2b2b", "#7b4fb0"]   # same as the election page (IZ_INK)
 
 
 def _clanak(n):
@@ -358,7 +358,7 @@ def week_card(election, tall=True, host=""):
     grand = sum(r[2] for r in rows)
     rows.sort(key=lambda r: -r[2])
     ids = [r[4] for r in rows]
-    ink = {c["id"]: RACE_INK[k % 6] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
+    ink = {c["id"]: RACE_INK[k % 7] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
     d0, d1 = days[0]["d"], days[-1]["d"]
     rng = lambda iso: f"{int(iso[8:10])}. {MON[int(iso[5:7]) - 1]}"
     W, H = (1080, 1350) if tall else (1200, 630)
