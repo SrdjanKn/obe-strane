@@ -78,3 +78,4 @@ Added 2026-12-02: new risograph style (black + yellow #F5B800 on paper, no red/b
 Added 2026-12-02: same risograph style, sekcije/politika, drustvo, hronika, ekonomija, svet, region (Higgsfield GPT Image 2.6, text prompts only).
 Replaced/added 2026-12-02 (new engraving style, black + yellow circle): lica/mihajlovic, bakic, karic, nestorovic, vucevic, brnabic, saicic, vucic-1 (collage variant); new: aleksic (Miroslav Aleksić), jovanov (Milenko Jovanov), dacic (Ivica Dačić). AI drawings (Higgsfield GPT Image 2.6) made from reference photos/TV frames supplied by Srdjan; references not published.
 Replaced 2026-12-03 (engraving style): lica/si, tramp, putin, cupic, radoicic. AI drawings (Higgsfield GPT Image 2.6) from reference photos supplied by Srdjan; references not published.
+Replaced 2026-12-03 (engraving style): lica/vucicevic-1 (vucicevic-2 removed), makron, dodik, merc, radic, djukanovic, sapic. AI drawings from reference photos supplied by Srdjan.
