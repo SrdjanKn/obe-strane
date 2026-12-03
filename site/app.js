@@ -216,7 +216,7 @@
   function compactHeader(sec) {
     return `<header class="compact-head"><div class="wrap">
       <a class="logo" href="#/">${brand(34)}</a>
-      <nav aria-label="Rubrike"><a href="#/slepe-tacke" style="color:var(--ink);background:var(--sig);padding:3px 9px;border-radius:3px">${EYE}Slepe tačke</a>${secsWithNews().slice(0, 5).map(n => `<a href="#/rubrika/${encodeURIComponent(n)}" style="${n === sec ? "border-bottom:2px solid var(--ink)" : ""}">${n}</a>`).join("")}<a href="#/brifing">Brifing</a></nav>
+      <nav aria-label="Rubrike"><a href="#/slepe-tacke" class="sig">${EYE}Slepe tačke</a>${secsWithNews().slice(0, 5).map(n => `<a href="#/rubrika/${encodeURIComponent(n)}" style="${n === sec ? "border-bottom:2px solid var(--ink)" : ""}">${n}</a>`).join("")}<a href="#/brifing">Brifing</a></nav>
       <a class="btn dark" href="#/">Naslovna</a></div></header>${ticker()}`;
   }
   const footer = () => `<footer><div class="wrap top">

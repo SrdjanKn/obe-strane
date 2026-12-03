@@ -697,8 +697,11 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 /* izbori */
 .iz-race{margin:8px 0 34px}.iz-rbar{display:flex;height:54px;border-radius:999px;overflow:hidden;background:#eceef1}
 .iz-rbar span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;white-space:nowrap;overflow:hidden;min-width:0;padding:0 6px}.iz-rbar b{font-size:18px}
-.iz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin:0 0 36px}
-.iz-card{border:1px solid #e3e6ea;border-radius:8px;padding:18px;background:#fff}
+.iz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 36px}
+.iz-card{border-top:1px solid var(--ink);padding:26px 28px 30px;background:none;min-width:0}
+.iz-card:nth-child(3n+1){padding-left:0}.iz-card:nth-child(3n){padding-right:0}.iz-card:not(:nth-child(3n+1)){border-left:1px solid var(--rule,#d9d9d9)}
+@media(max-width:980px){.iz-grid{grid-template-columns:repeat(2,1fr)}.iz-card,.iz-card:nth-child(3n+1),.iz-card:nth-child(3n){padding:24px 24px 28px;border-left:1px solid var(--rule,#d9d9d9)}.iz-card:nth-child(odd){padding-left:0;border-left:0}.iz-card:nth-child(even){padding-right:0}}
+@media(max-width:620px){.iz-grid{grid-template-columns:1fr}.iz-card,.iz-card:nth-child(n){padding:24px 0 28px;border-left:0}}
 .iz-face{display:block;width:100%;height:auto;max-height:420px;aspect-ratio:15/14;object-fit:cover;object-position:50% 30%;border-radius:4px;margin:0 0 12px;background:#eceef1}
 .iz-card h3{margin:0 0 2px;font-size:22px;display:flex;align-items:center;gap:8px}.iz-card h3 i{width:12px;height:12px;border-radius:50%;flex:none}
 .iz-n{margin:12px 0 8px;font-size:16px}.iz-n b{font-size:30px}
@@ -752,3 +755,7 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 .pf-bar{height:10px;border-radius:999px}.pf-bar i{border-radius:999px}
 
 .iz-out{opacity:.55;filter:grayscale(1)}.iz-card.iz-out{position:relative}.iz-out-b{position:absolute;top:12px;left:12px;z-index:1;background:#121212;color:#fff;font:700 12px/1 var(--sans);padding:6px 9px;border-radius:4px}.iz-gone{margin-top:10px}
+
+/* compact header: Slepe tačke as flat signal block, same as landing */
+.compact-head nav a.sig{background:var(--sig);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;padding:0 14px}
+@media(min-width:761px){.compact-head nav{align-self:stretch;align-items:stretch;margin:-14px 0 -12px}.compact-head nav a{display:inline-flex;align-items:center}}
