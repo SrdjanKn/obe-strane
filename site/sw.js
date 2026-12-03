@@ -3,7 +3,7 @@
    - pages and data.js: network first (4 s), then the last copy we saw
    - images, CSS, JS, logos: cached copy first, refreshed in the background
    - only same-origin GET requests; analytics, fonts and everything else go straight to the network */
-const V = "obe-v1", STATIC = V + "-static", PAGES = V + "-pages";
+const V = "obe-v2", STATIC = V + "-static", PAGES = V + "-pages";
 const SHELL = ["/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", e => {
@@ -47,5 +47,6 @@ self.addEventListener("fetch", e => {
     e.respondWith(networkFirst(req, req.url).then(async r => r || (await caches.match("/offline.html")) || Response.error()));
     return;
   }
-  if (/\.(?:css|js|webp|png|svg|jpg|woff2?)$/.test(url.pathname)) e.respondWith(staleWhileRevalidate(req));
+  if (/\.(?:css|js)$/.test(url.pathname)) { e.respondWith(networkFirst(req, req.url).then(r => r || Response.error())); return; }   // code: always fresh when online
+  if (/\.(?:webp|png|svg|jpg|woff2?)$/.test(url.pathname)) e.respondWith(staleWhileRevalidate(req));
 });
