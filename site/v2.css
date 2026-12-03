@@ -257,7 +257,7 @@
   :is(body.v2,.v2p) .x-rank a{grid-template-columns:44px minmax(0,1fr);padding:16px 0}
   :is(body.v2,.v2p) .x-rn::before{font-size:46px}
   :is(body.v2,.v2p) .x-iz-n{font-size:84px}
-  :is(body.v2,.v2p) .x-iz-c{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px}
+  :is(body.v2,.v2p) .x-iz-c{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   :is(body.v2,.v2p) .x-row-c{grid-template-columns:1fr}
   :is(body.v2,.v2p) .x-row-c .x-card+.x-card{border-top:1px solid var(--rule);padding-top:20px;margin-top:20px}
   :is(body.v2,.v2p) .x-row-c .x-card+.x-card::before{display:none}
