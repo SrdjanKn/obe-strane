@@ -10,11 +10,11 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 10;
+  const OUTLET_PHOTOS = false, ART_VER = 11;
   const ART = {"Politika": "politika", "Društvo": "drustvo", "Hronika": "hronika", "Ekonomija": "ekonomija", "Svet": "svet", "Region": "region", "Kultura": "kultura"};
   // Ilustrovani portreti: priča dobija portret osobe koja je prva pomenuta u naslovu. Prezimena koja su česta (Đukanović, Radić) zahtevaju i ime.
   const PEOPLE = [
-    ["makron", /Makron/u], ["si", /\bSi\s+(?:Đinping|Džinping|Điping)\p{L}*/u], ["merc", /\bMerc(?:a|u|om)?(?![\p{L}])/u],
+    ["makron", /Makron/u], ["mali", /Siniš\p{L}*\s+Mal\p{L}*/u], ["cvijic", /Vuk\p{L}*\s+Cvijić\p{L}*|Cvijić/u], ["si", /\bSi\s+(?:Đinping|Džinping|Điping)\p{L}*/u], ["merc", /\bMerc(?:a|u|om)?(?![\p{L}])/u],
     ["zelenski", /Zelensk/u], ["putin", /Putin/u], ["tramp", /Tramp(?![\p{L}]*\s*(?:tower))/u], ["dodik", /Dodik/u],
     ["vucevic", /Vučević/u], ["bakic", /Jov\p{L}*\s+Baki[ćc]/u], ["jovanovic", /Miloš\p{L}*\s+Jovanovi[ćc]/u],
     ["brnabic", /Brnabi[ćc]/u], ["sapic", /Šapić/u], ["radoicic", /Radoi[čc]i[ćc]/u],
