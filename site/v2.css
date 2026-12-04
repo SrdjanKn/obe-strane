@@ -270,3 +270,11 @@
 }
 @media (prefers-reduced-motion:reduce){:is(body.v2,.v2p) .x-live{animation:none}:is(body.v2,.v2p) .x-iz-k img{transition:none}}
 :is(body.v2,.v2p) .x-bs-day .x-kick{margin-top:16px}@media (min-width:761px) and (max-width:1180px){:is(body.v2,.v2p) .x-bs-day .x-kick{margin-top:0}}
+
+/* fixes 4 Dec: ribbon width, "Još primera" button, no gap between black band and grey election strip */
+:is(body.v2,.v2p) .x-bs+.x-iz{margin-top:0}
+@media (max-width:760px){
+  :is(body.v2,.v2p) .x-card .bar{max-width:none}
+}
+.hb-head .btn{white-space:nowrap;flex:none;min-height:44px;padding:0 18px;background:var(--ink);color:#fff;font:700 15px var(--sans)}
+.hb-head .btn:hover{background:#000}
