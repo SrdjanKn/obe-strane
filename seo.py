@@ -687,9 +687,12 @@ def stamp_index(site, recs, v):
     p.write_text(t, encoding="utf-8")
 
 
-def sitemap(site, recs):
+def sitemap(site, recs, topics=None):
     today = f"{datetime.now(timezone.utc):%Y-%m-%d}"
     urls = [f"<url><loc>{site}</loc><lastmod>{today}</lastmod></url>", f"<url><loc>{site}metodologija/</loc><lastmod>{today}</lastmod></url>", f"<url><loc>{site}izbori/</loc><lastmod>{today}</lastmod></url>"]
+    urls += [f"<url><loc>{site}{k}/</loc><lastmod>{today}</lastmod></url>" for k in TOOLS if k not in ("ton",)]
+    urls += [f"<url><loc>{site}rubrika/{plain_slug(x)}/</loc><lastmod>{today}</lastmod></url>" for x in SECTIONS]
+    urls += [f"<url><loc>{site}tema/{t['slug']}/</loc><lastmod>{today}</lastmod></url>" for t in (topics or [])]
     urls += [f"<url><loc>{site}vest/{r['id']}/</loc><lastmod>{ls[:10]}</lastmod></url>" for r, live, ls in recs if live]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "\n".join(urls) + "\n</urlset>\n")
@@ -709,16 +712,16 @@ def not_found(site, v):
 
 # ---------------------------------------------------------------- entry point
 
-def izbori_html(site, v):
-    """Real address for the election page (/izbori/): own title and share card; the app draws the page from data.js."""
-    title = "Izbori 2026: ko o kome piše – Obe strane"
-    desc = "Predsednički izbori 27. decembra 2026. Svakog dana brojimo koliko mediji pišu o kojem kandidatu, koje strane to rade i šta kandidati kažu. Bez anketa, bez prognoza."
-    url, img = f"{site}izbori/", f"{site}og/izbori-nedelja-x.png"
+def route_html(site, v, path, route, title, desc, img=None):
+    """A real address for a page of the app (/izbori/, /tema/<slug>/, /rubrika/<slug>/ ...): its own title, description and share card;
+    the app draws the page from data.js, starting from `route`."""
+    depth = len(path.strip("/").split("/"))
+    url, img = f"{site}{path}", img or f"{site}og/default.png"
     return f'''<!DOCTYPE html>
 <html lang="sr">
 <head>
 <meta charset="utf-8">
-<base href="../">
+<base href="{"../" * depth}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -738,13 +741,45 @@ def izbori_html(site, v):
 <script src="analytics.js?v={v["an"]}"></script>
 </head>
 <body>
-<div id="app"><div class="wrap"><h1>Izbori 2026: ko o kome piše</h1><p>{e(desc)}</p><noscript><p>Za prikaz podataka potreban je JavaScript.</p></noscript></div></div>
-<script>window.__ROUTE = "izbori";</script>
+<div id="app"><div class="wrap"><h1>{e(title.rsplit(" – ", 1)[0])}</h1><p>{e(desc)}</p><noscript><p>Za prikaz podataka potreban je JavaScript.</p></noscript></div></div>
+<script>window.__ROUTE = {json.dumps(route, ensure_ascii=False)};</script>
 <script>document.write('<script src="data.js?t=' + Math.floor(Date.now() / 60000) + '"><\\/script>');</script>
 <script src="app.js?v={v["js"]}"></script>
 </body>
 </html>
 '''
+
+
+SECTIONS = ["Politika", "Društvo", "Hronika", "Ekonomija", "Svet", "Region", "Kultura"]
+TOOLS = {
+    "slepe-tacke": ("Slepe tačke: šta je objavila samo jedna strana", "Vesti koje je objavila samo jedna strana, dok je druga prećutala. Režimski i kritički mediji, uporedo."),
+    "brifing": ("Jutarnji brifing", "Najvažnije vesti dana i kako su ih preneli režimski i kritički mediji."),
+    "izvori": ("Izvori: koje medije pratimo", "Svi mediji koje Obe strane prati, kako su razvrstani i na osnovu čega."),
+    "najrazlicitije": ("Ista vest, različiti naslovi", "Vesti koje su režimski i kritički mediji naslovili najrazličitije."),
+    "reci": ("Reči koje biraju", "Koje reči u naslovima češće biraju režimski, a koje kritički mediji."),
+    "ton": ("Kako se menja ton", "Kako se ton naslova menja kroz vreme, po grupama medija."),
+}
+
+
+def plain_slug(t):
+    t = latin(t).lower().replace("đ", "dj")
+    t = "".join(c for c in __import__("unicodedata").normalize("NFD", t) if not __import__("unicodedata").combining(c))
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def route_pages(site, v, data):
+    """All pages of the app that have a clean address: [(path, html)]."""
+    out = []
+    izb = ("Izbori 2026: ko o kome piše – Obe strane",
+           "Predsednički izbori 27. decembra 2026. Svakog dana brojimo koliko mediji pišu o kojem kandidatu, koje strane to rade i šta kandidati kažu. Bez anketa, bez prognoza.")
+    out.append(("izbori/", "izbori", izb[0], izb[1], f"{site}og/izbori-nedelja-x.png"))
+    for k, (t, d) in TOOLS.items():
+        out.append((f"{k}/", k, f"{t} – Obe strane", d, None))
+    for sec in SECTIONS:
+        out.append((f"rubrika/{plain_slug(sec)}/", f"rubrika/{sec}", f"{sec} – Obe strane", f"{sec}: vesti koje je preneo bar jedan režimski i jedan kritički medij, uporedo.", None))
+    for t in data.get("topics") or []:
+        out.append((f"tema/{t['slug']}/", f"tema/{t['slug']}", f"{t['name']} – Obe strane", f"{t['name']}: kako o toj temi pišu režimski i kritički mediji. {t['stories']} priča.", None))
+    return [(p, route_html(site, v, p, r, ti, de, im)) for p, r, ti, de, im in out]
 
 
 def build(con, data):
@@ -782,12 +817,16 @@ def build(con, data):
         except Exception as ex:
             print("  week card not drawn:", ex)
     stamp_index(site, recs, v)
-    (SITE / "izbori").mkdir(exist_ok=True)
-    (SITE / "izbori" / "index.html").write_text(izbori_html(site, v), encoding="utf-8")
+    for d_ in ("tema", "rubrika"):
+        shutil.rmtree(SITE / d_, ignore_errors=True)
+    for path, htm in route_pages(site, v, data):
+        f = SITE / path / "index.html"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(htm, encoding="utf-8")
     (SITE / "metodologija").mkdir(exist_ok=True)
     n_out = sum(1 for x in data["sources"] if not x.get("paused"))
     (SITE / "metodologija" / "index.html").write_text(methodology_html(site, v, n_out, data.get("ai_model") or "Claude"), encoding="utf-8")
-    (SITE / "sitemap.xml").write_text(sitemap(site, recs), encoding="utf-8")
+    (SITE / "sitemap.xml").write_text(sitemap(site, recs, data.get("topics")), encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site}sitemap.xml\n", encoding="utf-8")
     (SITE / "404.html").write_text(not_found(site, v), encoding="utf-8")
     print(f"SEO: {len(recs)} story pages ({sum(1 for _, l, _ in recs if l)} live), share images, sitemap, robots  [{site}]")

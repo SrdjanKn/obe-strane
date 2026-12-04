@@ -727,6 +727,7 @@
   }
 
   function section(name) {
+    name = SECTION_ORDER.find(n => plain(n) === plain(name)) || name;
     const list = D.stories.filter(s => s.section === name);
     return `${header(name)}<main class="wrap"><h1 class="page-h">${esc(name)}</h1><p class="page-p">${list.length} priča koje je objavilo najmanje dva medija u poslednjih ${D.hours} sati.</p>
       ${list.length ? `<div class="strip">${list.slice(0, 4).map(stripCard).join("")}</div><div class="grid3" style="margin-top:28px">${list.slice(4).map(s => listItem(s)).join("")}</div>` : `<div class="empty">Nema vesti u ovoj rubrici.</div>`}
@@ -1374,7 +1375,17 @@
       <p class="meta">Sačuvane vesti pamti samo ovaj pregledač. Stare vesti mogu da nestanu sa sajta posle desetak dana.</p></div></main>${footer()}`;
   }
   // clean address of the page being read: stories have their own URL (vest/<id>/), everything else stays as is
-  const shareUrl = () => { if (/^#\/izbori(?:[/?]|$)/.test(location.hash) || window.__ROUTE === "izbori") return new URL("izbori/", document.baseURI).href; const m = location.hash.match(/^#\/vest\/([^/?]+)/) || (window.__ROUTE || "").match(/^vest\/([^/?]+)/); return m ? new URL(`vest/${m[1]}/`, document.baseURI).href : location.href; };
+  // clean addresses: stories, the election page, topics, sections and the main tools have real pages (written by seo.py);
+  // everything else keeps the #/ form. cleanOf("tema/izbori") -> "tema/izbori/"
+  const CLEAN_TOOLS = new Set(["izbori", "slepe-tacke", "brifing", "izvori", "najrazlicitije", "reci", "ton"]);
+  const slug = t => plain(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const cleanOf = route => { const [pg, ...r] = String(route || "").split("?")[0].split("/"), arg = r.join("/");
+    if (pg === "vest" && arg) return `vest/${arg}/`;
+    if (pg === "tema" && arg) return `tema/${arg}/`;
+    if (pg === "rubrika" && arg) { const n = SECTION_ORDER.find(x => plain(x) === plain(decodeURIComponent(arg))); return n ? `rubrika/${slug(n)}/` : ""; }
+    return CLEAN_TOOLS.has(pg) && !arg ? `${pg}/` : ""; };
+  const hashRoute = () => location.hash.split("?")[0].replace(/^#\/?/, "");
+  const shareUrl = () => { const c = cleanOf(hashRoute() || window.__ROUTE); return c ? new URL(c, document.baseURI).href : location.href; };
   // story links are real addresses (for search engines and sharing); inside the app a click opens the story without reloading
   document.addEventListener("click", e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1386,8 +1397,10 @@
   });
   function render(nav) {
     if (!D) { app.innerHTML = `<div class="wrap empty">Podaci se još prikupljaju.</div>`; return; }
-    // leaving a story for another page: the address goes back to the site root, so a refresh opens that page, not the story
-    if (location.hash && /\/(?:vest\/[^/]+|izbori)\/?$/.test(location.pathname) && !/^#\/(?:vest\/|izbori(?:[/?]|$))/.test(location.hash) && history.replaceState) {
+    // static pages are written with a relative <base>; make it absolute while the address is still the page's own, so changing the address later cannot move it
+    { const bs = document.querySelector("base"); if (bs && !/^https?:/.test(bs.getAttribute("href") || "")) bs.href = document.baseURI; }
+    // leaving a page that has its own address for one that has none: the address goes back to the site root, so a refresh opens that page
+    if (location.hash && /\/(?:vest\/[^/]+|tema\/[^/]+|rubrika\/[^/]+|izbori|slepe-tacke|brifing|izvori|najrazlicitije|reci|ton)\/?$/.test(location.pathname) && !cleanOf(hashRoute()) && history.replaceState) {
       try { history.replaceState(null, "", document.baseURI.split("#")[0] + location.hash); } catch (_) {} }
     const [page, ...rest] = (location.hash.split("?")[0].replace(/^#\/?/, "") || window.__ROUTE || "").split("/");
     const arg = decodeURIComponent(rest.join("/"));
@@ -1397,11 +1410,11 @@
       : page === "moja-ishrana" ? dietPage() : page === "proveri" ? checkPage(arg) : page === "ton" ? tonePage() : page === "izbori" ? izboriPage() : page === "reci" ? wordsPage() : page === "citati" ? quotesPage(arg) : page === "podkasti" ? podcastsPage(arg) : page === "za-medije" ? forPublishers() : page === "najrazlicitije" ? spinPage() : V2 ? homeV2() : home();
     document.body.classList.toggle("v2", V2 && !app.querySelector(".compact-head, .util"));
     if (page === "izbori") izAnim();
-    // a story opened inside the app gets its real address (vest/<id>/), so a copied link shows that story's preview card
-    if ((page === "vest" || page === "izbori") && location.hash && history.replaceState) { try {
-      const clean = shareUrl();
+    // a page opened inside the app gets its real address (vest/<id>/, tema/<slug>/ ...), so a copied link shows its own preview card
+    if (location.hash && history.replaceState && cleanOf(hashRoute())) { try {
+      const clean = shareUrl(), route = hashRoute();
       if (!document.querySelector("base")) { const b = document.createElement("base"); b.href = document.baseURI.split("#")[0]; document.head.prepend(b); }
-      history.replaceState(null, "", clean); window.__ROUTE = page === "izbori" ? "izbori" : "vest/" + arg;
+      history.replaceState(null, "", clean); window.__ROUTE = route;
     } catch (_) {} }
     if (page === "o-nama" && arg) setTimeout(() => { const t = document.getElementById(arg); if (t) t.scrollIntoView(); }, 0);
     const tog = document.querySelector(".s-tog");
@@ -1489,8 +1502,10 @@
   }
   window.addEventListener("resize", () => { clearTimeout(window.__bt); window.__bt = setTimeout(balanceHome, 120); });
   if (document.fonts) document.fonts.ready.then(balanceHome);
-  // back/forward between a story's clean address and other pages
-  window.addEventListener("popstate", () => { if (location.hash) return; const m = location.pathname.match(/\/vest\/([^/]+)\/?$/); window.__ROUTE = m ? "vest/" + m[1] : /\/izbori\/?$/.test(location.pathname) ? "izbori" : ""; render(true); window.scrollTo(0, 0); });
+  // back/forward between clean addresses and other pages
+  const routeOfPath = () => { const rel = decodeURIComponent(location.pathname.slice(new URL(document.baseURI).pathname.length)).replace(/\/$/, ""), r = rel.split("/");
+    return (r[0] === "vest" || r[0] === "tema" || r[0] === "rubrika") && r[1] ? r[0] + "/" + r[1] : CLEAN_TOOLS.has(r[0]) && r.length === 1 ? r[0] : ""; };
+  window.addEventListener("popstate", () => { if (location.hash) return; window.__ROUTE = routeOfPath(); render(true); window.scrollTo(0, 0); });
   window.addEventListener("hashchange", () => { window.__ROUTE = ""; render(true); if (!/^#\/o-nama\/./.test(location.hash)) window.scrollTo(0, 0); if (window.obeTrack) window.obeTrack(); });
   setInterval(() => {
     const s = document.createElement("script");
