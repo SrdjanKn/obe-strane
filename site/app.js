@@ -73,7 +73,7 @@
   const LAB = {pro_government: "Režimski", critical: "Kritički", public: "Javni servis", mixed: "Između kategorija", international: "Međunarodni"};
   const SECTION_ORDER = ["Politika", "Društvo", "Hronika", "Ekonomija", "Svet", "Region", "Kultura"];
   const TONES = {Politika: "#7d8a96", Društvo: "#6e7684", Hronika: "#2f3846", Ekonomija: "#5a6977", Svet: "#5d7894", Region: "#6c6a86", Kultura: "#7b8594", Vesti: "#80858c"};
-  const EYE = '<svg class="eye" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>';
+  const EYE = '<svg class="eye" width="1em" height="1em" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>';
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const safe = u => /^https?:\/\//i.test(u || "") || /^img\/(?:sekcije|lica|teme)\//.test(u || "") ? u : "#";
@@ -370,7 +370,7 @@
   // a SHOUTED opening ("KAKVO NAS VREME OČEKUJE:") becomes sentence case; acronyms (EPS, SNS, NATO) stay
   const v2Ago = t => { const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 6e4)); return m < 60 ? `pre ${m} min` : m < 1440 ? `pre ${Math.round(m / 60)} h` : `pre ${Math.round(m / 1440)} d`; };
   const v2Last = s => s.items.reduce((a, i) => i.published > a ? i.published : a, s.first || "");
-  const CHEV = '<svg class="x-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+  const CHEV = '<svg class="x-chev" width="0.6em" height="0.6em" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
   const v2Kick = (s, extra) => `<div class="x-kick">${[s.section ? esc(s.section) : "", extra].filter(Boolean).join(" · ")}</div>`;
   const v2Meta = s => `<div class="x-meta">${s.sources} medija · prvi ${esc(src(s.broke).name)}, ${clock(s.first)}</div>`;
   const v2Card = (s, ratio = "3/2", dek = 0) => `<a class="x-card" href="${link(s)}">${photo(s, ratio)}${v2Kick(s)}<h3 class="x-h3">${esc(calm(s.headline))}</h3>${dek && s.summary ? `<p class="x-dek">${esc(tidy(s.summary, dek))}</p>` : ""}${bar(s, 4)}${v2Meta(s)}</a>`;
