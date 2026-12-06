@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 11;
+  const OUTLET_PHOTOS = false, ART_VER = 12;
   const ART = {"Politika": "politika", "Društvo": "drustvo", "Hronika": "hronika", "Ekonomija": "ekonomija", "Svet": "svet", "Region": "region", "Kultura": "kultura"};
   // Ilustrovani portreti: priča dobija portret osobe koja je prva pomenuta u naslovu. Prezimena koja su česta (Đukanović, Radić) zahtevaju i ime.
   const PEOPLE = [
@@ -44,11 +44,20 @@
     }
     return "";
   };
-  const ART_V = sec => `img/sekcije/${ART[sec] || "vesti"}.webp?v=${ART_VER}`;
+  // several pictures per section, so a page does not repeat one image: a story always gets the same one (picked from its id)
+  const ART_N = {};   // e.g. {drustvo: 3}: drustvo.webp, drustvo-2.webp, drustvo-3.webp
+  const ART_V = (sec, id) => { const k = ART[sec] || "vesti", n = ART_N[k] || 1, h = [...String(id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % n;
+    return `img/sekcije/${k}${h ? "-" + (h + 1) : ""}.webp?v=${ART_VER}`; };
+  const ACR = /^(?:\p{Lu}{2,3}|NATO|BIRN|CRTA|KFOR|UEFA|FIFA|OEBS|OSCE|UNHCR|ELSA|NALED)$/u, WORDS = /^(?:I|U|NA|DA|ZA|SA|OD|DO|JE|SE|NE|LI|ILI|NI|TO|TA|TI|MI|VI|ON|ONA|ONI|NAS|VAS|SAM|SVE|JOŠ|ŠTA|KO|GDE|BEZ|PRE|POD|NAD|OVO|OVA|TOJ|ČAK|SAD|DAN|NOĆ|MOJ|TVOJ|KAD|ALI|ZBOG|IMA|NEMA|BIO|BILA|DVA|TRI|SVI|NJU|NJE|NJIH|NJEGA|NJOJ|MU|JOJ|IH|GA|ĆE|HIT|ŠOK|UŽAS|HAOS|VIDEO|FOTO|EVO|OVDE)$/u;
+  const calm = t => String(t || "").replace(/^[^a-zčćžšđ]{12,}?(?=[:\u201c"]|\s[a-zčćžšđ]|$)/u, run => { const w = run.split(/(\s+)/);
+    if (w.filter(x => /\p{Lu}{2}/u.test(x)).length < 3) return run; let first = true;
+    return w.map(x => { if (!/\p{L}/u.test(x)) return x; const core = x.replace(/[^\p{L}]/gu, "");
+      let o = ACR.test(core) && !WORDS.test(core) ? x : x.toLowerCase();
+      if (first) { first = false; o = o.replace(/\p{L}/u, c => c.toUpperCase()); } return o; }).join(""); });
   const prep = d => { fixAI(d);
     const seen = new Set(), key = u => String(u || "").replace(/-\d{2,4}x\d{2,4}(?=\.)/, "").split("?")[0];
-    (d.stories || []).forEach(x => { x.headline = lat(x.headline); x.summary = lat(x.summary);
-      if (!OUTLET_PHOTOS) { x.photo_orig = x.image; const pa = personArt(x), ta = pa ? "" : topicArt(x); x.image = pa || ta || ART_V(x.section); x.person = !!pa; x.topicArt = !!ta; x.image_source = ""; x.art = true; return; }
+    (d.stories || []).forEach(x => { x.headline = calm(lat(x.headline)); x.summary = lat(x.summary).replace(/\s*\bThe post\b[\s\S]*$/, "");
+      if (!OUTLET_PHOTOS) { x.photo_orig = x.image; const pa = personArt(x), ta = pa ? "" : topicArt(x); x.image = pa || ta || ART_V(x.section, x.id); x.person = !!pa; x.topicArt = !!ta; x.image_source = ""; x.art = true; return; }
       if (x.image) { const k = key(x.image); if (seen.has(k)) { x.image = ""; x.image_source = ""; } else seen.add(k); } });
     ((d.briefing || {}).stories || []).forEach(x => { x.headline = lat(x.headline); });
     return d; };
@@ -276,6 +285,8 @@
       <li><b>Slepe tačke.</b> Šta je objavila samo jedna strana, a druga prećutala.</li>
       <li><b>Bez naših tekstova.</b> Sve vodi na izvorne članke.</li></ul>
     <div class="intro-a"><button class="btn dark" type="button" id="intro-ok">Razumem</button><a href="metodologija/" class="intro-more">Kako radimo</a></div></div></section>`;
+  // what the colours of a coverage bar mean, shown once under the lead story
+  const barKey = () => `<div class="bar-key">${ORDER.map(k => `<span><i style="background:${VAR[k]}"></i>${LAB[k]}</span>`).join("")}</div>`;
   function home() {
     const S = D.stories;
     if (!S.length) return `${header("home")}<div class="wrap empty">Još nema dovoljno podataka. Sledeće prikupljanje je za najviše 15 minuta.</div>${footer()}`;
@@ -292,7 +303,6 @@
     if (bsDay) used.add(bsDay.id);
     const quietPg = bs.filter(s => s.blindspot === "pro_government" && s !== bsDay), quietCr = bs.filter(s => s.blindspot === "critical" && s !== bsDay);
     const nPg = quietCr.length ? 3 : 5, nCr = quietPg.length ? 3 : 5;
-    quietPg.slice(0, nPg).concat(quietCr.slice(0, nCr)).forEach(s => used.add(s.id));
     const sideList = pick(2, 6);
     const under = take(S, 2);
     const fill = take(S.filter(s => !s.blindspot), 8);
@@ -311,7 +321,7 @@
         ${trio.length ? `<div class="lv-trio">${trio.map(x => lvCard(x, "16/10")).join("")}</div>` : ""}</div></section>`; };
     const sec1 = counts[0] ? secP(counts[0][0]) : "";
     const n2 = counts.slice(1).find(([n]) => S.filter(s => s.section === n && !used.has(s.id)).length >= 2);
-    const sec2 = `<div class="v2p">${v2SecRows(used, 3)}</div>`;
+    const sec2 = `<div class="v2p">${v2SecRows(used, 3, counts[0] && counts[0][0])}</div>`;
     const quotesBox = homeQuotes(used);
     const more = take(S, 18);
     return `${header("home")}
@@ -324,7 +334,7 @@
           <div class="lv-under">
             ${top.image && top.image_source ? `<div class="meta" style="margin-bottom:8px">Fotografija: ${esc(src(top.image_source).name)}</div>` : ""}
             ${top.summary ? `<p class="dek">${esc(tidy(top.summary, 220))}</p>` : ""}
-            ${bar(top, 8)}${cov(top)}
+            ${bar(top, 8)}${barKey()}${cov(top)}
             ${quotes(top)}
           </div>
           ${fill.length ? `<div class="lv-fill" aria-label="Još vesti">${fill.map(lvRow).join("")}</div>` : ""}
@@ -332,10 +342,8 @@
         <div class="lv-left">${sideList.map(x => lvCard(x)).join("")}${under.map(x => listItem(x, true)).join("")}</div>
         <aside class="lv-right rail" aria-label="Slepe tačke">
           <div class="bs-panel">
-            <a href="#/slepe-tacke" class="bs-panel-head">${EYE}Slepe tačke</a>
-            <p class="bs-panel-dek">Vesti koje je objavila samo jedna strana. Druga strana ih je prećutala.</p>
-            ${group(quietPg, nPg, "pro_government", "Režimski nisu objavili")}${group(quietCr, nCr, "critical", "Kritički nisu objavili")}
-            ${bsAll.length ? `<a class="all" href="#/slepe-tacke">Sve slepe tačke (${bsAll.length}) →</a>` : `<p class="meta" style="margin-top:12px">Trenutno nema slepih tačaka.</p>`}
+            <div class="bs-panel-head">Najnovije</div>
+            ${S.filter(s => !used.has(s.id) && s.sources >= 3).slice().sort((a, b) => v2Last(b).localeCompare(v2Last(a))).slice(0, 7).map(s => `<a class="lt-row" href="${link(s)}"><time>${v2Ago(v2Last(s))}</time><span class="hl">${esc(s.headline)}</span>${bar(s, 4)}</a>`).join("")}
           </div>
           <div class="chk"><h3>Proveri link</h3><p>Nalepite link članka i vidite čiji je medij i kako je istu vest prenela druga strana.</p>${chkForm()}</div>
           ${D.briefing ? `<a href="#/brifing" class="rail-item" style="margin-top:22px;border-top:3px solid var(--ink)"><div class="lab">Jutarnji brifing</div><div class="hl">Obe strane u 5 minuta</div><div class="meta">${(D.briefing.stories || []).length} vesti · izdanje u ${clock(D.briefing.made)}</div></a>` : ""}
@@ -360,12 +368,6 @@
 
   // ---- v2: redesigned home (preview). ?v2 turns it on in this browser, ?v1 turns it off. Other pages keep the current design.
   // a SHOUTED opening ("KAKVO NAS VREME OČEKUJE:") becomes sentence case; acronyms (EPS, SNS, NATO) stay
-  const ACR = /^(?:\p{Lu}{2,3}|NATO|BIRN|CRTA|KFOR|UEFA|FIFA|OEBS|OSCE|UNHCR|ELSA|NALED)$/u, WORDS = /^(?:I|U|NA|DA|ZA|SA|OD|DO|JE|SE|NE|LI|ILI|NI|TO|TA|TI|MI|VI|ON|ONA|ONI|NAS|VAS|SAM|SVE|JOŠ|ŠTA|KO|GDE|BEZ|PRE|POD|NAD|OVO|OVA|TOJ|ČAK|SAD|DAN|NOĆ|MOJ|TVOJ|KAD|ALI|ZBOG|IMA|NEMA|BIO|BILA|DVA|TRI|SVI|NJU|NJE|NJIH|NJEGA|NJOJ|MU|JOJ|IH|GA|ĆE|HIT|ŠOK|UŽAS|HAOS|VIDEO|FOTO|EVO|OVDE)$/u;
-  const calm = t => String(t || "").replace(/^[^a-zčćžšđ]{12,}?(?=[:\u201c"]|\s[a-zčćžšđ]|$)/u, run => { const w = run.split(/(\s+)/);
-    if (w.filter(x => /\p{Lu}{2}/u.test(x)).length < 3) return run; let first = true;
-    return w.map(x => { if (!/\p{L}/u.test(x)) return x; const core = x.replace(/[^\p{L}]/gu, "");
-      let o = ACR.test(core) && !WORDS.test(core) ? x : x.toLowerCase();
-      if (first) { first = false; o = o.replace(/\p{L}/u, c => c.toUpperCase()); } return o; }).join(""); });
   const v2Ago = t => { const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 6e4)); return m < 60 ? `pre ${m} min` : m < 1440 ? `pre ${Math.round(m / 60)} h` : `pre ${Math.round(m / 1440)} d`; };
   const v2Last = s => s.items.reduce((a, i) => i.published > a ? i.published : a, s.first || "");
   const CHEV = '<svg class="x-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
@@ -449,9 +451,9 @@
         ${bsCol(qPg, "pro_government", "Režimski mediji prećutali")}${bsCol(qCr, "critical", "Kritički mediji prećutali")}
       </div></div></section>`;
   }
-  function v2SecRows(used, n) {
+  function v2SecRows(used, n, skip) {
     const S = D.stories, take = (list, k) => list.filter(s => !used.has(s.id)).slice(0, k).map(s => (used.add(s.id), s));
-    const secs = SECTION_ORDER.map(x => [x, S.filter(s => s.section === x && !used.has(s.id) && !s.blindspot)]).filter(x => x[1].length >= 3).sort((a, b) => b[1].length - a[1].length).slice(0, n);
+    const secs = SECTION_ORDER.filter(x => x !== skip).map(x => [x, S.filter(s => s.section === x && !used.has(s.id) && !s.blindspot)]).filter(x => x[1].length >= 3).sort((a, b) => b[1].length - a[1].length).slice(0, n);
     // three stories with three different pictures where possible (many stories share their section's image)
     const pick3 = list => { const imgs = new Set(), out = []; list.forEach(s => { if (out.length < 3 && !used.has(s.id) && !imgs.has(s.image)) { imgs.add(s.image); out.push(s); } });
       list.forEach(s => { if (out.length < 3 && !used.has(s.id) && !out.includes(s)) out.push(s); }); out.forEach(s => used.add(s.id)); return out; };
@@ -924,7 +926,7 @@
   }
 
   // ---- izbori: ko o kome piše
-  const IZ_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00", "#2b2b2b", "#7b4fb0"];
+  const IZ_INK = ["#2b2b2b", "#2f7d5b", "#8a5a3c", "#6b5b95", "#a14d6a", "#5f7a1f", "#4f6d7a"];
   // election page motion: each .iz-anim section plays once when it scrolls into view; numbers count up
   function izAnim() {
     const secs = document.querySelectorAll(".iz-anim"), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1089,13 +1091,13 @@
     const info = speakerInfo(x.who), name = info.name || x.who;
     const ini = name.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
     const sl = speakerLean(x.who);
-    const ava = info.photo ? `<img class="q-ava" src="${esc(safe(info.photo))}" alt="" loading="lazy">` : `<span class="q-ava" style="background:${sl ? VAR[sl] : "var(--ink2)"}" aria-hidden="true">${esc(ini)}</span>`;
+    const ava = info.photo ? `<img class="q-ava" src="${esc(safe(info.photo))}" alt="" loading="lazy">` : `<span class="q-ava" style="background:var(--ink2)" aria-hidden="true">${esc(ini)}</span>`;
     const credit = info.photo && info.credit ? `<div class="q-credit">Foto: ${info.credit_url ? `<a href="${esc(safe(info.credit_url))}" target="_blank" rel="noopener">${esc(info.credit)}</a>` : esc(info.credit)}</div>` : "";
     const outlets = [...new Set(x.items.map(i => i.source))];
     const tot = x.c.pro_government + x.c.critical + x.c.other || 1;
     return `<article class="q-card2">
-      <div class="q-head">${ava}<div><div class="q-name">${esc(name)}</div>${info.role ? `<div class="q-role">${esc(info.role)}</div>` : ""}${credit}</div>${one ? `<span class="q-one" style="background:${VAR[one]}">Samo ${one === "pro_government" ? "režimski" : "kritički"}</span>` : ""}</div>
-      <blockquote class="q-big"><span class="q-mark" style="color:${lean ? VAR[lean] : "var(--ink3)"}" aria-hidden="true">“</span>„${esc(x.q)}“</blockquote>
+      <div class="q-head">${ava}<div><div class="q-name">${esc(lat(name))}</div>${info.role ? `<div class="q-role">${esc(info.role)}</div>` : ""}${credit}</div>${one ? `<span class="q-one" style="background:${VAR[one]}">Samo ${one === "pro_government" ? "režimski" : "kritički"}</span>` : ""}</div>
+      <blockquote class="q-big"><span class="q-mark" style="color:var(--sig)" aria-hidden="true">“</span>„${esc(lat(x.q))}“</blockquote>
       <div class="q-foot"><span class="q-pill"><span class="q-stack">${outlets.slice(0, 5).map(id => `<span class="q-lg">${logo(id, 18)}</span>`).join("")}</span>${x.n} ${form(x.n, "medij")}</span>
         <span class="q-split" title="${x.c.pro_government} ${form(x.c.pro_government, "pro_government")}, ${x.c.critical} ${form(x.c.critical, "critical")}, ${x.c.other} ${form(x.c.other, "ostali")}"><i style="flex:${x.c.pro_government};background:var(--pg)"></i><i style="flex:${x.c.other};background:var(--mix)"></i><i style="flex:${x.c.critical};background:var(--cr)"></i></span>
         <span class="q-counts"><b style="color:var(--pg)">${x.c.pro_government}</b> režimski · <b style="color:var(--cr)">${x.c.critical}</b> kritički</span></div>

@@ -759,3 +759,13 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 /* compact header: Slepe tačke as flat signal block, same as landing */
 .compact-head nav a.sig{background:var(--sig);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;padding:0 14px}
 @media(min-width:761px){.compact-head nav{align-self:stretch;align-items:stretch;margin:-14px 0 -12px}.compact-head nav a{display:inline-flex;align-items:center}}
+
+/* 6 Dec critique fixes */
+.bar-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 2px;font-size:12.5px;color:var(--ink2)}
+.bar-key span{display:inline-flex;align-items:center;gap:6px}
+.bar-key i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.bs-panel .lt-row{display:block;padding:12px 0;border-top:1px solid #e3e3e3;color:var(--ink);text-decoration:none}
+.bs-panel .lt-row:first-of-type{border-top:0}
+.bs-panel .lt-row time{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:3px}
+.bs-panel .lt-row .hl{display:block;font-weight:700;font-size:15.5px;line-height:1.3;margin-bottom:8px}
+.bs-panel .lt-row:hover .hl{text-decoration:underline}

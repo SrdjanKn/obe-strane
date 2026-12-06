@@ -115,7 +115,7 @@
 :is(body.v2,.v2p) .x-bs-i:last-child{border-bottom:0}
 :is(body.v2,.v2p) .x-bs-i .x-h4{color:#fff;font-size:17px}
 :is(body.v2,.v2p) .x-bs .sil-lab{font:600 12px/1 var(--x)}
-:is(body.v2,.v2p) .x-bs .sil-lab span{filter:brightness(1.6)}
+:is(body.v2,.v2p) .x-bs .sil-lab{font-size:13px}
 
 /* ranking */
 :is(body.v2,.v2p) .x-rank{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;counter-reset:r}
@@ -278,3 +278,5 @@
 }
 .hb-head .btn{white-space:nowrap;flex:none;min-height:44px;padding:0 18px;background:var(--ink);color:#fff;font:700 15px var(--sans)}
 .hb-head .btn:hover{background:#000}
+/* data colours on black need lighter tints to pass contrast */
+:is(body.v2,.v2p) .x-bs{--pg:#ff5a6a;--cr:#6aa6ff}

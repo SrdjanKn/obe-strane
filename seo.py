@@ -319,7 +319,7 @@ def card(headline, split=None, n=0, blind="", sub="", host="", counts=True, art=
 # ---------------------------------------------------------------- weekly election card ("Nedelja u medijima")
 
 MON = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"]
-RACE_INK = ["#e89b0c", "#2f9e44", "#e64980", "#8b5a2b", "#7d8f00", "#2b2b2b", "#7b4fb0"]   # same as the election page (IZ_INK)
+RACE_INK = ["#2b2b2b", "#2f7d5b", "#8a5a3c", "#6b5b95", "#a14d6a", "#5f7a1f", "#4f6d7a"]   # same as the election page (IZ_INK)
 
 
 def _clanak(n):
