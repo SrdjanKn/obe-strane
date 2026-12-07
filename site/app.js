@@ -345,10 +345,13 @@
             <div class="bs-panel-head">Najnovije</div>
             ${S.filter(s => !used.has(s.id) && s.sources >= 3).slice().sort((a, b) => v2Last(b).localeCompare(v2Last(a))).slice(0, 7).map(s => `<a class="lt-row" href="${link(s)}"><time>${v2Ago(v2Last(s))}</time><span class="hl">${esc(s.headline)}</span>${bar(s, 4)}</a>`).join("")}
           </div>
-          <div class="chk"><h3>Proveri link</h3><p>Nalepite link članka i vidite čiji je medij i kako je istu vest prenela druga strana.</p>${chkForm()}</div>
-          ${D.briefing ? `<a href="#/brifing" class="rail-item" style="margin-top:22px;border-top:3px solid var(--ink)"><div class="lab">Jutarnji brifing</div><div class="hl">Obe strane u 5 minuta</div><div class="meta">${(D.briefing.stories || []).length} vesti · izdanje u ${clock(D.briefing.made)}</div></a>` : ""}
-          ${D.tone && D.tone.days.filter(d => (d.c.pro_government || [0])[0] >= 150).length > 1 ? `<a href="#/ton" class="rail-item" style="margin-top:22px;border-top:3px solid var(--ink)"><div class="lab">Posle izbora</div><div class="hl">Kako se menja ton</div><div class="meta">Reči u naslovima obe strane, dan po dan</div></a>` : ""}
         </aside>
+      </section>
+      <section class="tl-row" aria-label="Alati">
+        <div class="tl-box tl-chk"><div class="tl-lab">Proveri link</div><h3 class="tl-h">Čiji je medij i kako je istu vest prenela druga strana?</h3>${chkForm()}</div>
+        ${D.briefing ? `<a href="#/brifing" class="tl-box"><div class="tl-lab">Jutarnji brifing</div><h3 class="tl-h">Obe strane u 5 minuta</h3><div class="tl-meta">${(D.briefing.stories || []).length} vesti · izdanje u ${clock(D.briefing.made)}</div></a>` : ""}
+        ${D.tone && D.tone.days.filter(d => (d.c.pro_government || [0])[0] >= 150).length > 1 ? `<a href="#/ton" class="tl-box"><div class="tl-lab">Posle izbora</div><h3 class="tl-h">Kako se menja ton</h3><div class="tl-meta">Reči u naslovima obe strane, dan po dan</div></a>` : ""}
+        <a href="#/najrazlicitije" class="tl-box"><div class="tl-lab">Ista vest</div><h3 class="tl-h">Različiti naslovi</h3><div class="tl-meta">Kako dve strane naslove isti događaj</div></a>
       </section>
       <div class="lv-pair">
         ${strip.length ? `<section class="${sec1 ? "c4" : "c12"}" aria-label="Najvažnije danas">${lvHead("Najvažnije danas")}<div class="lv-list">${strip.map(lvRow).join("")}</div></section>` : ""}

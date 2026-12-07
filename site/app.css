@@ -772,3 +772,14 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 
 /* 7 Dec: Slepe tačke is a section like the others; only its small eye badge is yellow, so it never reads as the active tab */
 nav.sections a.amber svg,.compact-head nav a.sig svg{box-sizing:content-box;width:15px;height:15px;padding:4px;background:var(--sig);color:var(--ink);border-radius:6px;margin:-4px 7px -4px 0;flex:none}
+
+/* 7 Dec: tools as a visible row of boxes under the first screen */
+.tl-row{display:flex;flex-wrap:wrap;gap:16px;margin:28px 0 8px}
+.tl-box{flex:1 1 200px;display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;background:var(--amber-bg);border-top:4px solid var(--ink);color:var(--ink);text-decoration:none;min-width:0}
+a.tl-box:hover{background:#e9edf3}
+.tl-chk{flex:1.7 1 320px}
+.tl-lab{font:700 12.5px/1 var(--sans);letter-spacing:.04em;color:var(--ink2)}
+.tl-h{margin:0;font:700 19px/1.25 var(--head)}
+.tl-meta{font:400 14px/1.4 var(--sans);color:var(--ink2);margin-top:auto;padding-top:6px}
+.tl-chk .chk-form{margin-top:auto;padding-top:8px}
+@media(max-width:560px){.tl-row{gap:12px}}
