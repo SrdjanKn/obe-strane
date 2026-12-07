@@ -279,12 +279,3 @@
 .hb-head .btn:hover{background:#000}
 /* data colours on black need lighter tints to pass contrast */
 :is(body.v2,.v2p) .x-bs{--pg:#ff5a6a;--cr:#6aa6ff}
-
-/* 7 Dec: fatter coverage ribbons (Ground News style); big interactive ones keep their own height */
-:is(body.v2,.v2p) .bar:not(.bar-x){height:10px!important;border-radius:999px}
-:is(body.v2,.v2p) .x-lt .bar{height:8px!important}
-@media (max-width:760px){
-  :is(body.v2,.v2p) .bar:not(.bar-x){height:14px!important}
-  :is(body.v2,.v2p) .x-lt .bar{height:12px!important;max-width:200px}
-  :is(body.v2,.v2p) .x-meta{margin-top:8px}
-}
