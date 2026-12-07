@@ -46,8 +46,7 @@
 :is(body.v2,.v2p) .x-nav a{display:flex;align-items:center;padding:13px 18px;font:700 15px/1 var(--x);white-space:nowrap;border-right:1px solid var(--rule)}
 :is(body.v2,.v2p) .x-nav a:first-child{padding-left:14px}
 :is(body.v2,.v2p) .x-nav a:hover{background:#000;color:#fff}
-:is(body.v2,.v2p) .x-nav .x-sig{background:var(--sig);color:#000;border-right:0}
-:is(body.v2,.v2p) .x-nav .x-sig:hover{background:#000;color:var(--sig)}
+:is(body.v2,.v2p) .x-nav .x-sig svg{box-sizing:content-box;width:15px;height:15px;padding:4px;background:var(--sig);color:#000;border-radius:6px;margin:-4px 8px -4px 0;flex:none}
 :is(body.v2,.v2p) .x-nav .x-iz-l{border-right:1px solid #000}
 :is(body.v2,.v2p) .x-focus{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding-top:14px;padding-bottom:0;font:500 15px/1.3 var(--x);color:var(--ink2)}
 :is(body.v2,.v2p) .x-focus b{font-weight:800;color:#000;margin-right:4px}
@@ -280,3 +279,12 @@
 .hb-head .btn:hover{background:#000}
 /* data colours on black need lighter tints to pass contrast */
 :is(body.v2,.v2p) .x-bs{--pg:#ff5a6a;--cr:#6aa6ff}
+
+/* 7 Dec: fatter coverage ribbons (Ground News style); big interactive ones keep their own height */
+:is(body.v2,.v2p) .bar:not(.bar-x){height:10px!important;border-radius:999px}
+:is(body.v2,.v2p) .x-lt .bar{height:8px!important}
+@media (max-width:760px){
+  :is(body.v2,.v2p) .bar:not(.bar-x){height:14px!important}
+  :is(body.v2,.v2p) .x-lt .bar{height:12px!important;max-width:200px}
+  :is(body.v2,.v2p) .x-meta{margin-top:8px}
+}
