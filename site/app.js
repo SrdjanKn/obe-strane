@@ -48,13 +48,22 @@
   const ART_N = {};   // e.g. {drustvo: 3}: drustvo.webp, drustvo-2.webp, drustvo-3.webp
   const ART_V = (sec, id) => { const k = ART[sec] || "vesti", n = ART_N[k] || 1, h = [...String(id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % n;
     return `img/sekcije/${k}${h ? "-" + (h + 1) : ""}.webp?v=${ART_VER}`; };
-  const ACR = /^(?:\p{Lu}{2,3}|NATO|BIRN|CRTA|KFOR|UEFA|FIFA|OEBS|OSCE|UNHCR|ELSA|NALED)$/u, WORDS = /^(?:I|U|NA|DA|ZA|SA|OD|DO|JE|SE|NE|LI|ILI|NI|TO|TA|TI|MI|VI|ON|ONA|ONI|NAS|VAS|SAM|SVE|JOŠ|ŠTA|KO|GDE|BEZ|PRE|POD|NAD|OVO|OVA|TOJ|ČAK|SAD|DAN|NOĆ|MOJ|TVOJ|KAD|ALI|ZBOG|IMA|NEMA|BIO|BILA|DVA|TRI|SVI|NJU|NJE|NJIH|NJEGA|NJOJ|MU|JOJ|IH|GA|ĆE|HIT|ŠOK|UŽAS|HAOS|VIDEO|FOTO|EVO|OVDE)$/u;
+  const ACR = /^(?:\p{Lu}{2,3}|NATO|BIRN|CRTA|KFOR|UEFA|FIFA|OEBS|OSCE|UNHCR|ELSA|NALED)$/u, WORDS = /^(?:TZV|I|U|NA|DA|ZA|SA|OD|DO|JE|SE|NE|LI|ILI|NI|TO|TA|TI|MI|VI|ON|ONA|ONI|NAS|VAS|SAM|SVE|JOŠ|ŠTA|KO|GDE|BEZ|PRE|POD|NAD|OVO|OVA|TOJ|ČAK|SAD|DAN|NOĆ|MOJ|TVOJ|KAD|ALI|ZBOG|IMA|NEMA|BIO|BILA|DVA|TRI|SVI|NJU|NJE|NJIH|NJEGA|NJOJ|MU|JOJ|IH|GA|ĆE|HIT|ŠOK|UŽAS|HAOS|VIDEO|FOTO|EVO|OVDE)$/u;
+  const NAMES = new Map();   // names and places that this site's own headlines and summaries always write with a capital letter
+  const learnNames = d => { const cap = new Map(), low = new Map(), bump = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+    const txt = (d.stories || []).flatMap(x => [x.headline, x.summary]).concat((d.stories || []).flatMap(x => (x.items || []).map(a => a.title)));
+    txt.forEach(t => { if (!t) return; String(t).split(/(?<=[.!?])\s+|\s[:–-]\s/).forEach(seg => { const w = seg.split(/\s+/).slice(1);
+      if (seg.replace(/[^\p{Lu}]/gu, "").length > seg.length * .5) return;
+      w.forEach(x => { const c = x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ""); if (c.length < 3) return; const k = c.toLowerCase(); if (/^\p{Lu}\p{Ll}+$/u.test(c)) bump(cap, k + "|" + c); else if (/^\p{Ll}+$/u.test(c)) bump(low, k); }); }); });
+    NAMES.clear(); const best = new Map(); cap.forEach((n, kc) => { const [k, c] = kc.split("|"); if (!best.has(k) || best.get(k)[0] < n) best.set(k, [n, c]); });
+    best.forEach(([n, c], k) => { if (n >= 2 && n >= 9 * (low.get(k) || 0)) NAMES.set(k, c); }); };
   const calm = t => String(t || "").replace(/^[^a-zčćžšđ]{12,}?(?=[:\u201c"]|\s[a-zčćžšđ]|$)/u, run => { const w = run.split(/(\s+)/);
     if (w.filter(x => /\p{Lu}{2}/u.test(x)).length < 3) return run; let first = true;
     return w.map(x => { if (!/\p{L}/u.test(x)) return x; const core = x.replace(/[^\p{L}]/gu, "");
       let o = ACR.test(core) && !WORDS.test(core) ? x : x.toLowerCase();
+      const nm = NAMES.get(core.toLowerCase()); if (nm && !(ACR.test(core) && !WORDS.test(core))) o = x.toLowerCase().replace(core.toLowerCase(), nm);
       if (first) { first = false; o = o.replace(/\p{L}/u, c => c.toUpperCase()); } return o; }).join(""); });
-  const prep = d => { fixAI(d);
+  const prep = d => { fixAI(d); learnNames(d);
     const seen = new Set(), key = u => String(u || "").replace(/-\d{2,4}x\d{2,4}(?=\.)/, "").split("?")[0];
     (d.stories || []).forEach(x => { x.headline = calm(lat(x.headline)); x.summary = lat(x.summary).replace(/\s*\bThe post\b[\s\S]*$/, "");
       if (!OUTLET_PHOTOS) { x.photo_orig = x.image; const pa = personArt(x), ta = pa ? "" : topicArt(x); x.image = pa || ta || ART_V(x.section, x.id); x.person = !!pa; x.topicArt = !!ta; x.image_source = ""; x.art = true; return; }
