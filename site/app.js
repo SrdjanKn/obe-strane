@@ -40,6 +40,7 @@
     const h = plain(x.headline);
     for (const [k, re] of TOPIC_ART) {
       const hit = re.test(h) || (k === "sad" && /\bSAD\b/.test(x.headline)) || (k === "energetika" && /\bNIS\b/.test(x.headline));
+      if (hit && k === "region") continue;   // old red map retired: Region stories use the section picture, others their own section
       if (hit && !(k === "pravosudje" && !/^(Politika|Društvo)$/.test(x.section))) return `img/teme/${k}.webp?v=${ART_VER}`;
     }
     return "";
@@ -63,7 +64,8 @@
       let o = ACR.test(core) && !WORDS.test(core) ? x : x.toLowerCase();
       const nm = NAMES.get(core.toLowerCase()); if (nm && !(ACR.test(core) && !WORDS.test(core))) o = x.toLowerCase().replace(core.toLowerCase(), nm);
       if (first) { first = false; o = o.replace(/\p{L}/u, c => c.toUpperCase()); } return o; }).join(""); });
-  const prep = d => { fixAI(d); learnNames(d);
+  const unent = t => typeof t !== "string" || t.indexOf("&") < 0 ? t : t.replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&(quot|apos|lt|gt|nbsp|amp);/g, (m, n) => ({quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ", amp: "&"}[n]));
+  const prep = d => { fixAI(d); (d.stories || []).forEach(x => { x.headline = unent(x.headline); x.summary = unent(x.summary); (x.items || []).forEach(a => { a.title = unent(a.title); }); }); learnNames(d);
     const seen = new Set(), key = u => String(u || "").replace(/-\d{2,4}x\d{2,4}(?=\.)/, "").split("?")[0];
     (d.stories || []).forEach(x => { x.headline = calm(lat(x.headline)); x.summary = lat(x.summary).replace(/\s*\bThe post\b[\s\S]*$/, "");
       if (!OUTLET_PHOTOS) { x.photo_orig = x.image; const pa = personArt(x), ta = pa ? "" : topicArt(x); x.image = pa || ta || ART_V(x.section, x.id); x.person = !!pa; x.topicArt = !!ta; x.image_source = ""; x.art = true; return; }

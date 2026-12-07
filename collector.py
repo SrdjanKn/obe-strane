@@ -182,7 +182,7 @@ def tidy_summary(text, limit=420):
 
 def strip_tags(s):
     s = re.sub(r"<[^>]+>", " ", s or "")
-    return re.sub(r"\s+", " ", html.unescape(s)).strip()
+    return re.sub(r"\s+", " ", html.unescape(html.unescape(s))).strip()   # twice: some feeds double-encode quotes (&amp;#8222;)
 
 
 def parse_date(s):
