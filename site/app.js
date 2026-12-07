@@ -358,11 +358,23 @@
           </div>
         </aside>
       </section>
-      <section class="tl-row" aria-label="Alati">
-        <div class="tl-box tl-chk"><div class="tl-lab">Proveri link</div><h3 class="tl-h">Čiji je medij i kako je istu vest prenela druga strana?</h3>${chkForm()}</div>
-        ${D.briefing ? `<a href="#/brifing" class="tl-box"><div class="tl-lab">Jutarnji brifing</div><h3 class="tl-h">Obe strane u 5 minuta</h3><div class="tl-meta">${(D.briefing.stories || []).length} vesti · izdanje u ${clock(D.briefing.made)}</div></a>` : ""}
-        ${D.tone && D.tone.days.filter(d => (d.c.pro_government || [0])[0] >= 150).length > 1 ? `<a href="#/ton" class="tl-box"><div class="tl-lab">Posle izbora</div><h3 class="tl-h">Kako se menja ton</h3><div class="tl-meta">Reči u naslovima obe strane, dan po dan</div></a>` : ""}
-        <a href="#/najrazlicitije" class="tl-box"><div class="tl-lab">Ista vest</div><h3 class="tl-h">Različiti naslovi</h3><div class="tl-meta">Kako dve strane naslove isti događaj</div></a>
+      <section class="tl" aria-label="Alati">
+        ${lvHead("Proveri i uporedi")}
+        <div class="tl-feat">
+          <div class="tl-art"><img src="img/sekcije/vesti.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"></div>
+          <div class="tl-txt">
+            <div class="tl-kick"><span class="tl-badge">${EYE}</span>Proveri link</div>
+            <h3 class="tl-big">Čiji je medij i kako je istu vest prenela druga strana?</h3>
+            <p class="tl-p">Nalepite link članka iz bilo kog srpskog medija. Pokazaćemo kojoj grupi medija pripada i kako su istu vest naslovili drugi.</p>
+            ${chkForm()}
+            <div class="tl-ex">Na primer: link sa N1, Informera, Danasa ili Kurira.</div>
+          </div>
+        </div>
+        <div class="tl-cards">
+          ${D.briefing ? `<a class="tl-card" href="#/brifing"><img src="img/teme/mediji.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><div class="tl-cb"><h3 class="tl-ct">Obe strane u 5 minuta</h3><p class="tl-cp">Jutarnji brifing: ${(D.briefing.stories || []).length} najvažnijih vesti i kako ih je koja strana uokvirila. Izdanje u ${clock(D.briefing.made)}.</p><span class="tl-btn">Pročitaj brifing</span></div></a>` : ""}
+          ${D.tone && D.tone.days.filter(d => (d.c.pro_government || [0])[0] >= 150).length > 1 ? `<a class="tl-card" href="#/ton"><img src="img/teme/skupstina.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><div class="tl-cb"><h3 class="tl-ct">Kako se menja ton</h3><p class="tl-cp">Posle izbora: koje reči jedna i druga strana biraju u naslovima, dan po dan.</p><span class="tl-btn">Pogledaj promene</span></div></a>` : ""}
+          <a class="tl-card" href="#/najrazlicitije"><img src="img/sekcije/politika.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><div class="tl-cb"><h3 class="tl-ct">Ista vest, različiti naslovi</h3><p class="tl-cp">Događaji koje su dve strane naslovile potpuno drugačije, jedan pored drugog.</p><span class="tl-btn">Uporedi naslove</span></div></a>
+        </div>
       </section>
       <div class="lv-pair">
         ${strip.length ? `<section class="${sec1 ? "c4" : "c12"}" aria-label="Najvažnije danas">${lvHead("Najvažnije danas")}<div class="lv-list">${strip.map(lvRow).join("")}</div></section>` : ""}
