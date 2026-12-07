@@ -358,7 +358,8 @@ def week_card(election, tall=True, host=""):
     grand = sum(r[2] for r in rows)
     rows.sort(key=lambda r: -r[2])
     ids = [r[4] for r in rows]
-    ink = {c["id"]: RACE_INK[k % 7] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
+    CARD_INK = ["#d5dae1"] + RACE_INK[1:]                                  # first tint is near-black on the site; on the dark card it would vanish
+    ink = {c["id"]: CARD_INK[k % 7] for k, c in enumerate(cands)}      # colour follows the candidate, as on the site
     d0, d1 = days[0]["d"], days[-1]["d"]
     rng = lambda iso: f"{int(iso[8:10])}. {MON[int(iso[5:7]) - 1]}"
     W, H = (1080, 1350) if tall else (1200, 630)
@@ -387,7 +388,7 @@ def week_card(election, tall=True, host=""):
         t = f"{round(n / max(1, grand) * 100)}%"
         f = _font("Bold", 30 if tall else 24)
         if d.textlength(t, font=f) < w - 12:
-            d.text((x + (w - d.textlength(t, font=f)) / 2, y + (bh - 30) / 2 - 3), t, font=f, fill="#141a22" if col in (RACE_INK[0], RACE_INK[2], RACE_INK[4]) else "#ffffff")
+            d.text((x + (w - d.textlength(t, font=f)) / 2, y + (bh - 30) / 2 - 3), t, font=f, fill="#141a22" if col in (CARD_INK[0], CARD_INK[2], CARD_INK[4], CARD_INK[5]) else "#ffffff")
         x += w + gap
     d.text((X, y + bh + 12), "udeo u svim pominjanjima kandidata", font=_font("Regular", 24 if tall else 20), fill="#8a95a5")
     y += bh + (70 if tall else 50)
@@ -396,21 +397,22 @@ def week_card(election, tall=True, host=""):
     room = (H - 140 - y) if tall else (H - 60 - y)
     rh = min(200 if tall else 78, room // max(1, len(rows)))
     for ri, (short, name, n, by, _cid) in enumerate(rows):
-        fn_ = _font("Bold", 44 if tall else 30)
-        tw, th = (132, 88) if tall else (60, 40)
+        tight = (not tall) and rh < 70                # six candidates on the wide card: smaller rows so bars never run into the next name
+        fn_ = _font("Bold", 44 if tall else (23 if tight else 30))
+        tw, th = (132, 88) if tall else ((44, 29) if tight else (60, 40))
         face = _face(ids[ri], tw, th)
         if face:
             img.paste(face, (X, y + (6 if tall else 2)))
         off = (tw + 20) if face else 0
-        dot = 22 if tall else 14                      # same tint as this candidate's piece of the share bar above
+        dot = 22 if tall else (11 if tight else 14)   # same tint as this candidate's piece of the share bar above
         if n:
-            d.ellipse((X + off, y + (16 if tall else 9), X + off + dot, y + (16 if tall else 9) + dot), fill=ink[_cid])
+            d.ellipse((X + off, y + (16 if tall else (5 if tight else 9)), X + off + dot, y + (16 if tall else (5 if tight else 9)) + dot), fill=ink[_cid])
         d.text((X + off + dot + 14, y), name, font=fn_, fill="#ffffff")
         t = f"{n} {_clanak(n)}"
-        fr = _font("Regular", 34 if tall else 24)
-        d.text((X + bw - d.textlength(t, font=fr), y + (6 if tall else 3)), t, font=fr, fill="#cfd6df")
-        by_y = y + ((100 if face else 64) if tall else ((44 if rh >= 70 else 40) if face else 40))
-        bt = 28 if tall else (16 if rh >= 70 else 12)
+        fr = _font("Regular", 34 if tall else (19 if tight else 24))
+        d.text((X + bw - d.textlength(t, font=fr), y + (6 if tall else (1 if tight else 3))), t, font=fr, fill="#cfd6df")
+        by_y = y + ((100 if face else 64) if tall else (29 if tight else (44 if face else 40)))
+        bt = 28 if tall else (8 if tight else 16)
         full = round(bw * n / mx)
         xx = X
         parts = [(by[k], COLOR[k]) for k in camps if by[k]]
