@@ -553,6 +553,9 @@ ovde ih samo poredimo i vodimo ka originalu. <a href="metodologija/">Kako razvrs
 <meta property="article:published_time" content="{e(rec["first"])}">
 <meta property="article:modified_time" content="{e(rec["last"])}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(rec["headline"])}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{img}">
 {head_shared()}
 <link rel="stylesheet" href="app.css?v={v["css"]}">
 <script src="analytics.js?v={v["an"]}"></script>
@@ -642,6 +645,9 @@ def methodology_html(site, v, n_outlets, ai_model):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{site}og/default.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Metodologija | Obe strane">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{site}og/default.png">
 {head_shared()}
 <link rel="stylesheet" href="app.css?v={v["css"]}">
 <script src="analytics.js?v={v["an"]}"></script>
@@ -678,6 +684,9 @@ def stamp_index(site, recs, v):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Obe strane — ista vest, dve strane">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{img}">
 {ldjson({"@context": "https://schema.org", "@type": "WebSite", "name": "Obe strane", "url": site, "inLanguage": "sr-Latn",
          "description": desc})}
 '''
@@ -741,6 +750,9 @@ def route_html(site, v, path, route, title, desc, img=None):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{img}">
 {head_shared()}
 <link rel="stylesheet" href="app.css?v={v["css"]}">
 <script src="analytics.js?v={v["an"]}"></script>
