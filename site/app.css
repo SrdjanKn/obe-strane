@@ -783,3 +783,10 @@ a.tl-box:hover{background:#e9edf3}
 .tl-meta{font:400 14px/1.4 var(--sans);color:var(--ink2);margin-top:auto;padding-top:6px}
 .tl-chk .chk-form{margin-top:auto;padding-top:8px}
 @media(max-width:560px){.tl-row{gap:12px}}
+
+/* 7 Dec: inputs without outlines; a soft fill (or white on tinted boxes) marks the field, a ring shows only on keyboard focus */
+.util input,.news input,.chk-form input,.subscribe input,input[type=email],input[type=url],input[type=search]{border:0}
+.util input,.chk-page .chk-form input{background:#eef0f3}
+.news input,.tl-chk .chk-form input,.bs-panel .chk-form input{background:#fff}
+.chk-form input:focus{outline:none}
+.util input:focus-visible,.news input:focus-visible,.chk-form input:focus-visible,input[type=email]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
