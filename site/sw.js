@@ -3,7 +3,7 @@
    - pages and data.js: network first (4 s), then the last copy we saw
    - images, CSS, JS, logos: cached copy first, refreshed in the background
    - only same-origin GET requests; analytics, fonts and everything else go straight to the network */
-const V = "obe-v2", STATIC = V + "-static", PAGES = V + "-pages";
+const V = "obe-v3", STATIC = V + "-static", PAGES = V + "-pages";
 const SHELL = ["/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", e => {
