@@ -3,8 +3,8 @@
    - pages and data.js: network first (4 s), then the last copy we saw
    - images, CSS, JS, logos: cached copy first, refreshed in the background
    - only same-origin GET requests; analytics, fonts and everything else go straight to the network */
-// OneSignal web push: loaded only when the page registers this worker as sw.js?os=1 (App ID set in index.html)
-if (new URL(self.location).searchParams.get("os")) importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+// OneSignal web push (handles push events); a failure to load it must never break offline mode
+try { importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js"); } catch (_) {}
 
 const V = "obe-v3", STATIC = V + "-static", PAGES = V + "-pages";
 const SHELL = ["/offline.html", "/icons/icon-192.png"];

@@ -876,7 +876,7 @@
   const pushReady = () => !!window.OS_APP && "Notification" in window && "serviceWorker" in navigator && location.protocol === "https:";
   let osLoaded = false;
   const osRun = fn => { if (!osLoaded) { osLoaded = true; window.OneSignalDeferred = window.OneSignalDeferred || [];
-      window.OneSignalDeferred.push(OS => OS.init({appId: window.OS_APP, serviceWorkerPath: "sw.js?os=1", serviceWorkerParam: {scope: "/"}}));
+      window.OneSignalDeferred.push(OS => OS.init({appId: window.OS_APP, serviceWorkerPath: "sw.js", serviceWorkerParam: {scope: "/"}}));
       const sc = document.createElement("script"); sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true; document.head.appendChild(sc); }
     window.OneSignalDeferred.push(fn); };
   function pushAsk(force) {
