@@ -952,3 +952,11 @@ nav.sections a.amber svg,.compact-head nav a.sig svg{box-sizing:content-box;widt
 .mv-ph span{font:600 13px var(--sans);color:var(--ink3)}
 .mv-c .mv-ph+.mv-k{margin-top:12px}
 .nl2-scr>*{flex-shrink:0}
+
+/* smart sticky (inner pages) */
+.compact-head{position:sticky;top:0;z-index:40;background:#fff;transition:transform .25s ease}
+html{scroll-padding-top:56px}
+.iv-sec{scroll-margin-top:60px}
+.hd-bar{position:sticky;top:0;z-index:40;background:#fff;transition:transform .25s ease}
+body.hd-hide:not(.ss) .hd-bar{transform:translateY(-101%)}
+@media (prefers-reduced-motion:reduce){.hd-bar{transition:none}}

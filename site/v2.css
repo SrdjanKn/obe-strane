@@ -311,3 +311,10 @@
 @media (max-width:980px){:is(body.v2,.v2p) .x-el-top{grid-template-columns:minmax(0,1fr)}:is(body.v2,.v2p) .x-el-cd{justify-content:start}:is(body.v2,.v2p) .x-el-c{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){:is(body.v2,.v2p) .x-el{padding:40px 0 44px}:is(body.v2,.v2p) .x-el-c{grid-template-columns:minmax(0,1fr);gap:14px}:is(body.v2,.v2p) .x-ek-p{font-size:44px}}
 @media (prefers-reduced-motion:reduce){:is(body.v2,.v2p) .x-ek{transition:none}:is(body.v2,.v2p) .x-ek:hover{transform:none}}
+
+/* smart sticky: nav stays on screen, hides while scrolling down, returns on scroll up */
+:is(body.v2,.v2p) .x-nav{position:sticky;top:0;z-index:40;background:#fff;transition:transform .25s ease}
+.x-nav-logo{display:none;align-items:center;padding:0 16px 0 0;border-right:1px solid var(--rule);flex:none}
+body.hd-stuck .x-nav-logo{display:flex}
+body.hd-hide:not(.ss) .x-nav,body.hd-hide:not(.ss) .compact-head{transform:translateY(-101%)}
+@media (prefers-reduced-motion:reduce){:is(body.v2,.v2p) .x-nav,.compact-head{transition:none}}

@@ -11,6 +11,14 @@
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
   const OUTLET_PHOTOS = false, ART_VER = 16;
+  (() => { let y = window.scrollY, tick = false;
+    const run = () => { tick = false; const n = window.scrollY, bd = document.body;
+      bd.classList.toggle("hd-stuck", n > 160);
+      if (n < 120) bd.classList.remove("hd-hide");
+      else if (n > y + 8) bd.classList.add("hd-hide");
+      else if (n < y - 8) bd.classList.remove("hd-hide");
+      if (Math.abs(n - y) > 8) y = n; };
+    window.addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, {passive: true}); })();
   const ART = {"Politika": "politika", "Društvo": "drustvo", "Hronika": "hronika", "Ekonomija": "ekonomija", "Svet": "svet", "Region": "region", "Kultura": "kultura"};
   // Ilustrovani portreti: priča dobija portret osobe koja je prva pomenuta u naslovu. Prezimena koja su česta (Đukanović, Radić) zahtevaju i ime.
   const PEOPLE = [
@@ -204,7 +212,7 @@
     </div></div>
     <header class="wrap mast"><a href="#/" class="mast-logo">${brand(56)}</a><button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
       <div class="tag">Ista vest, dve strane. Uporedite kako je prenose režimski i provladini mediji – i šta jedna strana prećuti.</div></header>
-    <div class="wrap">
+    <div class="wrap hd-bar">
       <nav class="sections" aria-label="Rubrike">
         <a href="#/" class="${active === "home" ? "on" : ""}">Naslovna</a>
         <a href="#/slepe-tacke" class="amber ${active === "bs" ? "on" : ""}">${EYE}Slepe tačke</a>
@@ -214,8 +222,8 @@
         <a href="#/brifing" class="${active === "brief" ? "on" : ""}">Brifing</a>
         <a href="#/izvori" class="${active === "src" ? "on" : ""}">Izvori</a>
       </nav>
-      ${active === "home" || active === "topic" ? focusBar() : ""}
     </div>
+    ${active === "home" || active === "topic" ? `<div class="wrap">${focusBar()}</div>` : ""}
     ${ticker()}`;
   }
   function ticker() {
@@ -442,6 +450,7 @@
       <button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     </div></header>
     <nav class="x-nav" aria-label="Rubrike"><div class="x-wrap">
+      <a href="#/" class="x-nav-logo" aria-label="Naslovna">${brand(26)}</a>
       <a href="#/slepe-tacke" class="x-sig">${EYE}Slepe tačke</a>
       ${D.election ? `<a href="izbori/" class="x-iz-l">Izbori 2026</a>` : ""}
       ${secsWithNews().map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}
@@ -1524,6 +1533,7 @@
       history.replaceState(null, "", clean); window.__ROUTE = route;
     } catch (_) {} }
     if (page === "o-nama" && arg) setTimeout(() => { const t = document.getElementById(arg); if (t) t.scrollIntoView(); }, 0);
+    document.body.classList.remove("hd-hide", "hd-stuck");
     const tog = document.querySelector(".s-tog");
     if (tog) tog.addEventListener("click", () => { const on = document.body.classList.toggle("ss"); tog.setAttribute("aria-expanded", on); if (on) { window.scrollTo(0, 0); document.getElementById("q").focus(); } });
     const f = document.getElementById("search");
