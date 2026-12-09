@@ -76,6 +76,13 @@ jobs:
           BRIEFING_STATUS: ${{ vars.BRIEFING_STATUS || 'draft' }}
         run: python3 send_briefing.py
 
+      - name: Web push (briefing in the morning, blind spot of the day in the afternoon)
+        continue-on-error: true
+        env:
+          ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+        run: python3 send_push.py
+
       - name: Save article database
         uses: actions/cache/save@v4
         if: always()

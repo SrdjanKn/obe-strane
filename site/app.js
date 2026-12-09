@@ -251,7 +251,7 @@
       <div style="flex:1 1 260px;min-width:0"><div class="logo" style="color:#fff">${brand(38)}</div>
       <p style="margin:14px 0 0;font:400 14px/1.55 var(--sans);color:#b8b8bd">Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti; povezujemo ih sa izvorima.</p></div>
       <div class="links"><b>Rubrike</b>${secsWithNews().slice(0, 5).map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
-      <div class="links"><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a><a href="metodologija/#merenje">Merenje posećenosti</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/proveri">Proveri link</a><a href="#/ton">Kako se menja ton</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/za-medije">Za medije</a><a href="#/moja-ishrana">Moja medijska ishrana</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div>
+      <div class="links"><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a>${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a href="metodologija/#merenje">Merenje posećenosti</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/proveri">Proveri link</a><a href="#/ton">Kako se menja ton</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/za-medije">Za medije</a><a href="#/moja-ishrana">Moja medijska ishrana</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div>
     </div><div class="wrap bottom">${balanceLine()} · ${D.sources.filter(s => !s.paused).length} medija · poslednjih ${D.hours} h · ${D.articles} članaka. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima.</div></footer>`;
   function balanceLine() {
     const b = balanceObj();
@@ -488,7 +488,7 @@
       <div class="x-foot-top"><div class="x-foot-b">${brand(40)}<p>Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti, povezujemo ih sa izvorima.</p></div>
         <div><b>Rubrike</b>${secsWithNews().map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
         <div><b>Alati</b><a href="#/slepe-tacke">Slepe tačke</a><a href="izbori/">Izbori 2026</a><a href="#/proveri">Proveri link</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/ton">Kako se menja ton</a><a href="#/moja-ishrana">Moja medijska ishrana</a></div>
-        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div></div>
+        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a>${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div></div>
       <div class="x-foot-bot">${balanceLine()}. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima. <a href="?v1#/">Stari izgled</a></div>
     </div></footer>`;
   // shared with the current home: the black blind-spot band and the section rows
@@ -869,6 +869,37 @@
       ${CAMPS.map(block).join("")}
     </main>${footer()}`;
   }
+
+  // ---------------------------------------------------------------- web push (OneSignal), asked only after a reader has opened 2 stories
+  const PUSH_SEEN = "obe_views", PUSH_NO = "obe_push_no", PUSH_ON = "obe_push";
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
+  const pushReady = () => !!window.OS_APP && "Notification" in window && "serviceWorker" in navigator && location.protocol === "https:";
+  let osLoaded = false;
+  const osRun = fn => { if (!osLoaded) { osLoaded = true; window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(OS => OS.init({appId: window.OS_APP, serviceWorkerPath: "sw.js?os=1", serviceWorkerParam: {scope: "/"}}));
+      const sc = document.createElement("script"); sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true; document.head.appendChild(sc); }
+    window.OneSignalDeferred.push(fn); };
+  function pushAsk(force) {
+    if (!pushReady() || document.getElementById("pa")) return;
+    if (!force && (Notification.permission !== "default" || ls(PUSH_NO) || +(ls(PUSH_SEEN) || 0) < 2 || document.getElementById("obe-ck"))) return;
+    const d = document.createElement("div"); d.id = "pa"; d.className = "pa"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Obaveštenja");
+    d.innerHTML = `<b>Obaveštenja na ovom uređaju</b><p>Izaberite šta želite da dobijate. Možete ih isključiti u podešavanjima pregledača.</p>
+      <label><input type="checkbox" name="brifing" checked> Jutarnji brifing, jednom dnevno</label>
+      <label><input type="checkbox" name="slepe" checked> Slepa tačka dana, najviše jednom dnevno</label>
+      <div class="pa-b"><button type="button" class="y" data-a="on">Uključi</button><button type="button" data-a="no">Ne sada</button></div>`;
+    d.addEventListener("click", e => { const a = e.target.closest("[data-a]"); if (!a) return;
+      if (a.dataset.a === "no") { ls(PUSH_NO, String(Date.now())); d.remove(); return; }
+      const tags = {brifing: d.querySelector("[name=brifing]").checked ? "1" : "0", slepe: d.querySelector("[name=slepe]").checked ? "1" : "0"};
+      d.innerHTML = "<p>Potvrdite u prozoru pregledača…</p>";
+      osRun(async OS => { try { await OS.Notifications.requestPermission();
+        if (OS.Notifications.permission) { await OS.User.addTags(tags); ls(PUSH_ON, "1"); if (window.gtag) window.gtag("event", "push_on", tags);
+          d.innerHTML = "<p><b>Uključeno.</b> Prvo obaveštenje stiže sa sledećim brifingom.</p>"; }
+        else { ls(PUSH_NO, String(Date.now())); d.innerHTML = "<p>Obaveštenja nisu dozvoljena. Možete ih uključiti u podešavanjima pregledača.</p>"; }
+      } catch (_) { d.innerHTML = "<p>Uključivanje nije uspelo. Pokušajte ponovo kasnije.</p>"; } setTimeout(() => d.remove(), 5000); }); });
+    document.body.appendChild(d);
+  }
+  if (pushReady() && ls(PUSH_ON) && Notification.permission === "granted") osRun(() => {});
+  document.addEventListener("click", e => { if (e.target.closest("[data-push-open]")) { e.preventDefault(); pushAsk(true); } });
   // ---------------------------------------------------------------- Ispravke
   // Add an entry here whenever something is corrected: {d: "2026-12-10", what: "...", fix: "..."}; newest first.
   const CORRECTIONS = [];
@@ -1533,6 +1564,7 @@
     } catch (_) {} }
     if (page === "o-nama" && arg) setTimeout(() => { const t = document.getElementById(arg); if (t) t.scrollIntoView(); }, 0);
     document.body.classList.remove("hd-hide", "hd-stuck");
+    if (page === "vest") { ls(PUSH_SEEN, String(+(ls(PUSH_SEEN) || 0) + 1)); setTimeout(pushAsk, 4000); }
     const tog = document.querySelector(".s-tog");
     if (tog) tog.addEventListener("click", () => { const on = document.body.classList.toggle("ss"); tog.setAttribute("aria-expanded", on); if (on) { window.scrollTo(0, 0); document.getElementById("q").focus(); } });
     const f = document.getElementById("search");

@@ -976,3 +976,10 @@ body.hd-hide:not(.ss) .hd-bar{transform:translateY(-101%)}
 .corr-line{margin:28px 0 0}.corr-line a{text-decoration:underline}
 @media (max-width:640px){.nlm{padding:16px;border-radius:14px}.nlm form{flex:1 1 100%;max-width:none}}
 .nlm form{min-width:0;box-sizing:border-box}.nlm input[type=email]{width:auto;margin:0}.nlm button{flex:none;margin:0}
+
+/* push soft-ask */
+.pa{position:fixed;right:16px;bottom:16px;z-index:60;width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.12);font:400 14px/1.45 var(--sans);color:#121212}
+.pa b{display:block;font-size:16px;margin-bottom:4px}.pa p{margin:0 0 10px}
+.pa label{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.pa-b{display:flex;gap:8px;margin-top:12px}.pa-b button{flex:1;height:40px;border-radius:10px;border:1px solid #121212;background:#fff;font:700 14px var(--sans);cursor:pointer}
+.pa-b .y{background:#121212;color:#fff}.pa button:focus-visible,.pa input:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
