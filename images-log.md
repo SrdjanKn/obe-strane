@@ -83,3 +83,4 @@ Replaced 2026-12-03 (engraving style): lica/zelenski. AI drawing from a referenc
 - 2026-12-04: makron.webp background cleaned to flat paper (grey vignette removed); ART_VER 10
 - 2026-12-04: new engraving portraits mali, cvijic; makron redone with flat cream background; ART_VER 11
 - 2026-12-07: lica/vucic-1 and mihajlovic replaced with new engraving portraits (Higgsfield GPT Image 2.6 from reference photos supplied by Srdjan); ART_VER 13
+- 2026-12-09: lica/gasic-j added (Jugoslav Gašić; Higgsfield GPT Image 2.6 engraving from reference photo supplied by Srdjan); ART_VER 16
