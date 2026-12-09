@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 13;
+  const OUTLET_PHOTOS = false, ART_VER = 14;
   const ART = {"Politika": "politika", "Društvo": "drustvo", "Hronika": "hronika", "Ekonomija": "ekonomija", "Svet": "svet", "Region": "region", "Kultura": "kultura"};
   // Ilustrovani portreti: priča dobija portret osobe koja je prva pomenuta u naslovu. Prezimena koja su česta (Đukanović, Radić) zahtevaju i ime.
   const PEOPLE = [
@@ -18,7 +18,7 @@
     ["zelenski", /Zelensk/u], ["putin", /Putin/u], ["tramp", /Tramp(?![\p{L}]*\s*(?:tower))/u], ["dodik", /Dodik/u],
     ["vucevic", /Vučević/u], ["bakic", /Jov\p{L}*\s+Baki[ćc]/u], ["jovanovic", /Miloš\p{L}*\s+Jovanovi[ćc]/u],
     ["brnabic", /Brnabi[ćc]/u], ["sapic", /Šapić/u], ["radoicic", /Radoi[čc]i[ćc]/u],
-    ["djukanovic", /Vladimir\p{L}*\s+Đukanovi[ćc]/u], ["radic", /Aleksandar\p{L}*\s+Radi[ćc]/u], ["saicic", /Radomir\p{L}*\s+Sai[čc]i[ćc]|\bSaičić/u], ["karic", /Bogoljub\p{L}*\s+Kari[ćc]/u], ["nestorovic", /Nestorovi[ćc]/u], ["pavlovic", /Branko\p{L}*\s+Pavlovi[ćc]/u], ["vucicevic", /Vučićević/u, 1], ["cupic", /Čupić/u], ["vucic", /Vučić(?!ević)/u, 1], ["dacic", /Dačić|Daci[ćc]a\b|\bDa[čc]i[ćc]/u], ["aleksic", /Miroslav\p{L}*\s+Aleksi[ćc]/u], ["jovanov", /Milenk\p{L}*\s+Jovanov(?!i)|\bJovanov(?:a|u|om)?(?![\p{L}])/u], ["mihajlovic", /Zoran\p{L}*\s+Mihajlovi[ćc]/u], ["sarovic", /Nemanj\p{L}*\s+Šarovi[ćc]|\bŠarovi[ćc]/u]];
+    ["djukanovic", /Vladimir\p{L}*\s+Đukanovi[ćc]/u], ["radic", /Aleksandar\p{L}*\s+Radi[ćc]/u], ["saicic", /Radomir\p{L}*\s+Sai[čc]i[ćc]|\bSaičić/u], ["karic", /Bogoljub\p{L}*\s+Kari[ćc]/u], ["nestorovic", /Nestorovi[ćc]/u], ["pavlovic", /Branko\p{L}*\s+Pavlovi[ćc]/u], ["vucicevic", /Vučićević/u, 1], ["cupic", /Čupić/u], ["vucic", /Vučić(?!ević)/u, 1], ["dacic", /Dačić|Daci[ćc]a\b|\bDa[čc]i[ćc]/u], ["aleksic", /Miroslav\p{L}*\s+Aleksi[ćc]/u], ["jovanov", /Milenk\p{L}*\s+Jovanov(?!i)|\bJovanov(?:a|u|om)?(?![\p{L}])/u], ["mihajlovic", /Zoran\p{L}*\s+Mihajlovi[ćc]/u], ["soskic", /Dejan\p{L}*\s+Šoški[ćc]|\bŠoški[ćc]/u], ["sarovic", /Nemanj\p{L}*\s+Šarovi[ćc]|\bŠarovi[ćc]/u]];
   const personArt = x => {
     const h = x.headline || ""; let best = null;
     for (const [k, re, n] of PEOPLE) { const m = re.exec(h); if (m && (!best || m.index < best.i)) best = {i: m.index, k, n}; }
@@ -1295,31 +1295,58 @@
     public: "Javni medijski servis, finansiran iz takse i budžeta. Ne računa se ni na jednu stranu.",
     mixed: "Ne pripada jasno nijednoj strani: uređivački je hibridan, poslovni ili specijalizovan.",
     international: "Međunarodni medij na srpskom jeziku. Prikazuje se, ali se ne računa ni na jednu stranu."};
+  // a station on the camp scale: honest about being a category, not a measured score
+  const SCALE = [["pro_government", "Režimski"], ["public", "Javni servis"], ["mixed", "Između"], ["critical", "Kritički"]];
   function outletPage(id) {
     const s = D.sources.find(x => x.id === id);
     if (!s) return `${header("src")}<div class="wrap empty">Nepoznat medij. <a href="#/izvori" style="text-decoration:underline">Svi izvori</a></div>${footer()}`;
     const mine = D.stories.filter(x => x.items.some(i => i.source === id));
-    const srcLink = u => u ? `<a class="src-link" href="${esc(safe(u))}" target="_blank" rel="noopener">Izvor: ${esc(host(u))}</a>` : "";
+    const srcLink = u => u ? `<a class="mp-src" href="${esc(safe(u))}" target="_blank" rel="noopener">Izvor: ${esc(host(u))}</a>` : "";
     const date = iso => new Date(iso).toLocaleDateString("sr-Latn-RS", {day: "numeric", month: "long"});
-    return `${header("src")}<main class="wide">
-      <div style="padding-top:28px">${kick(`<a href="#/izvori">Izvori</a> › <span style="color:${VAR[s.camp]}">${LAB[s.camp]}</span>${s.group ? " · " + esc(s.group) : ""}`)}
-        <h1 class="page-h" style="display:flex;align-items:center;gap:14px;margin-top:6px">${logo(id, 44)}${esc(s.name)}</h1>
-        <a class="meta" href="${esc(safe(s.home))}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(host(s.home))} ↗</a></div>
-      ${s.paused ? `<div class="bs-note"><b>Pauzirano.</b> ${esc(s.paused)}</div>` : ""}
-      <div class="stats"><div><b>${s.a36}</b><span>članaka u poslednjih ${D.hours} h</span></div><div><b>${s.a7}</b><span>članaka u 7 dana</span></div>
-        <div><b>${s.stories}</b><span>${form(s.stories, "prica")} sa 2+ medija</span></div><div><b>${s.blind_loud}</b><span>slepih tačaka u kojima je objavio vest</span></div></div>
-      <div class="two" style="gap:24px">
-        <section style="flex:1 1 380px;min-width:0"><div class="box"><h2>Vlasništvo</h2>
-          ${s.owner ? `<p>${esc(s.owner)}</p>${srcLink(s.owner_src)}` : `<p style="color:var(--ink2)">Podatke o vlasništvu još nismo proverili. Ako imate pouzdan izvor, <a href="https://github.com/SrdjanKn/obe-strane/issues" target="_blank" rel="noopener" style="text-decoration:underline">javite nam</a>.</p>`}
-          ${s.public_money ? `<p style="margin-top:14px"><b class="sans" style="font-size:14px">Javni novac:</b> ${esc(s.public_money)}</p>${srcLink(s.public_money_src)}` : ""}
-        </div></section>
-        <section style="flex:1 1 380px;min-width:0"><div class="box" style="border-top-color:${VAR[s.camp]}"><h2 style="color:${VAR[s.camp]}">Oznaka: ${LAB[s.camp]}</h2>
-          <p>${CAMP_WHY[s.camp] || ""} Oznaka je početna procena koju proveravamo.</p>${s.note ? `<p style="color:var(--ink2)">${esc(s.note)}</p>` : ""}
-          ${s.sections.length ? `<div class="meta" style="margin-top:10px">Najčešće rubrike</div><div class="chips">${s.sections.map(n => `<a class="chip" href="#/rubrika/${encodeURIComponent(n)}">${esc(n)}</a>`).join("")}</div>` : ""}
-        </div></section>
+    const C = VAR[s.camp] || "var(--mix)";
+    // who else writes the same stories: all outlets in this outlet's stories, minus the outlet itself
+    const co = sumSplit(mine); if (co.split[s.camp]) { co.split[s.camp] = Math.max(0, co.split[s.camp] - mine.length); co.sources = Object.values(co.split).reduce((a, b) => a + b, 0); }
+    const bsPct = s.stories ? Math.round(100 * s.blind_loud / s.stories) : 0;
+    const perDay = Math.round(s.a7 / 7);
+    const scale = s.camp === "international"
+      ? `<p class="mp-off">Međunarodni medij: prikazujemo ga, ali ga ne računamo ni na jednu stranu.</p>`
+      : `<ol class="mp-scale" aria-label="Oznaka medija">${SCALE.map(([k, n]) => `<li class="${k === s.camp ? "on" : ""}" style="--k:${VAR[k]}"${k === s.camp ? ' aria-current="true"' : ""}><i></i><span>${n}</span></li>`).join("")}</ol>`;
+    return `${header("src")}<main class="wide mp" style="--c:${C}">
+      <nav class="mp-crumb" aria-label="Putanja"><a href="#/izvori">Izvori</a><span aria-hidden="true">/</span><span>${LAB[s.camp]}${s.group ? " · " + esc(s.group) : ""}</span></nav>
+      <section class="mp-hero">
+        <div class="mp-id">
+          <div class="mp-logo">${logo(id, 64)}</div>
+          <h1>${esc(s.name)}</h1>
+          <a class="mp-home" href="${esc(safe(s.home))}" target="_blank" rel="noopener">${esc(host(s.home))} ↗</a>
+        </div>
+        <div class="mp-where">
+          <h2>Gde ga svrstavamo</h2>
+          ${scale}
+          <p>${CAMP_WHY[s.camp] || ""} Oznaka je početna procena koju proveravamo. <a href="metodologija/">Kako svrstavamo medije</a></p>
+          ${s.note ? `<p class="mp-note">${esc(s.note)}</p>` : ""}
+        </div>
+      </section>
+      ${s.paused ? `<div class="bs-note mp-r"><b>Pauzirano.</b> ${esc(s.paused)}</div>` : ""}
+      <section class="mp-stats" aria-label="Brojke">
+        <div><b>${s.a36}</b><span>članaka u poslednjih ${D.hours} sati</span></div>
+        <div><b>${s.a7}</b><span>članaka u 7 dana, oko ${perDay} dnevno</span></div>
+        <div><b>${s.stories}</b><span>${form(s.stories, "prica")} koje je pratilo još bar jedan medij</span></div>
+        <div class="mp-ring-t"><div class="mp-ring" style="--p:${bsPct}" role="img" aria-label="${bsPct}% priča su slepe tačke"><b>${bsPct}%</b></div><span><b class="mp-n">${s.blind_loud}</b> slepih tačaka: vest koju je druga strana prećutala, a ${esc(s.name)} objavio</span></div>
+      </section>
+      <div class="mp-two">
+        <section class="mp-card mp-own"><h2>Ko je vlasnik</h2>
+          ${s.owner ? `<p>${esc(s.owner)}</p>${srcLink(s.owner_src)}` : `<p class="mp-muted">Podatke o vlasništvu još nismo proverili. Ako imate pouzdan izvor, pišite na <a href="mailto:info@obestrane.rs">info@obestrane.rs</a>.</p>`}
+          ${s.public_money ? `<div class="mp-money"><h3>Javni novac</h3><p>${esc(s.public_money)}</p>${srcLink(s.public_money_src)}</div>` : ""}
+        </section>
+        <section class="mp-card mp-co"><h2>S kim deli vesti</h2>
+          ${co.sources ? `<p class="mp-muted">Kad ${esc(s.name)} piše o priči, iste vesti objavljuju i ovi mediji (${co.sources} objava u ${mine.length} ${form(mine.length, "prica")}):</p>
+            <div class="mp-bar">${ORDER.filter(k => co.split[k]).map(k => `<i style="flex:${co.split[k]};background:${VAR[k]}" title="${LAB[k]}: ${co.split[k]}"></i>`).join("")}</div>
+            <ul class="mp-leg">${ORDER.filter(k => co.split[k]).map(k => `<li>${dot(k)}${LAB[k]}<b>${share(co, k)}%</b></li>`).join("")}</ul>` : `<p class="mp-muted">Nema zajedničkih priča u poslednjih ${D.hours} sati.</p>`}
+          ${s.sections.length ? `<h3>Najčešće piše o</h3><div class="chips">${s.sections.map(n => `<a class="chip" href="#/rubrika/${encodeURIComponent(n)}">${esc(n)}</a>`).join("")}</div>` : ""}
+        </section>
       </div>
       ${mine.length ? `<div class="sec-head"><h2>Priče u kojima se pojavljuje</h2><span class="meta">${mine.length}</span></div><div class="grid3">${mine.slice(0, 12).map(x => listItem(x, true)).join("")}</div>` : ""}
-      ${s.recent.length ? `<div class="sec-head"><h2>Najnoviji članci</h2><span class="meta">poslednjih 7 dana</span></div>${s.recent.map(r => `<a class="li" ${out(r.url, id)}><div class="meta">${date(r.published)} u ${clock(r.published)}</div><div class="hl" style="margin-top:4px">${esc(r.title)}</div></a>`).join("")}` : ""}
+      ${s.recent.length ? `<div class="sec-head"><h2>Najnoviji članci</h2><span class="meta">poslednjih 7 dana</span></div><div class="mp-card mp-recent">${s.recent.map(r => `<a ${out(r.url, id)}><time>${date(r.published)}<br>${clock(r.published)}</time><span>${esc(r.title)}</span></a>`).join("")}</div>` : ""}
     </main>${footer()}`;
   }
 

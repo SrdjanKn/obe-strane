@@ -34,46 +34,6 @@
    "context": "predsedni|kandidat|izbor|trk|trci|trku|pokret\\w* snag|\\bbk\\b|bogoljub"
   },
   {
-   "id": "nestorovic",
-   "name": "Branimir Nestorović",
-   "short": "Nestorović",
-   "nominator": "Mi – Snaga naroda",
-   "status": "announced",
-   "announced": "2026-11-27",
-   "name_only": [
-    "\\bnestorovic\\w*"
-   ],
-   "needs_context": []
-  },
-  {
-   "id": "pavlovic",
-   "name": "Branko Pavlović",
-   "short": "Pavlović",
-   "nominator": "samostalno (advokat, bivši poslanik)",
-   "status": "announced",
-   "announced": "2026-11-27",
-   "name_only": [
-    "\\bbranko\\w*\\s+pavlovic\\w*",
-    "\\badvokat\\w*\\s+(branko\\w*\\s+)?pavlovic\\w*"
-   ],
-   "needs_context": []
-  },
-  {
-   "id": "sarovic",
-   "name": "Nemanja Šarović",
-   "short": "Šarović",
-   "nominator": "Pokret Ljubav, vera, nada",
-   "status": "withdrawn",
-   "name_only": [
-    "\\bnemanj\\w*\\s+sarovic\\w*"
-   ],
-   "needs_context": [
-    "\\bsarovic\\w*"
-   ],
-   "context": "predsedni|kandidat|izbor|trk|trci|trku|potpis|ljubav,? vera",
-   "withdrawn": "2026-12-02"
-  },
-  {
    "id": "mihajlovic",
    "name": "Zorana Mihajlović",
    "short": "Mihajlović",
