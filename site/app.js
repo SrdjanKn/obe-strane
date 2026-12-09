@@ -251,7 +251,7 @@
       <div style="flex:1 1 260px;min-width:0"><div class="logo" style="color:#fff">${brand(38)}</div>
       <p style="margin:14px 0 0;font:400 14px/1.55 var(--sans);color:#b8b8bd">Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti; povezujemo ih sa izvorima.</p></div>
       <div class="links"><b>Rubrike</b>${secsWithNews().slice(0, 5).map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
-      <div class="links"><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="metodologija/#merenje">Merenje posećenosti</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/proveri">Proveri link</a><a href="#/ton">Kako se menja ton</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/za-medije">Za medije</a><a href="#/moja-ishrana">Moja medijska ishrana</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div>
+      <div class="links"><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a><a href="metodologija/#merenje">Merenje posećenosti</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/proveri">Proveri link</a><a href="#/ton">Kako se menja ton</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/za-medije">Za medije</a><a href="#/moja-ishrana">Moja medijska ishrana</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div>
     </div><div class="wrap bottom">${balanceLine()} · ${D.sources.filter(s => !s.paused).length} medija · poslednjih ${D.hours} h · ${D.articles} članaka. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima.</div></footer>`;
   function balanceLine() {
     const b = balanceObj();
@@ -261,30 +261,11 @@
   }
   // Buttondown username (buttondown.com/<name>). While it is empty the box says "uskoro" and stores nothing.
   const BRIEFING_LIST = "srdjan";
-  const newsletter = () => {
-    const B = D.briefing, top = ((B && B.stories) || D.stories).slice(0, 3), bsn = B ? (B.blindspots || []).length : 0;
-    const pair = ((B && B.stories) || []).find(x => x.pg && x.cr), cut = (t, n) => (t = String(t || "")).length > n ? t.slice(0, t.lastIndexOf(" ", n)) + "…" : t;
-    const mbar = x => { const t = x.sources || 1, p = (x.split || {}).pro_government || 0, c = (x.split || {}).critical || 0;
-      return `<span class="nl2-mb"><i style="flex:${p};background:var(--pg)"></i><i style="flex:${Math.max(0, t - p - c)};background:var(--mix)"></i><i style="flex:${c};background:var(--cr)"></i></span>`; };
-    return `<section class="news nl2" aria-label="Bilten"><div class="nl2-txt">
-      <div class="nl2-k">${EYE}Jutarnji brifing${BRIEFING_LIST ? "" : " · uskoro"}</div>
-      <h2>Svako jutro u 7: šta je koja strana objavila, a šta prećutala.</h2>
-      <p>Najvažnije vesti dana, naslovi obe strane jedan pored drugog i slepe tačke. Čita se za pet minuta. <a href="#/brifing">Pročitajte današnji brifing</a></p>
-      <form id="nl"${BRIEFING_LIST ? ` action="https://buttondown.com/api/emails/embed-subscribe/${BRIEFING_LIST}" method="post" target="buttondown-popup"` : ""}><label class="vh" for="nl-e2">Vaša e-adresa</label><input id="nl-e2" type="email" name="email" required placeholder="Vaša e-adresa" autocomplete="email">${BRIEFING_LIST ? '<input type="hidden" value="1" name="embed">' : ""}<button type="submit">Prijavi se</button></form>
-      ${BRIEFING_LIST ? '<p class="nl2-fine">Jedan mejl dnevno. Odjava jednim klikom. Adresu čuva servis Buttondown i koristi je samo za brifing.</p>' : ""}</div>
-      <div class="nl2-ph" aria-hidden="true"><div class="nl2-scr">
-        <div class="nl2-top"><span>07:00</span><span class="nl2-isl"></span><span>${esc(new Date().toLocaleDateString("sr-Latn-RS", {day: "numeric", month: "short"}))}</span></div>
-        <div class="nl2-from">${mark(16)}<b>Obe strane u 5 minuta</b></div>
-        ${pair ? `<div class="nl2-n">Vest 1 od ${(B ? B.stories.length : top.length)} · ${pair.sources} medija</div>
-        <h3>${esc(tidy(pair.headline, 80))}</h3>
-        ${mbar(pair)}
-        <div class="nl2-q nl2-pg"><span>Režimski</span><p>„${esc(cut(pair.pg.title, 95))}“</p><em>${esc(src(pair.pg.source).name)}</em></div>
-        <div class="nl2-q nl2-cr"><span>Provladini</span><p>„${esc(cut(pair.cr.title, 95))}“</p><em>${esc(src(pair.cr.source).name)}</em></div>` :
-        `<ol>${top.map(x => `<li>${esc(tidy(x.headline, 80))}</li>`).join("")}</ol>`}
-        <div class="nl2-pag">${Array.from({length: Math.min(8, B ? B.stories.length : 3)}, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}${bsn ? `<b>+ ${bsn} ${bsn === 1 ? "slepa tačka" : "slepe tačke"}</b>` : ""}</div>
-      </div></div>
-    </section>`;
-  };
+  // compact sign-up: one row, no image. `where` is only used for analytics.
+  const nlMini = (where, title, text) => `<section class="nlm" aria-label="Bilten"><div class="nlm-t"><b>${title || "Jutarnji brifing"}${BRIEFING_LIST ? "" : " · uskoro"}</b><span>${text || "Pet minuta, obe strane, svako jutro u 7. <a href=\"#/brifing\">Današnji brifing</a>"}</span></div>
+      <form class="nlf" data-where="${where}"${BRIEFING_LIST ? ` action="https://buttondown.com/api/emails/embed-subscribe/${BRIEFING_LIST}" method="post" target="buttondown-popup"` : ""}><label class="vh" for="nl-${where}">Vaša e-adresa</label><input id="nl-${where}" type="email" name="email" required placeholder="Vaša e-adresa" autocomplete="email">${BRIEFING_LIST ? '<input type="hidden" value="1" name="embed">' : ""}<button type="submit">Prijavi se</button></form>
+      ${BRIEFING_LIST ? '<p class="nlm-fine">Jedan mejl dnevno. Odjava jednim klikom. Adresu čuva servis Buttondown i koristi je samo za brifing.</p>' : ""}</section>`;
+  const newsletter = () => nlMini("page");
 
   // a blindspot shows the silence itself: one side full, the other an empty dashed outline (pro-government always left)
   const silence = s => {
@@ -490,6 +471,7 @@
       <div class="x-el-c" style="--n:${C.length}">${C.map(x => `<a href="izbori/" class="x-ek">
         <div class="x-ek-img"><img src="img/lica/${esc(x.c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="x-ek-p">${Math.round(100 * x.n / tot)}<small>%</small></span></div>
         <div class="x-ek-t"><h3>${esc(x.c.name || x.c.short)}</h3>${x.c.nominator ? `<p>${esc(x.c.nominator)}</p>` : ""}${split(x)}</div></a>`).join("")}</div>
+      ${nlMini("izbori", "Izbori 27. decembra", "Kako koja strana pokriva kandidate, u brifingu svako jutro u 7. <a href=\"izbori/\">Pratite izbore</a>")}
     </div></section>`;
   }
   function v2Pods() {
@@ -501,15 +483,12 @@
         return `<a class="x-pod" href="${esc(safe(e.url))}" target="_blank" rel="noopener"><div class="x-pod-img">${e.img ? `<img src="${esc(safe(e.img))}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="x-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></div>
           <div class="x-pod-sh">${esc(sh.name || "")}<span> · ${e.date ? epAgo(e.date) : ""}</span></div><h3 class="x-h4">${esc(tidy(e.title, 110))}</h3></a>`; }).join("")}</div></section>`;
   }
-  const v2News = () => `<section class="x-nl" aria-label="Bilten"><div class="x-wrap x-nl-in">
-      <div><h2>Obe strane u pet minuta.</h2><p>Najvažnije vesti dana i kako ih je koja strana uokvirila. Svako jutro u 8, e-poštom. <a href="#/brifing">Današnji brifing</a></p></div>
-      <form id="nl"${BRIEFING_LIST ? ` action="https://buttondown.com/api/emails/embed-subscribe/${BRIEFING_LIST}" method="post" target="buttondown-popup"` : ""}><label class="vh" for="nl-e">Vaša e-adresa</label><input id="nl-e" type="email" name="email" required placeholder="Vaša e-adresa" autocomplete="email">${BRIEFING_LIST ? '<input type="hidden" value="1" name="embed">' : ""}<button type="submit">Prijavi se</button>
-      <p>Jedan mejl dnevno. Odjava jednim klikom.</p></form></div></section>`;
+  const v2News = () => `<div class="x-wrap">${nlMini("home")}</div>`;
   const v2Foot = () => `<footer class="x-foot"><div class="x-wrap">
       <div class="x-foot-top"><div class="x-foot-b">${brand(40)}<p>Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti, povezujemo ih sa izvorima.</p></div>
         <div><b>Rubrike</b>${secsWithNews().map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
         <div><b>Alati</b><a href="#/slepe-tacke">Slepe tačke</a><a href="izbori/">Izbori 2026</a><a href="#/proveri">Proveri link</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/ton">Kako se menja ton</a><a href="#/moja-ishrana">Moja medijska ishrana</a></div>
-        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div></div>
+        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div></div>
       <div class="x-foot-bot">${balanceLine()}. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima. <a href="?v1#/">Stari izgled</a></div>
     </div></footer>`;
   // shared with the current home: the black blind-spot band and the section rows
@@ -743,7 +722,7 @@
         <ol class="tl">${its.map(i => `<li><div class="when">${clock(i.published)} <span>· ${logo(i.source, 15)}${outletLink(i.source)} · ${dot(i.camp)}${LAB[i.camp]}</span></div><a href="${esc(safe(i.url))}" target="_blank" rel="noopener" data-s="${esc(i.source)}">${esc(i.title)}</a></li>`).join("")}</ol>
       </section>
     </article>
-    <div class="col">${newsletter()}</div>
+    <div class="col"><p class="meta corr-line">Greška u grupisanju, oznaci ili sažetku? <a href="#/ispravke">Prijavite ispravku</a></p>${newsletter()}</div>
     ${more.length ? `<div class="wrap"><div class="sec-head"><h2>Još iz rubrike ${esc(s.section)}</h2><a href="#/rubrika/${encodeURIComponent(s.section)}">Sve vesti →</a></div><div class="strip">${more.map(stripCard).join("")}</div></div>` : ""}
     ${footer()}`;
   }
@@ -890,6 +869,26 @@
       ${CAMPS.map(block).join("")}
     </main>${footer()}`;
   }
+  // ---------------------------------------------------------------- Ispravke
+  // Add an entry here whenever something is corrected: {d: "2026-12-10", what: "...", fix: "..."}; newest first.
+  const CORRECTIONS = [];
+  function corrections() {
+    const u = (href, t) => `<a href="${href}" style="text-decoration:underline">${t}</a>`;
+    return `${header("about")}<main class="wrap"><div class="prose">
+      <h1 class="page-h">Ispravke</h1>
+      <p class="dek" style="font-size:21px">Greške se događaju, posebno kada vesti grupiše program. Ovde objavljujemo svaku ispravku, pa možete da vidite šta smo promenili i zašto.</p>
+      <h2>Šta ispravljamo</h2>
+      <ul><li>Vesti koje su pogrešno grupisane ili povezane sa pogrešnim događajem.</li><li>Oznake medija (režimski, provladini) i podatke o vlasništvu koji nisu tačni.</li><li>Sažetke i opise uokviravanja koje je napisao AI model, a sadrže grešku.</li><li>Pogrešne datume, brojeve, citate i imena.</li></ul>
+      <p>Sam sadržaj članaka ne ispravljamo. Njega objavljuju mediji, pa se ispravke teksta traže od njih.</p>
+      <h2>Kako da prijavite grešku</h2>
+      <p>Pišite na ${u("mailto:info@obestrane.rs", "info@obestrane.rs")} ili otvorite prijavu na ${u("https://github.com/SrdjanKn/obe-strane/issues\" target=\"_blank\" rel=\"noopener", "GitHubu")}. Navedite link ili naslov vesti i šta smatrate pogrešnim. Ako imate izvor koji to potvrđuje, priložite ga.</p>
+      <h2>Šta se dešava dalje</h2>
+      <p>Svaku prijavu proveravamo. Ako je greška stvarna, ispravljamo je i upisujemo ovde. Ako nije, objašnjavamo zašto. Način na koji svrstavamo medije opisan je u ${u("metodologija/", "metodologiji")}.</p>
+      <h2>Dnevnik ispravki</h2>
+      ${CORRECTIONS.length ? `<ul>${CORRECTIONS.map(c => `<li><b>${esc(c.d)}</b> ${esc(c.what)}${c.fix ? ` Ispravljeno: ${esc(c.fix)}` : ""}</li>`).join("")}</ul>` : "<p>Do sada nema upisanih ispravki.</p>"}
+    </div></main>${footer()}`;
+  }
+
   // ---------------------------------------------------------------- O nama, metodologija, balans
   function about() {
     const b = D.balance || {};
@@ -1523,7 +1522,7 @@
     app.innerHTML = page === "vest" ? story(arg) : page === "rubrika" ? section(arg) : page === "slepe-tacke" ? blindspots(arg)
       : page === "izvori" ? sources() : page === "izvor" ? outletPage(arg) : page === "pretraga" ? search(arg)
       : page === "o-nama" ? about() : page === "sacuvano" ? savedPage() : page === "brifing" ? briefingPage() : page === "tema" ? topicPage(arg)
-      : page === "moja-ishrana" ? dietPage() : page === "proveri" ? checkPage(arg) : page === "ton" ? tonePage() : page === "izbori" ? izboriPage() : page === "reci" ? wordsPage() : page === "citati" ? quotesPage(arg) : page === "podkasti" ? podcastsPage(arg) : page === "za-medije" ? forPublishers() : page === "najrazlicitije" ? spinPage() : V2 ? homeV2() : home();
+      : page === "moja-ishrana" ? dietPage() : page === "proveri" ? checkPage(arg) : page === "ton" ? tonePage() : page === "izbori" ? izboriPage() : page === "reci" ? wordsPage() : page === "citati" ? quotesPage(arg) : page === "podkasti" ? podcastsPage(arg) : page === "za-medije" ? forPublishers() : page === "najrazlicitije" ? spinPage() : page === "ispravke" ? corrections() : V2 ? homeV2() : home();
     document.body.classList.toggle("v2", V2 && !app.querySelector(".compact-head, .util"));
     if (page === "izbori") izAnim();
     // a page opened inside the app gets its real address (vest/<id>/, tema/<slug>/ ...), so a copied link shows its own preview card
@@ -1541,13 +1540,15 @@
     document.querySelectorAll(".chk-form").forEach(fm => fm.addEventListener("submit", e => { e.preventDefault(); const v = fm.u.value.trim(); location.hash = "#/proveri/" + encodeURIComponent(v); }));
     const io = document.getElementById("intro-ok");
     if (io) io.addEventListener("click", () => { try { localStorage.setItem(INTRO_KEY, "1"); } catch (_) {} const el = io.closest(".intro"); if (el) el.remove(); });
-    const nl = document.getElementById("nl");
-    if (nl && BRIEFING_LIST) nl.addEventListener("submit", () => {
-      window.open("https://buttondown.com/" + BRIEFING_LIST, "buttondown-popup", "scrollbars=yes,width=640,height=600");
-      if (window.gtag) window.gtag("event", "briefing_signup");
-      setTimeout(() => { nl.innerHTML = '<p class="sans" style="margin:0;font-weight:600">Hvala! Potvrdite prijavu u prozoru koji se otvorio ili u poruci koju smo vam poslali.</p>'; }, 400);
+    document.querySelectorAll("form.nlf").forEach(nl => {
+      const thanks = '<p class="sans" style="margin:0;font-weight:600">Hvala! Potvrdite prijavu u prozoru koji se otvorio ili u poruci koju smo vam poslali.</p>';
+      if (BRIEFING_LIST) nl.addEventListener("submit", () => {
+        window.open("https://buttondown.com/" + BRIEFING_LIST, "buttondown-popup", "scrollbars=yes,width=640,height=600");
+        if (window.gtag) window.gtag("event", "briefing_signup", {where: nl.dataset.where || ""});
+        setTimeout(() => { nl.innerHTML = thanks; }, 400);
+      });
+      else nl.addEventListener("submit", e => { e.preventDefault(); nl.innerHTML = '<p class="sans" style="margin:0;font-weight:600">Hvala na interesovanju! Prijava e-poštom još nije uključena, pa adresu nismo sačuvali.</p>'; });
     });
-    else if (nl) nl.addEventListener("submit", e => { e.preventDefault(); nl.innerHTML = '<p class="sans" style="margin:0;font-weight:600">Hvala na interesovanju! Prijava e-poštom još nije uključena, pa adresu nismo sačuvali. Do tada je brifing svako jutro ovde.</p>'; });
     const clr = document.getElementById("diet-clear");
     if (clr) clr.addEventListener("click", () => { try { localStorage.removeItem(DIET); } catch (_) {} render(); });
     const cp = document.getElementById("copy"), msg = document.getElementById("shr-msg");

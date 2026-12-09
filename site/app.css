@@ -960,3 +960,19 @@ html{scroll-padding-top:56px}
 .hd-bar{position:sticky;top:0;z-index:40;background:#fff;transition:transform .25s ease}
 body.hd-hide:not(.ss) .hd-bar{transform:translateY(-101%)}
 @media (prefers-reduced-motion:reduce){.hd-bar{transition:none}}
+
+/* compact newsletter bar */
+.nlm{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin:56px 0 0;padding:16px 22px;border-radius:16px;background:var(--sig);color:#121212}
+.nlm-t{flex:1 1 280px;min-width:0;font:400 15px/1.4 var(--sans)}
+.nlm-t b{display:block;font-weight:800;font-size:17px;letter-spacing:-.01em}
+.nlm-t a{text-decoration:underline}
+.nlm form{display:flex;gap:8px;flex:1 1 320px;max-width:460px}
+.nlm input[type=email]{flex:1;min-width:0;height:44px;padding:0 14px;border:0;border-radius:12px;background:#fff;font:400 15px var(--sans);color:#121212}
+.nlm button{height:44px;padding:0 20px;border:0;border-radius:12px;background:#121212;color:#fff;font:700 15px var(--sans);cursor:pointer;white-space:nowrap}
+.nlm input:focus-visible,.nlm button:focus-visible{outline:3px solid #121212;outline-offset:2px}
+.nlm-fine{flex:1 0 100%;margin:0;font:400 12px/1.4 var(--sans);opacity:.75}
+.x-wrap>.nlm,.col>.nlm{margin-top:48px}
+.x-el .nlm{margin-top:28px}
+.corr-line{margin:28px 0 0}.corr-line a{text-decoration:underline}
+@media (max-width:640px){.nlm{padding:16px;border-radius:14px}.nlm form{flex:1 1 100%;max-width:none}}
+.nlm form{min-width:0;box-sizing:border-box}.nlm input[type=email]{width:auto;margin:0}.nlm button{flex:none;margin:0}
