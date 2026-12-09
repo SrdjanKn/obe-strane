@@ -1291,7 +1291,7 @@
 
   // ---------------------------------------------------------------- profil medija
   const CAMP_WHY = {pro_government: "Prema javnim analizama medijske scene, ovaj medij je tokom vladavine SNS-a uglavnom prenosio stavove te vlasti i retko je kritikovao.",
-    critical: "Prema javnim analizama medijske scene, ovaj medij je tokom vladavine SNS-a redovno kritički izveštavao o vlasti.",
+    critical: "Ovaj medij je tokom vladavine SNS-a bio na strani opozicije, a sada je okrenut aktuelnoj vlasti.",
     public: "Javni medijski servis, finansiran iz takse i budžeta. Ne računa se ni na jednu stranu.",
     mixed: "Ne pripada jasno nijednoj strani: uređivački je hibridan, poslovni ili specijalizovan.",
     international: "Međunarodni medij na srpskom jeziku. Prikazuje se, ali se ne računa ni na jednu stranu."};

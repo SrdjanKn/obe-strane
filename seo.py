@@ -599,7 +599,7 @@ def methodology_html(site, v, n_outlets, ai_model):
 <p>Svaki medij ima početnu oznaku. Oznake se zasnivaju na javnim analizama (CRTA, BIRN Media Ownership Monitor, Raskrikavanje) i na podacima o vlasništvu. To su pretpostavke koje proveravamo, a ne presude.</p>
 <ul>
 <li><b>Režimski:</b> mediji koji su tokom 14 godina vladavine SNS-a dosledno zastupali tadašnju vlast. Do izbora 25. oktobra 2026. ovu grupu smo zvali „provladini“. Oznaka opisuje uređivačku prošlost medija, ne njihov odnos prema novoj vlasti, i redovno je preispitujemo.</li>
-<li><b>Provladini:</b> mediji koje javne analize opisuju kao nezavisne ili kritičke prema vlastima.</li>
+<li><b>Provladini:</b> mediji koji su tokom vladavine SNS-a pripadali opoziciji ili su bili kritički prema vlasti, a sada su okrenuti aktuelnoj vlasti.</li>
 <li><b>Javni servis:</b> javni medijski servisi.</li>
 <li><b>Između kategorija:</b> mediji koji se ne uklapaju dosledno ni u jednu od dve grupe.</li>
 <li><b>Međunarodni:</b> strani mediji koji izveštavaju o Srbiji i regionu.</li>
