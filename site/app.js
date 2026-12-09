@@ -81,7 +81,7 @@
   const MOTION = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) && "IntersectionObserver" in window;
   const ORDER = ["pro_government", "public", "mixed", "international", "critical"];
   const VAR = {pro_government: "var(--pg)", critical: "var(--cr)", public: "var(--pub)", mixed: "var(--mix)", international: "var(--intl)"};
-  const LAB = {pro_government: "Režimski", critical: "Kritički", public: "Javni servis", mixed: "Između kategorija", international: "Međunarodni"};
+  const LAB = {pro_government: "Režimski", critical: "Provladini", public: "Javni servis", mixed: "Između kategorija", international: "Međunarodni"};
   const SECTION_ORDER = ["Politika", "Društvo", "Hronika", "Ekonomija", "Svet", "Region", "Kultura"];
   const TONES = {Politika: "#7d8a96", Društvo: "#6e7684", Hronika: "#2f3846", Ekonomija: "#5a6977", Svet: "#5d7894", Region: "#6c6a86", Kultura: "#7b8594", Vesti: "#80858c"};
   const EYE = '<svg class="eye" width="1em" height="1em" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m3 3 18 18"/></svg>';
@@ -96,14 +96,14 @@
   const LOGO_SVG = `<path d="M9.58209 17.3169C8.52742 15.9609 8.00009 14.4166 8.00009 12.6839C8.00009 10.5746 8.75342 8.76657 10.2601 7.25991C11.6914 5.75324 13.4618 4.99991 15.5711 4.99991C17.6804 4.99991 19.4884 5.75324 20.9951 7.25991C22.4264 8.76657 23.1421 10.5746 23.1421 12.6839C23.1421 15.8479 22.1628 18.7482 20.2041 21.3849C18.2454 24.0969 15.6841 26.4699 12.5201 28.5039L10.0341 26.3569C10.9381 25.5282 11.7668 24.5112 12.5201 23.3059C13.1981 22.1759 13.6124 21.0836 13.7631 20.0289C12.0304 19.5769 10.6368 18.6729 9.58209 17.3169Z" fill="#0057B7"/><path d="M1.58209 12.3169C0.527422 10.9609 8.86917e-05 9.41657 8.86917e-05 7.68391C8.86917e-05 5.57457 0.753423 3.76657 2.26009 2.25991C3.69142 0.753241 5.46176 -9.34601e-05 7.57109 -9.34601e-05C9.68042 -9.34601e-05 11.4884 0.753241 12.9951 2.25991C14.4264 3.76657 15.1421 5.57457 15.1421 7.68391C15.1421 10.8479 14.1628 13.7482 12.2041 16.3849C10.2454 19.0969 7.68409 21.4699 4.52009 23.5039L2.03409 21.3569C2.93809 20.5282 3.76676 19.5112 4.52009 18.3059C5.19809 17.1759 5.61242 16.0836 5.76309 15.0289C4.03042 14.5769 2.63675 13.6729 1.58209 12.3169Z" fill="#D3001A"/><path d="M10.5933 18.3877C10.2278 18.069 9.89027 17.713 9.58252 17.3174C8.52785 15.9614 8.00049 14.4163 8.00049 12.6836C8.00056 10.5744 8.75366 8.76636 10.2603 7.25977C11.4936 5.96162 12.9787 5.22451 14.7153 5.04492C14.9993 5.8648 15.1421 6.74417 15.1421 7.68359C15.1421 10.8476 14.1623 13.7481 12.2036 16.3848C11.7057 17.0742 11.1691 17.7421 10.5933 18.3877Z" fill="#685C9A"/><path d="M32.241 21.2136C31.1283 21.2136 30.2074 20.9769 29.4782 20.5034C28.7491 20.0252 28.2354 19.3623 27.9371 18.5147C27.6435 17.6625 27.589 16.6705 27.7737 15.5389C27.9536 14.4215 28.3277 13.4437 28.8959 12.6056C29.464 11.7676 30.1861 11.1165 31.0621 10.6525C31.938 10.1838 32.9252 9.9494 34.0237 9.9494C35.1317 9.9494 36.0502 10.1885 36.7794 10.6667C37.5086 11.1402 38.0223 11.8031 38.3206 12.6554C38.6189 13.5076 38.6757 14.4996 38.491 15.6312C38.3064 16.7439 37.9276 17.7193 37.3547 18.5574C36.7818 19.3954 36.0597 20.0488 35.1885 20.5176C34.3173 20.9816 33.3348 21.2136 32.241 21.2136ZM32.5393 18.8699C33.0507 18.8699 33.5029 18.7254 33.8959 18.4366C34.2936 18.1431 34.6227 17.7453 34.8831 17.2434C35.1482 16.7368 35.3329 16.1639 35.4371 15.5247C35.5412 14.8949 35.5483 14.3362 35.4584 13.8485C35.3684 13.3561 35.179 12.9679 34.8902 12.6838C34.6061 12.3997 34.2155 12.2576 33.7183 12.2576C33.2069 12.2576 32.7524 12.4044 32.3547 12.698C31.9569 12.9868 31.6279 13.3845 31.3675 13.8912C31.107 14.3978 30.9247 14.9731 30.8206 15.617C30.7211 16.242 30.714 16.8007 30.7993 17.2931C30.8845 17.7808 31.0715 18.1667 31.3604 18.4508C31.6492 18.7302 32.0422 18.8699 32.5393 18.8699Z" fill="currentColor"/><path d="M38.8203 21.0005L41.2351 6.45508H44.2606L43.3657 11.9238H43.451C43.6309 11.6303 43.8724 11.332 44.1754 11.0289C44.4832 10.7212 44.8596 10.4655 45.3047 10.2619C45.7497 10.0536 46.2777 9.9494 46.8885 9.9494C47.6839 9.9494 48.3823 10.1577 48.9836 10.5744C49.585 10.9863 50.0182 11.609 50.2834 12.4423C50.5485 13.2709 50.5769 14.3102 50.3686 15.5602C50.1697 16.777 49.8028 17.8045 49.2677 18.6426C48.7374 19.4759 48.1006 20.108 47.3572 20.5389C46.6186 20.965 45.835 21.1781 45.0064 21.1781C44.4193 21.1781 43.9363 21.081 43.5575 20.8869C43.1835 20.6928 42.8923 20.4489 42.6839 20.1554C42.4756 19.8571 42.3265 19.5564 42.2365 19.2534H42.0873L41.8032 21.0005H38.8203ZM42.691 15.546C42.5869 16.1947 42.5845 16.7605 42.6839 17.2434C42.7881 17.7264 42.987 18.1028 43.2805 18.3727C43.5788 18.6378 43.9694 18.7704 44.4524 18.7704C44.9496 18.7704 45.3899 18.6355 45.7734 18.3656C46.1617 18.091 46.4836 17.7122 46.7393 17.2292C46.995 16.7415 47.1749 16.1805 47.2791 15.546C47.3785 14.9163 47.3809 14.3623 47.2862 13.8841C47.1915 13.4058 46.9974 13.0318 46.7038 12.7619C46.4103 12.492 46.0125 12.3571 45.5106 12.3571C45.0229 12.3571 44.585 12.4873 44.1967 12.7477C43.8132 13.0081 43.4912 13.3774 43.2308 13.8556C42.9751 14.3339 42.7952 14.8973 42.691 15.546Z" fill="currentColor"/><path d="M55.6215 21.2136C54.5041 21.2136 53.5784 20.9863 52.8445 20.5318C52.1106 20.0725 51.5945 19.4238 51.2962 18.5858C51.0027 17.743 50.9529 16.7463 51.1471 15.5957C51.3365 14.4735 51.7176 13.4887 52.2905 12.6412C52.8682 11.7936 53.5926 11.1331 54.4638 10.6596C55.335 10.1861 56.3057 9.9494 57.3758 9.9494C58.0955 9.9494 58.7465 10.0654 59.3289 10.2974C59.916 10.5247 60.4037 10.8703 60.792 11.3343C61.1802 11.7936 61.4454 12.3689 61.5874 13.0602C61.7342 13.7515 61.7318 14.5611 61.5803 15.4892L61.4454 16.3201H52.2408L52.532 14.4451H58.8956C58.9667 14.0095 58.9383 13.6236 58.8104 13.2875C58.6826 12.9513 58.4695 12.6885 58.1712 12.4991C57.8729 12.305 57.506 12.2079 57.0704 12.2079C56.6253 12.2079 56.2086 12.3168 55.8204 12.5346C55.4321 12.7524 55.1054 13.0389 54.8403 13.394C54.5798 13.7444 54.4117 14.1255 54.336 14.5375L54.0022 16.3983C53.9075 16.9712 53.9264 17.447 54.059 17.8258C54.1963 18.2046 54.4331 18.4887 54.7692 18.6781C55.1054 18.8627 55.5315 18.9551 56.0476 18.9551C56.3838 18.9551 56.6987 18.9077 56.9922 18.813C57.2905 18.7183 57.5557 18.5787 57.7877 18.394C58.0197 18.2046 58.2091 17.9702 58.3559 17.6909L61.1187 17.8755C60.863 18.5479 60.4747 19.135 59.9539 19.6369C59.4331 20.1341 58.8057 20.5223 58.0718 20.8017C57.3426 21.0763 56.5259 21.2136 55.6215 21.2136Z" fill="currentColor"/><path d="M76.0421 13.2022L73.2935 13.3727C73.2793 13.1312 73.213 12.9158 73.0947 12.7264C72.981 12.5323 72.8129 12.3784 72.5904 12.2647C72.3726 12.1511 72.098 12.0943 71.7665 12.0943C71.2694 12.0943 70.8267 12.2079 70.4384 12.4352C70.0501 12.6625 69.83 12.9537 69.7779 13.3088C69.7353 13.536 69.7945 13.7278 69.9555 13.8841C70.1164 14.0403 70.4408 14.1729 70.9285 14.2818L72.8461 14.6795C73.8688 14.8973 74.6074 15.2595 75.062 15.7662C75.5213 16.2728 75.6846 16.9357 75.552 17.7548C75.4337 18.4508 75.1283 19.0592 74.6358 19.5801C74.1434 20.0962 73.5184 20.4986 72.7608 20.7875C72.0033 21.0716 71.1628 21.2136 70.2395 21.2136C68.7575 21.2136 67.6306 20.9106 66.8589 20.3045C66.0871 19.6984 65.7154 18.877 65.7438 17.84L68.6983 17.6838C68.722 18.1288 68.8783 18.465 69.1671 18.6923C69.4559 18.9148 69.8513 19.0285 70.3532 19.0332C70.9166 19.0427 71.3948 18.9267 71.7878 18.6852C72.1856 18.439 72.4105 18.1407 72.4626 17.7903C72.5004 17.5441 72.4294 17.3452 72.2495 17.1937C72.0743 17.0422 71.7523 16.9167 71.2836 16.8173L69.4654 16.4409C68.4332 16.2278 67.6922 15.8467 67.2424 15.2974C66.7926 14.7482 66.6387 14.0498 66.7807 13.2022C66.8944 12.5252 67.1761 11.9451 67.6259 11.4622C68.0804 10.9745 68.6652 10.6004 69.3802 10.34C70.0999 10.0796 70.9119 9.9494 71.8162 9.9494C73.232 9.9494 74.2973 10.2406 75.0123 10.823C75.732 11.4054 76.0752 12.1984 76.0421 13.2022Z" fill="currentColor"/><path d="M83.7311 10.0914L83.3547 12.3642H76.778L77.1615 10.0914H83.7311ZM79.0791 7.47781H82.1047L80.4143 17.6483C80.367 17.9276 80.3741 18.1454 80.4356 18.3017C80.4972 18.4532 80.599 18.5597 80.741 18.6213C80.8878 18.6828 81.063 18.7136 81.2666 18.7136C81.4086 18.7136 81.5531 18.7018 81.6998 18.6781C81.8466 18.6497 81.9579 18.6284 82.0336 18.6142L82.1473 20.8656C81.9768 20.9177 81.7472 20.9745 81.4584 21.036C81.1743 21.0976 80.8381 21.1355 80.4498 21.1497C79.7112 21.1781 79.0862 21.081 78.5748 20.8585C78.0635 20.6312 77.6965 20.2832 77.474 19.8145C77.2514 19.3457 77.2041 18.7562 77.3319 18.046L79.0791 7.47781Z" fill="currentColor"/><path d="M83.0838 21.0005L84.902 10.0914H87.8352L87.5156 11.9949H87.6292C87.9417 11.3178 88.3608 10.8064 88.8863 10.4608C89.4167 10.1104 89.9872 9.93519 90.598 9.93519C90.7495 9.93519 90.9081 9.94466 91.0738 9.9636C91.2443 9.97781 91.3958 10.0015 91.5284 10.0346L91.0738 12.7264C90.9413 12.679 90.7519 12.6412 90.5057 12.6127C90.2642 12.5796 90.0345 12.563 89.8167 12.563C89.3764 12.563 88.9668 12.6601 88.5881 12.8542C88.2093 13.0436 87.8897 13.3088 87.6292 13.6497C87.3736 13.9906 87.2055 14.3836 87.125 14.8287L86.1094 21.0005H83.0838Z" fill="currentColor"/><path d="M93.2373 21.2065C92.546 21.2065 91.947 21.0858 91.4404 20.8443C90.9385 20.5981 90.5692 20.2335 90.3324 19.7505C90.0957 19.2676 90.0365 18.6686 90.1549 17.9537C90.2591 17.3476 90.4555 16.841 90.7444 16.4338C91.0379 16.0218 91.3954 15.6904 91.8168 15.4395C92.2382 15.1885 92.7046 14.9967 93.216 14.8642C93.7321 14.7316 94.2647 14.6416 94.814 14.5943C95.4484 14.528 95.9645 14.4641 96.3623 14.4025C96.7647 14.341 97.0654 14.2534 97.2643 14.1397C97.4631 14.0214 97.5839 13.8462 97.6265 13.6142V13.5716C97.6975 13.1265 97.6146 12.7808 97.3779 12.5346C97.1459 12.2837 96.7742 12.1582 96.2628 12.1582C95.7231 12.1582 95.2638 12.2766 94.885 12.5133C94.5109 12.7501 94.2434 13.0507 94.0824 13.4153L91.3268 13.188C91.573 12.5252 91.9447 11.9522 92.4418 11.4693C92.9437 10.9816 93.5474 10.6075 94.2529 10.3471C94.9584 10.082 95.7491 9.9494 96.6251 9.9494C97.2311 9.9494 97.7969 10.0204 98.3225 10.1625C98.8528 10.3045 99.3097 10.5247 99.6932 10.823C100.081 11.1213 100.361 11.5048 100.531 11.9735C100.706 12.4376 100.742 12.9939 100.638 13.6426L99.4091 21.0005H96.5398L96.7955 19.4877H96.7103C96.4783 19.8287 96.1942 20.1293 95.858 20.3897C95.5218 20.6454 95.1359 20.8467 94.7003 20.9934C94.2647 21.1355 93.777 21.2065 93.2373 21.2065ZM94.4518 19.1184C94.8921 19.1184 95.2969 19.0308 95.6663 18.8556C96.0403 18.6757 96.3481 18.4342 96.5895 18.1312C96.8358 17.8282 96.992 17.4849 97.0583 17.1014L97.243 15.9437C97.1483 16.0053 97.0109 16.0597 96.831 16.1071C96.6558 16.1544 96.4641 16.1994 96.2557 16.242C96.0521 16.2799 95.8462 16.3154 95.6378 16.3485C95.4295 16.377 95.2425 16.4054 95.0768 16.4338C94.7122 16.4859 94.3855 16.5687 94.0966 16.6824C93.8078 16.796 93.5734 16.9499 93.3935 17.144C93.2136 17.3334 93.1023 17.5701 93.0597 17.8542C92.9934 18.2662 93.0905 18.581 93.3509 18.7988C93.6161 19.0119 93.983 19.1184 94.4518 19.1184Z" fill="currentColor"/><path d="M105.047 14.6937L103.996 21.0005H100.978L102.796 10.0914H105.672L105.36 12.0162H105.481C105.826 11.377 106.314 10.8727 106.944 10.5034C107.578 10.1341 108.3 9.9494 109.11 9.9494C109.867 9.9494 110.5 10.1151 111.006 10.4466C111.518 10.778 111.877 11.2491 112.086 11.8599C112.299 12.4707 112.334 13.2022 112.192 14.0545L111.027 21.0005H108.002L109.074 14.5943C109.183 13.9267 109.098 13.4058 108.819 13.0318C108.544 12.653 108.101 12.4636 107.491 12.4636C107.083 12.4636 106.709 12.5512 106.368 12.7264C106.027 12.9016 105.741 13.1573 105.509 13.4934C105.282 13.8249 105.128 14.225 105.047 14.6937Z" fill="currentColor"/><path d="M117.541 21.2136C116.424 21.2136 115.498 20.9863 114.764 20.5318C114.03 20.0725 113.514 19.4238 113.216 18.5858C112.922 17.743 112.872 16.7463 113.067 15.5957C113.256 14.4735 113.637 13.4887 114.21 12.6412C114.788 11.7936 115.512 11.1331 116.383 10.6596C117.255 10.1861 118.225 9.9494 119.295 9.9494C120.015 9.9494 120.666 10.0654 121.248 10.2974C121.836 10.5247 122.323 10.8703 122.711 11.3343C123.1 11.7936 123.365 12.3689 123.507 13.0602C123.654 13.7515 123.651 14.5611 123.5 15.4892L123.365 16.3201H114.16L114.452 14.4451H120.815C120.886 14.0095 120.858 13.6236 120.73 13.2875C120.602 12.9513 120.389 12.6885 120.091 12.4991C119.792 12.305 119.426 12.2079 118.99 12.2079C118.545 12.2079 118.128 12.3168 117.74 12.5346C117.352 12.7524 117.025 13.0389 116.76 13.394C116.499 13.7444 116.331 14.1255 116.256 14.5375L115.922 16.3983C115.827 16.9712 115.846 17.447 115.979 17.8258C116.116 18.2046 116.353 18.4887 116.689 18.6781C117.025 18.8627 117.451 18.9551 117.967 18.9551C118.303 18.9551 118.618 18.9077 118.912 18.813C119.21 18.7183 119.475 18.5787 119.707 18.394C119.939 18.2046 120.129 17.9702 120.275 17.6909L123.038 17.8755C122.783 18.5479 122.394 19.135 121.873 19.6369C121.353 20.1341 120.725 20.5223 119.991 20.8017C119.262 21.0763 118.445 21.2136 117.541 21.2136Z" fill="currentColor"/>`;
   const brand = (h, label = "Obe strane") => `<svg class="brand-logo" role="img" aria-label="${label}" height="${h}" width="${Math.round(h * 124 / 29)}" viewBox="0 0 124 29" xmlns="http://www.w3.org/2000/svg">${LOGO_SVG}</svg>`;
   const mark = (n, gap = 3) => `<span class="mark" aria-hidden="true" style="width:${n}px;height:${n}px"><i></i><b style="width:${gap}px"></b><i></i></span>`;
-  const bar = (s, h = 6) => { if (h <= 4) {   // small: režimski | svi ostali | kritički
+  const bar = (s, h = 6) => { if (h <= 4) {   // small: režimski | svi ostali | provladini
       const pg = s.split.pro_government || 0, cr = s.split.critical || 0, o = s.sources - pg - cr;
       const seg = (n, c, t) => n ? `<i style="width:${100 * n / s.sources}%;background:${c}" title="${t}: ${n}"></i>` : "";
       return `<div class="bar" style="height:${h}px">${seg(pg, VAR.pro_government, LAB.pro_government)}${seg(o, "var(--mix)", "Ostali")}${seg(cr, VAR.critical, LAB.critical)}</div>`; }
     return `<div class="bar${h >= 8 ? " bar-x" : ""}" style="height:${h}px"${h >= 8 ? ` data-id="${s.id}"` : ""}>${ORDER.filter(k => s.split[k]).map(k =>
       h >= 8 ? `<i data-k="${k}" tabindex="0" role="button" aria-label="${LAB[k]}: ${s.split[k]} ${form(s.split[k], "medij")}. Prikaži medije." style="width:${100 * s.split[k] / s.sources}%;background:${VAR[k]}"></i>`
         : `<i style="width:${100 * s.split[k] / s.sources}%;background:${VAR[k]}" title="${LAB[k]}: ${s.split[k]}"></i>`).join("")}</div>`; };
-  const cov = s => `<div class="cov"><span class="pg"><b>${pct(s, "pro_government")}%</b> režimski</span><span>${s.sources} medija</span><span class="cr"><b>${pct(s, "critical")}%</b> kritički</span></div>`;
+  const cov = s => `<div class="cov"><span class="pg"><b>${pct(s, "pro_government")}%</b> režimski</span><span>${s.sources} medija</span><span class="cr"><b>${pct(s, "critical")}%</b> provladini</span></div>`;
   const dot = k => `<i class="dot" style="background:${VAR[k]}"></i>`;
   const kick = (t, cls = "") => `<div class="kicker ${cls}">${t}</div>`;
   const link = s => `vest/${s.id}/`;
@@ -114,7 +114,7 @@
     return `<div class="ph${s.image ? " has-img" : ""}${s.art ? (ratio === "1/1" ? " art art-sq" : " art") + (s.person ? " art-p" : s.topicArt ? " art-t" : "") : ""}" style="aspect-ratio:${ratio};${s.art ? "" : `background:${tone}`}">${img}<span>${esc(s.section || "Vesti")}</span></div>`;
   }
   // Serbian number agreement: 1 režimski, 2-4 režimska, 5+ režimskih (11-14 -> many)
-  const FORMS = {pro_government: ["režimski", "režimska", "režimskih"], critical: ["kritički", "kritička", "kritičkih"],
+  const FORMS = {pro_government: ["režimski", "režimska", "režimskih"], critical: ["provladini", "provladina", "provladinih"],
                  public: ["javni servis", "javna servisa", "javnih servisa"], mixed: ["mešoviti", "mešovita", "mešovitih"], international: ["međunarodni", "međunarodna", "međunarodnih"], medij: ["medij", "medija", "medija"], prica: ["priča", "priče", "priča"], ostali: ["ostali", "ostala", "ostalih"]};
   const form = (n, k) => { const f = FORMS[k], d = n % 10, h = n % 100; return n === 1 || (d === 1 && h !== 11) ? f[0] : (d >= 2 && d <= 4 && (h < 12 || h > 14)) ? f[1] : f[2]; };
   const tidy = (t, max) => {   // calm a SHOUTED first word, optionally shorten
@@ -122,7 +122,7 @@
     return max && t.length > max ? t.slice(0, t.lastIndexOf(" ", max)) + "…" : t;
   };
   const firstOf = (s, k) => s.items.find(i => camp(i.source) === k);
-  const bsLabel = k => k === "pro_government" ? "Prećutali režimski" : "Prećutali kritički";
+  const bsLabel = k => k === "pro_government" ? "Prećutali režimski" : "Prećutali provladini";
   const secsWithNews = () => SECTION_ORDER.filter(n => D.stories.some(s => s.section === n));
   const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (_) { return ""; } };
   const initials = n => String(n).replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
@@ -189,7 +189,7 @@
     const mid = x => Math.max(0, 100 - x.pg - x.cr);
     t.innerHTML = `<div class="dt-h">Vaša medijska ishrana <a href="#/moja-ishrana">Pogledaj</a></div>
       <div class="dt-bar">${seg(before.pg, "var(--pg)")}${seg(mid(before), "var(--mix)")}${seg(before.cr, "var(--cr)")}</div>
-      <div class="dt-n"><span style="color:var(--pg)"><b>${Math.round(after.pg)}%</b> režimski</span><span>${after.n} ${after.n === 1 ? "članak" : after.n % 10 >= 2 && after.n % 10 <= 4 && (after.n % 100 < 12 || after.n % 100 > 14) ? "članka" : "članaka"}</span><span style="color:var(--cr)"><b>${Math.round(after.cr)}%</b> kritički</span></div>`;
+      <div class="dt-n"><span style="color:var(--pg)"><b>${Math.round(after.pg)}%</b> režimski</span><span>${after.n} ${after.n === 1 ? "članak" : after.n % 10 >= 2 && after.n % 10 <= 4 && (after.n % 100 < 12 || after.n % 100 > 14) ? "članka" : "članaka"}</span><span style="color:var(--cr)"><b>${Math.round(after.cr)}%</b> provladini</span></div>`;
     t.classList.add("in");
     requestAnimationFrame(() => requestAnimationFrame(() => { const is = t.querySelectorAll(".dt-bar i"); [after.pg, mid(after), after.cr].forEach((x, i) => is[i].style.width = x + "%"); }));
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("in"), 6000);
@@ -203,7 +203,7 @@
       <form id="search" role="search"><label class="vh" for="q">Pretraga</label><input id="q" type="search" placeholder="Pretraži vesti…"><button class="btn dark" type="submit">Traži</button></form>
     </div></div>
     <header class="wrap mast"><a href="#/" class="mast-logo">${brand(56)}</a><button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-      <div class="tag">Ista vest, dve strane. Uporedite kako je prenose režimski i kritički mediji – i šta jedna strana prećuti.</div></header>
+      <div class="tag">Ista vest, dve strane. Uporedite kako je prenose režimski i provladini mediji – i šta jedna strana prećuti.</div></header>
     <div class="wrap">
       <nav class="sections" aria-label="Rubrike">
         <a href="#/" class="${active === "home" ? "on" : ""}">Naslovna</a>
@@ -249,7 +249,7 @@
     const b = balanceObj();
     if (!b.sources) return "Prototip";
     const o = 100 - share(b, "pro_government") - share(b, "critical");
-    return `<a href="#/o-nama/balans">Naš balans</a>: prikazali smo ${share(b, "pro_government")}% režimskih, ${share(b, "critical")}% kritičkih i ${o}% ostalih objava`;
+    return `<a href="#/o-nama/balans">Naš balans</a>: prikazali smo ${share(b, "pro_government")}% režimskih, ${share(b, "critical")}% provladinih i ${o}% ostalih objava`;
   }
   // Buttondown username (buttondown.com/<name>). While it is empty the box says "uskoro" and stores nothing.
   const BRIEFING_LIST = "srdjan";
@@ -265,7 +265,7 @@
   const silence = s => {
     const quiet = s.blindspot, loud = quiet === "pro_government" ? "critical" : "pro_government", n = s.split[loud] || 0;
     const half = k => k === quiet ? `<span class="gone" style="border-color:${VAR[k]}"></span>` : `<span style="background:${VAR[k]}"></span>`;
-    const lab = k => k === quiet ? `<span style="color:${VAR[k]}">0 ${k === "pro_government" ? "režimskih" : "kritičkih"}</span>` : `<span style="color:${VAR[k]}">${n} ${form(n, k)}</span>`;
+    const lab = k => k === quiet ? `<span style="color:${VAR[k]}">0 ${k === "pro_government" ? "režimskih" : "provladinih"}</span>` : `<span style="color:${VAR[k]}">${n} ${form(n, k)}</span>`;
     return `<div class="sil">${half("pro_government")}${half("critical")}</div><div class="sil-lab">${lab("pro_government")}${lab("critical")}</div>`;
   };
   const railItem = s => `<a class="rail-item" href="${link(s)}"><div class="hl">${esc(s.headline)}</div>${silence(s)}</a>`;
@@ -292,7 +292,7 @@
   const introSeen = () => { try { return localStorage.getItem(INTRO_KEY) === "1"; } catch (_) { return false; } };
   const introStrip = () => introSeen() ? "" : `<section class="intro" aria-label="Šta je Obe strane"><div class="wrap intro-in">
     <div class="intro-h">Prvi put ovde? <b>Obe strane</b> povezuje vesti o istom događaju iz ${D.sources.filter(x => !x.paused).length} medija.</div>
-    <ul class="intro-l"><li><b>Iste vesti, uporedo.</b> Naslovi režimskih i kritičkih medija jedni pored drugih.</li>
+    <ul class="intro-l"><li><b>Iste vesti, uporedo.</b> Naslovi režimskih i provladinih medija jedni pored drugih.</li>
       <li><b>Slepe tačke.</b> Šta je objavila samo jedna strana, a druga prećutala.</li>
       <li><b>Bez naših tekstova.</b> Sve vodi na izvorne članke.</li></ul>
     <div class="intro-a"><button class="btn dark" type="button" id="intro-ok">Razumem</button><a href="metodologija/" class="intro-more">Kako radimo</a></div></div></section>`;
@@ -473,8 +473,8 @@
       <div class="x-bs-head"><h2><a href="#/slepe-tacke">${EYE}Slepe tačke${CHEV}</a></h2><p>Vesti koje je objavila samo jedna strana. Druga ih je prećutala.</p><a class="x-bs-all" href="#/slepe-tacke">Sve slepe tačke (${bsAll.length})</a></div>
       <div class="x-bs-grid">
         <a class="x-bs-day" href="${link(bsDay)}">${photo(bsDay, "4/3")}<div class="x-kick">Slepa tačka dana</div><h3 class="x-h2">${esc(calm(bsDay.headline))}</h3>
-          <p class="x-bs-dek">Objavilo ${nl} ${form(nl, loud)} ${form(nl, "medij")}. <b>Nijedan ${bsDay.blindspot === "pro_government" ? "režimski" : "kritički"} medij je nije preneo.</b></p>${silence(bsDay)}</a>
-        ${bsCol(qPg, "pro_government", "Režimski mediji prećutali")}${bsCol(qCr, "critical", "Kritički mediji prećutali")}
+          <p class="x-bs-dek">Objavilo ${nl} ${form(nl, loud)} ${form(nl, "medij")}. <b>Nijedan ${bsDay.blindspot === "pro_government" ? "režimski" : "provladini"} medij je nije preneo.</b></p>${silence(bsDay)}</a>
+        ${bsCol(qPg, "pro_government", "Režimski mediji prećutali")}${bsCol(qCr, "critical", "Provladini mediji prećutali")}
       </div></div></section>`;
   }
   function v2SecRows(used, n, skip) {
@@ -524,7 +524,7 @@
     ${band}
     <div class="x-wrap">
       <section class="x-sec" aria-label="Najviše medija">${v2SecHead("O čemu svi pišu", "", `<span class="x-meta">Priče sa najviše medija u poslednjih ${D.hours} h</span>`)}
-        <ol class="x-rank">${ranked.map(s => `<li><a href="${link(s)}"><span class="x-rn" aria-hidden="true"></span><div><h3 class="x-h4">${esc(calm(s.headline))}</h3>${bar(s, 4)}<div class="x-meta">${s.sources} medija · ${pct(s, "pro_government")}% režimskih · ${pct(s, "critical")}% kritičkih</div></div></a></li>`).join("")}</ol></section>
+        <ol class="x-rank">${ranked.map(s => `<li><a href="${link(s)}"><span class="x-rn" aria-hidden="true"></span><div><h3 class="x-h4">${esc(calm(s.headline))}</h3>${bar(s, 4)}<div class="x-meta">${s.sources} medija · ${pct(s, "pro_government")}% režimskih · ${pct(s, "critical")}% provladinih</div></div></a></li>`).join("")}</ol></section>
     </div>
     ${v2Election()}
     <div class="x-wrap">
@@ -562,7 +562,7 @@
   function bsBand(s, used = new Set()) {
     const silent = s.blindspot, loud = silent === "pro_government" ? "critical" : "pro_government";
     const n = s.split[loud] || 0, others = s.sources - n;
-    const sideWord = k => k === "pro_government" ? "režimski" : "kritički";
+    const sideWord = k => k === "pro_government" ? "režimski" : "provladini";
     const loudItems = s.items.filter(i => camp(i.source) === loud);
     const outlets = [...new Set(loudItems.map(i => i.source))];
     const ai = s.ai && s.ai.ukratko ? s.ai : null;
@@ -597,7 +597,7 @@
   function aiBox(s) {
     const a = s.ai;
     if (!a || !a.ukratko) return "";
-    const side = (k, text) => text && s.split[k] ? `<div class="ai-side" style="border-left-color:${VAR[k]}"><h3 style="color:${VAR[k]}">Kako su uokvirili ${k === "pro_government" ? "režimski" : "kritički"}</h3><p>${esc(text)}</p></div>` : "";
+    const side = (k, text) => text && s.split[k] ? `<div class="ai-side" style="border-left-color:${VAR[k]}"><h3 style="color:${VAR[k]}">Kako su uokvirili ${k === "pro_government" ? "režimski" : "provladini"}</h3><p>${esc(text)}</p></div>` : "";
     return `<section id="ukratko" class="col" style="margin-top:36px" aria-label="Ukratko"><div class="ai">
       <div class="kicker" style="color:var(--ink2)">Ukratko</div><p class="ai-sum">${esc(a.ukratko)}</p>
       ${a.provladini || a.kriticki ? `<div class="ai-two">${side("pro_government", a.provladini)}${side("critical", a.kriticki)}</div>` : ""}
@@ -612,14 +612,14 @@
     const rep = list => { if (list.length < 3) return list[0]; const T = list.map(i => tokSet(i.title));
       let best = 0, bs = -1; T.forEach((a, i) => { const sc = T.reduce((t, b, j) => t + (i === j ? 0 : jac(a, b)), 0); if (sc > bs) { bs = sc; best = i; } }); return list[best]; };
     const a = s.ai || {}, n = s.sources;
-    const card = (k, list, emph) => { const col = VAR[k], word = k === "pro_government" ? "režimski" : "kritički";
+    const card = (k, list, emph) => { const col = VAR[k], word = k === "pro_government" ? "režimski" : "provladini";
       if (!list.length) return `<div class="hh-side hh-empty" style="--c:${col}"><div class="hh-top"><span class="hh-lab">${LAB[k]}</span><span class="hh-n"><b>0</b> od ${n} medija</span></div>
         <p class="hh-silent">${word[0].toUpperCase() + word.slice(1)} mediji ovu vest nisu objavili.</p><p class="hh-sub">Ako je neki ${word} medij objavi, pojaviće se ovde.</p></div>`;
       const r = rep(list);
       return `<div class="hh-side" style="--c:${col}"><div class="hh-top"><span class="hh-lab">${LAB[k]}</span><span class="hh-n"><b>${list.length}</b> od ${n} medija</span></div>
         <a class="hh-hl" ${out(r.url, r.source)}>„${esc(r.title)}“</a>
         <div class="hh-src">${logo(r.source, 16)}${esc(src(r.source).name)} · ${clock(r.published)}</div>
-        ${emph ? `<p class="hh-emph"><b>Naglašavaju:</b> ${esc(emph.replace(/^(Režimski|Kritički) mediji\s+(ističu|naglašavaju)?\s*/i, ""))}</p>` : ""}
+        ${emph ? `<p class="hh-emph"><b>Naglašavaju:</b> ${esc(emph.replace(/^(Režimski|Provladini|Kritički) mediji\s+(ističu|naglašavaju)?\s*/i, ""))}</p>` : ""}
         ${list.length > 1 ? `<button type="button" class="hh-more" data-go="poredjenje">Svi ${word} naslovi (${list.length})</button>` : ""}</div>`; };
     // words that one side uses and the other mostly doesn't, counted in both sides' headlines
     let words = "";
@@ -628,7 +628,7 @@
       const rows = [...sw.pg.slice(0, 2), ...sw.cr.slice(0, 2)].slice(0, 3).map(x => ({word: x.word, st: x.st, p: has(pg, x.st), c: has(cr, x.st)}));
       const row = r => `<button type="button" class="hh-w" data-w="${r.st}"><span class="hh-word">„${esc(r.word)}“</span>
         <span class="hh-wr"><span>Režimski</span><span class="hh-track"><i style="width:${r.p / pg.length * 100}%;background:var(--pg)"></i></span><b style="color:var(--pg)">${r.p} od ${pg.length}</b></span>
-        <span class="hh-wr"><span>Kritički</span><span class="hh-track"><i style="width:${r.c / cr.length * 100}%;background:var(--cr)"></i></span><b style="color:var(--cr)">${r.c} od ${cr.length}</b></span></button>`;
+        <span class="hh-wr"><span>Provladini</span><span class="hh-track"><i style="width:${r.c / cr.length * 100}%;background:var(--cr)"></i></span><b style="color:var(--cr)">${r.c} od ${cr.length}</b></span></button>`;
       if (rows.length) words = `<div class="hh-words"><div class="hh-wh">Ista vest, druge reči</div>${rows.map(row).join("")}<p class="meta" style="margin:2px 0 0">Kliknite na reč da je vidite u svim naslovima.</p></div>`;
     }
     const pgFirst = parseInt(s.id.slice(-2), 16) % 2 === 0;   // sides swap from story to story, so neither is always first
@@ -650,10 +650,10 @@
     const wrapW = t => stems.size ? esc(t).replace(/[\p{L}\d]+/gu, w => { const st = stemOf(toLat(w)); return stems.has(st) ? `<span class="wq" data-w="${st}">${w}</span>` : w; }) : esc(t);
     const side = (list, k, title) => `<div class="side" style="border-top-color:${VAR[k]}"><h3 style="color:${VAR[k]}">${title} · ${list.length}</h3>
       ${list.length ? list.map(i => `<a href="${esc(safe(i.url))}" target="_blank" rel="noopener" data-s="${esc(i.source)}"><div class="t">${wrapW(i.title)}</div><div class="meta" style="margin-top:4px">${logo(i.source, 16)}${esc(src(i.source).name)} · ${clock(i.published)}</div></a>`).join("")
-        : `<div class="none">Nijedan ${k === "critical" ? "kritički" : "režimski"} medij nije objavio ovu vest.</div>`}</div>`;
+        : `<div class="none">Nijedan ${k === "critical" ? "provladini" : "režimski"} medij nije objavio ovu vest.</div>`}</div>`;
     const p = s.split.pro_government || 0, c = s.split.critical || 0;
     const rest = ["public", "mixed", "international"].filter(k => s.split[k]).map(k => `${s.split[k]} ${form(s.split[k], k)}`).join(" i ");
-    const lead = p && c ? (Math.abs(p - c) <= 1 ? "Vest je ravnomerno pokrivena" : p > c ? "Vest više prate režimski mediji" : "Vest više prate kritički mediji") : "Vest prati samo jedna strana";
+    const lead = p && c ? (Math.abs(p - c) <= 1 ? "Vest je ravnomerno pokrivena" : p > c ? "Vest više prate režimski mediji" : "Vest više prate provladini mediji") : "Vest prati samo jedna strana";
     const sentence = `${lead}: <b>${p}</b> ${form(p, "pro_government")} i <b>${c}</b> ${form(c, "critical")} ${form(c || p, "medij")}${rest ? `, uz ${rest}` : ""}.`;
     const more = D.stories.filter(x => x.section === s.section && x.id !== s.id).slice(0, 3);
     return `${compactHeader(s.section)}
@@ -679,9 +679,9 @@
       <section id="poredjenje" class="wide" style="margin-top:44px" aria-label="Kako su naslovili">
         <h2 class="h2">Kako su naslovili</h2>
         <p style="margin:0 0 20px;color:var(--ink2)">Svi naslovi iz oba tabora, po vremenu objave. Naslovi vode na izvorni članak.</p>
-        ${(() => { const w = sw; if (!w || (!w.pg.length && !w.cr.length)) return ""; const chips = (arr, k) => arr.map(x => `<button type="button" class="w-chip" data-w="${x.st}" aria-pressed="false" style="border-color:${VAR[k]};color:${VAR[k]};--c:${VAR[k]}" title="U ${x.n} od ${x.of} ${k === "pro_government" ? "režimskih" : "kritičkih"} naslova">${esc(x.word)} <small>${x.n}/${x.of}</small></button>`).join("") || `<span class="meta">nema izdvojenih reči</span>`;
-          return `<div class="w-story-box"><a href="#/reci" class="w-title">Reči koje biraju</a><div><span class="w-lab">Režimski</span>${chips(w.pg, "pro_government")}</div><div><span class="w-lab">Kritički</span>${chips(w.cr, "critical")}</div><p class="meta w-tip">Pređite preko reči ili je dodirnite da vidite gde se javlja u naslovima.</p></div>`; })()}
-        <div class="sides">${side(pg, "pro_government", "Režimski mediji")}${side(cr, "critical", "Kritički mediji")}</div>
+        ${(() => { const w = sw; if (!w || (!w.pg.length && !w.cr.length)) return ""; const chips = (arr, k) => arr.map(x => `<button type="button" class="w-chip" data-w="${x.st}" aria-pressed="false" style="border-color:${VAR[k]};color:${VAR[k]};--c:${VAR[k]}" title="U ${x.n} od ${x.of} ${k === "pro_government" ? "režimskih" : "provladinih"} naslova">${esc(x.word)} <small>${x.n}/${x.of}</small></button>`).join("") || `<span class="meta">nema izdvojenih reči</span>`;
+          return `<div class="w-story-box"><a href="#/reci" class="w-title">Reči koje biraju</a><div><span class="w-lab">Režimski</span>${chips(w.pg, "pro_government")}</div><div><span class="w-lab">Provladini</span>${chips(w.cr, "critical")}</div><p class="meta w-tip">Pređite preko reči ili je dodirnite da vidite gde se javlja u naslovima.</p></div>`; })()}
+        <div class="sides">${side(pg, "pro_government", "Režimski mediji")}${side(cr, "critical", "Provladini mediji")}</div>
         ${(() => { const qs = storyQuotes(s); return qs.length ? `<h3 class="h3" style="margin:32px 0 12px">Citati u ovoj priči</h3><div class="q-grid">${qs.slice(0, 6).map(x => qCard(x, false)).join("")}</div>` : ""; })()}
         ${(() => { const eps = ((D.podcasts || {}).episodes || []).filter(e => (e.stories || []).includes(s.id)); return eps.length ? `<h3 class="h3" style="margin:32px 0 12px">Razgovori o ovoj temi</h3><div class="ep-grid">${eps.slice(0, 4).map(e => epCard(e, true)).join("")}</div>` : ""; })()}
       </section>
@@ -697,7 +697,7 @@
     ${footer()}`;
   }
 
-  // the story's spread over time: režimski articles above the line, kritički below, the rest on it
+  // the story's spread over time: režimski articles above the line, provladini below, the rest on it
   function spread(s, its) {
     if (its.length < 3) return "";
     const T = its.map(i => new Date(i.published).getTime()), t0 = Math.min(...T), t1 = Math.max(...T), span = Math.max(t1 - t0, 36e5);
@@ -715,12 +715,12 @@
     const fp = fst("pro_government"), fc = fst("critical");
     const gap = (a, b) => { const m = Math.round(Math.abs(new Date(b.published) - new Date(a.published)) / 6e4); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
     const firstLine = fp && fc ? (() => { const [a, b] = new Date(fp.published) <= new Date(fc.published) ? [fp, fc] : [fc, fp];
-        const wa = a.camp === "pro_government" ? "režimski" : "kritički", wb = b.camp === "pro_government" ? "Režimski" : "Kritički";
+        const wa = a.camp === "pro_government" ? "režimski" : "provladini", wb = b.camp === "pro_government" ? "Režimski" : "Provladini";
         return `Prvi ${wa}: <b>${esc(src(a.source).name)}</b> u ${clock(a.published)}. ${wb} su se javili ${gap(a, b) === "0 min" ? "u isto vreme" : gap(a, b) + " kasnije"} (<b>${esc(src(b.source).name)}</b>).`; })()
-      : fp || fc ? `${fc ? "Režimski" : "Kritički"} mediji se nisu javili.` : "";
+      : fp || fc ? `${fc ? "Režimski" : "Provladini"} mediji se nisu javili.` : "";
     return `<div class="sx">${firstLine ? `<p class="sx-first">${firstLine}</p>` : ""}
       <div class="sx-track${MOTION ? " pre" : ""}" tabindex="0" role="slider" aria-label="Članci po vremenu objave. Strelicama birate članak." aria-valuemin="0" aria-valuemax="${its.length - 1}" aria-valuenow="0">
-        <span class="sx-lab sx-lab-pg" style="color:var(--pg)">Režimski${fp ? "" : " · 0"}</span><span class="sx-lab sx-lab-cr" style="color:var(--cr)">Kritički${fc ? "" : " · 0"}</span>
+        <span class="sx-lab sx-lab-pg" style="color:var(--pg)">Režimski${fp ? "" : " · 0"}</span><span class="sx-lab sx-lab-cr" style="color:var(--cr)">Provladini${fc ? "" : " · 0"}</span>
         <span class="sx-line"></span><div class="sx-in">${grid}${dots}<span class="sx-cur" aria-hidden="true"></span></div></div>
       <div class="sx-axis"><div class="sx-in"><span class="sx-tick" style="left:0">${clock(new Date(t0).toISOString())}</span>${ticks}<span class="sx-tick" style="left:100%">${clock(new Date(t1).toISOString())}</span></div></div>
       <a class="sx-read" target="_blank" rel="noopener" href="#"></a>
@@ -774,12 +774,12 @@
     const bySide = all.filter(s => !want || s.blindspot === want);
     const list = bySide.filter(s => !sec || s.section === sec).slice().sort((a, b) => b.sources - a.sources || (b.score || 0) - (a.score || 0));
     const loudOf = s => s.blindspot === "pro_government" ? "critical" : "pro_government";
-    const label = s => `<span class="bs-label">${EYE}Slepa tačka · <span class="bs-side" style="color:${VAR[s.blindspot]}">0% ${s.blindspot === "pro_government" ? "režimskih" : "kritičkih"}</span> · ${s.sources} ${form(s.sources, "medij")}</span>`;
+    const label = s => `<span class="bs-label">${EYE}Slepa tačka · <span class="bs-side" style="color:${VAR[s.blindspot]}">0% ${s.blindspot === "pro_government" ? "režimskih" : "provladinih"}</span> · ${s.sources} ${form(s.sources, "medij")}</span>`;
     const who = s => {
       const names = [...new Set(s.items.filter(i => camp(i.source) === loudOf(s)).map(i => src(i.source).name))];
       return `<div class="who">Objavili: <b>${esc(names.slice(0, 3).join(", "))}</b>${names.length > 3 ? ` i još ${names.length - 3}` : ""}</div>`;
     };
-    const covPct = s => `<div class="cov"><span class="pg"><b>${pct(s, "pro_government")}%</b> režimski</span><span class="cr"><b>${pct(s, "critical")}%</b> kritički</span></div>`;
+    const covPct = s => `<div class="cov"><span class="pg"><b>${pct(s, "pro_government")}%</b> režimski</span><span class="cr"><b>${pct(s, "critical")}%</b> provladini</span></div>`;
     const card = s => `<a class="bs-card" href="${link(s)}">${photo(s)}<div style="margin-top:12px">${label(s)}</div><div class="hl">${esc(s.headline)}</div>${bar(s)}${covPct(s)}${who(s)}</a>`;
     const tab = (key, text, n) => `<a href="#/slepe-tacke${key ? "/" + key : ""}" class="${(filter || "") === key ? "on" : ""}">${text} <b>${n}</b></a>`;
     const secs = SECTION_ORDER.filter(n => bySide.some(s => s.section === n));
@@ -801,14 +801,14 @@
       return {s, quiet, q, share: q / s.sources};
     }).filter(x => x.q > 0 && x.share <= 0.15 && (!want || x.quiet === want) && (!sec || x.s.section === sec))
       .sort((a, b) => a.share - b.share || b.s.sources - a.s.sources).slice(0, 6);
-    const nearCard = x => `<a class="bs-card" href="${link(x.s)}">${photo(x.s)}<div style="margin-top:12px"><span class="bs-label" style="background:#eef1f5;color:var(--ink2)">Skoro slepa tačka · <span class="bs-side" style="color:${VAR[x.quiet]}">samo ${Math.round(100 * x.share)}% ${x.quiet === "pro_government" ? "režimskih" : "kritičkih"}</span></span></div><div class="hl">${esc(x.s.headline)}</div>${bar(x.s)}${covPct(x.s)}</a>`;
+    const nearCard = x => `<a class="bs-card" href="${link(x.s)}">${photo(x.s)}<div style="margin-top:12px"><span class="bs-label" style="background:#eef1f5;color:var(--ink2)">Skoro slepa tačka · <span class="bs-side" style="color:${VAR[x.quiet]}">samo ${Math.round(100 * x.share)}% ${x.quiet === "pro_government" ? "režimskih" : "provladinih"}</span></span></div><div class="hl">${esc(x.s.headline)}</div>${bar(x.s)}${covPct(x.s)}</a>`;
     return `${header("bs")}<main class="wrap">
       <h1 class="page-h" style="display:flex;align-items:center;gap:12px"><span style="color:var(--amber);display:inline-flex">${EYE.replace('class="eye"', 'style="width:36px;height:36px"')}</span>Slepe tačke</h1>
       <p class="page-p">Vesti koje je objavilo više medija jedne strane, a nijedan medij druge. Računa se samo kada su mediji te strane u to vreme bili praćeni i objavljivali druge vesti.</p>
-      <nav class="bs-tabs" aria-label="Filter">${tab("", "Sve", all.length)}${tab("rezimski", "Prećutali režimski", all.filter(s => s.blindspot === "pro_government").length)}${tab("kriticki", "Prećutali kritički", all.filter(s => s.blindspot === "critical").length)}</nav>
+      <nav class="bs-tabs" aria-label="Filter">${tab("", "Sve", all.length)}${tab("rezimski", "Prećutali režimski", all.filter(s => s.blindspot === "pro_government").length)}${tab("kriticki", "Prećutali provladini", all.filter(s => s.blindspot === "critical").length)}</nav>
       ${chips}
       ${heroHtml}
-      ${rest.length ? `<div class="sec-head"><h2>${want ? (want === "pro_government" ? "Prećutali režimski mediji" : "Prećutali kritički mediji") : "Sve slepe tačke"}</h2><span class="meta">${list.length}</span></div><div class="bs-grid">${rest.map(card).join("")}</div>` : ""}
+      ${rest.length ? `<div class="sec-head"><h2>${want ? (want === "pro_government" ? "Prećutali režimski mediji" : "Prećutali provladini mediji") : "Sve slepe tačke"}</h2><span class="meta">${list.length}</span></div><div class="bs-grid">${rest.map(card).join("")}</div>` : ""}
       ${near.length ? `<div class="sec-head"><h2>Skoro slepe tačke</h2><span class="meta">jedna strana je jedva prisutna</span></div><div class="bs-grid">${near.map(nearCard).join("")}</div>` : ""}
       ${newsletter()}
     </main>${footer()}`;
@@ -833,7 +833,7 @@
   function about() {
     const b = D.balance || {};
     const mk = o => ({split: o || {}, sources: Object.values(o || {}).reduce((a, x) => a + x, 0)});
-    const row = (label, o) => `<div class="bal-row"><span>${label}</span><div>${bar(o, 12)}</div><span class="pp"><span class="c-pg">${share(o, "pro_government")}% režimski</span> · <span class="c-cr">${share(o, "critical")}% kritički</span></span></div>`;
+    const row = (label, o) => `<div class="bal-row"><span>${label}</span><div>${bar(o, 12)}</div><span class="pp"><span class="c-pg">${share(o, "pro_government")}% režimski</span> · <span class="c-cr">${share(o, "critical")}% provladini</span></span></div>`;
     const shown = mk(b.shown), coll = mk(b.collected), outl = mk(b.outlets);
     const op = outl.split.pro_government || 0, oc = outl.split.critical || 0;
     const live = D.sources.filter(s => !s.paused).length;
@@ -841,7 +841,7 @@
     return `${header("about")}<main class="wrap"><div class="prose">
       <h1 class="page-h">O nama</h1>
       <p class="dek" style="font-size:21px">Obe strane pokazuje kako mediji u Srbiji izveštavaju o istim događajima. Na jednom mestu vidite ko je vest objavio, kako ju je naslovio i šta je ko prećutao.</p>
-      <p>U Srbiji ista vest često izgleda potpuno drugačije, u zavisnosti od toga koji medij čitate. Režimski i kritički mediji biraju različite teme, reči i sagovornike, a neke događaje jedna strana uopšte ne objavi. Mi ne pišemo vesti i ne govorimo vam šta da mislite. Povezujemo članke o istom događaju, pokazujemo ih uporedo i uz svaki dajemo link na izvorni tekst.</p>
+      <p>U Srbiji ista vest često izgleda potpuno drugačije, u zavisnosti od toga koji medij čitate. Režimski i provladini mediji biraju različite teme, reči i sagovornike, a neke događaje jedna strana uopšte ne objavi. Mi ne pišemo vesti i ne govorimo vam šta da mislite. Povezujemo članke o istom događaju, pokazujemo ih uporedo i uz svaki dajemo link na izvorni tekst.</p>
       <p>Projekat je nezavisan, neprofitan i u fazi prototipa. Kod je javan na ${u("https://github.com/SrdjanKn/obe-strane\" target=\"_blank\" rel=\"noopener", "GitHubu")}, pa svako može da proveri kako radi.</p>
       <h2 id="metodologija">Metodologija</h2>
       <p>Kako prikupljamo vesti, grupišemo ih u priče, razvrstavamo medije i kako možete da osporite oznaku, opisano je na posebnoj stranici: ${u("metodologija/", "Metodologija")}.</p>
@@ -850,7 +850,7 @@
     </div>
     <div style="max-width:900px">${row("Prikazano na sajtu", shown)}${row("Prikupljeni članci", coll)}${row("Mediji koje pratimo", outl)}</div>
     <div class="prose">
-      <p>Pratimo ${op} ${form(op, "pro_government")} i ${oc} ${form(oc, "critical")} ${form(oc, "medij")}. Kritičkih medija je više, ali su mnogi manji i objavljuju ređe, pa je broj objava dve strane ujednačeniji od broja medija. U jednoj priči svaki medij se računa samo jednom, koliko god članaka da je objavio.</p>
+      <p>Pratimo ${op} ${form(op, "pro_government")} i ${oc} ${form(oc, "critical")} ${form(oc, "medij")}. Provladinih medija je više, ali su mnogi manji i objavljuju ređe, pa je broj objava dve strane ujednačeniji od broja medija. U jednoj priči svaki medij se računa samo jednom, koliko god članaka da je objavio.</p>
       <h2>Kontakt</h2>
       <p>Primedbe na oznake, vlasništvo ili grupisanje vesti su dobrodošle: ${u("mailto:info@obestrane.rs", "info@obestrane.rs")} ili ${u("https://github.com/SrdjanKn/obe-strane/issues\" target=\"_blank\" rel=\"noopener", "GitHub")}. Kako osporiti oznaku, pročitajte u ${u("metodologija/#osporavanje", "metodologiji")}.</p>
     </div></main>${footer()}`;
@@ -938,13 +938,13 @@
     const sh = camp => buckets.map(b => share(b, camp));
     const key = iS >= 0 && iB >= 0 ? `<section class="ton-key"><div><h2>„Blokaderi“ ili „studenti“?</h2>
         <p>Od svih naslova koji pominju studente ili blokadere, koliki deo koristi reč „blokaderi“.</p>
-        <div class="ton-big"><span style="color:var(--pg)"><b>${Math.round(sh("pro_government").slice(-1)[0])}%</b> režimski</span><span style="color:var(--cr)"><b>${Math.round(sh("critical").slice(-1)[0])}%</b> kritički</span></div>
+        <div class="ton-big"><span style="color:var(--pg)"><b>${Math.round(sh("pro_government").slice(-1)[0])}%</b> režimski</span><span style="color:var(--cr)"><b>${Math.round(sh("critical").slice(-1)[0])}%</b> provladini</span></div>
         <p class="meta">${weekly ? "Poslednja nedelja" : "Poslednji dan"}, ${fmtD(buckets[buckets.length - 1].k)}</p></div>
         <div>${chart([[sh("pro_government"), "var(--pg)"], [sh("critical"), "var(--cr)"]], 100, "%")}</div></section>` : "";
     const cards = terms.map(([k, label], i) => {
       const pg = buckets.map(b => rate(b, "pro_government", i)), cr = buckets.map(b => rate(b, "critical", i));
       const maxV = Math.max(5, ...pg, ...cr) * 1.1;
-      return `<div class="ton-card"><h3>${esc(label)}</h3><div class="ton-now"><span style="color:var(--pg)">${last("pro_government", i)} režimski</span><span style="color:var(--cr)">${last("critical", i)} kritički</span></div>${chart([[pg, "var(--pg)"], [cr, "var(--cr)"]], maxV, "")}</div>`;
+      return `<div class="ton-card"><h3>${esc(label)}</h3><div class="ton-now"><span style="color:var(--pg)">${last("pro_government", i)} režimski</span><span style="color:var(--cr)">${last("critical", i)} provladini</span></div>${chart([[pg, "var(--pg)"], [cr, "var(--cr)"]], maxV, "")}</div>`;
     }).join("");
     return head + key + `<div class="sec-head"><h2>Reči u naslovima</h2><span class="meta">na 1.000 naslova, ${weekly ? "po nedeljama" : "po danima"}</span></div>
       <div class="ton-grid">${cards}</div>
@@ -1029,7 +1029,7 @@
     const bsAll = (D.stories || []).filter(s => s.blindspot && (s.cand || []).length).sort((a, b) => b.sources - a.sources).slice(0, 8);
     const nm = id => (C.find(c => c.id === id) || {}).short || id;
     const bs = bsAll.length ? `<section><div class="sec-head"><h2>Prećutano o kandidatima</h2><span class="meta">vesti o kandidatu koje je prenela samo jedna strana</span></div>
-      <div class="iz-bs">${bsAll.map(s => `<a href="${link(s)}"><span class="meta">${esc(s.cand.map(nm).join(", "))} · ${s.blindspot === "pro_government" ? "režimski mediji nisu preneli" : "kritički mediji nisu preneli"}</span><div class="hl">${esc(s.headline)}</div></a>`).join("")}</div></section>` : "";
+      <div class="iz-bs">${bsAll.map(s => `<a href="${link(s)}"><span class="meta">${esc(s.cand.map(nm).join(", "))} · ${s.blindspot === "pro_government" ? "režimski mediji nisu preneli" : "provladini mediji nisu preneli"}</span><div class="hl">${esc(s.headline)}</div></a>`).join("")}</div></section>` : "";
     return head + race + trend + `<div class="sec-head"><h2>Kako pišu dve strane</h2><span class="meta">najnoviji naslovi o svakom kandidatu</span></div><div class="iz-grid">${cards}</div>${heat}${quotesSec}${bs}
       <p class="meta iz-note">Brojimo članke iz medija koje pratimo koji pominju kandidata u naslovu ili uvodu, sa svim padežima i na oba pisma. Nije svako pominjanje vest o kandidatu, pa brojke pokazuju pažnju, a ne ton. Prikazujemo samo naslove i izjave sa vezom ka medijima. Na listi su samo javno najavljeni kandidati; službenu listu objavljuje RIK. Grupe medija su iste kao na ostatku sajta, <a href="metodologija/">kako ih određujemo</a>.</p></main>${footer()}`;
   }
@@ -1066,8 +1066,8 @@
       <p class="page-p">Reči koje se u naslovima jedne strane pojavljuju mnogo češće nego u naslovima druge, u svim vestima iz poslednjih 14 dana. Kliknite na reč da vidite primere naslova. Za reči jedne priče pogledajte okvir „Reči koje biraju“ na stranici te vesti.</p>
       <div class="chips w-sort" role="group" aria-label="Redosled reči"><button type="button" class="chip on" data-sort="d" aria-pressed="true">Najveća razlika</button><button type="button" class="chip" data-sort="f" aria-pressed="false">Najčešće</button></div>
       <div class="w-cols"><section><h2 style="color:var(--pg)">Režimski pišu</h2>${list(W && W.pg, "pro_government", "critical")}</section>
-      <section><h2 style="color:var(--cr)">Kritički pišu</h2>${list(W && W.cr, "critical", "pro_government")}</section></div>
-      <p class="meta ton-note">Poredimo koliko često se svaka reč javlja u naslovima režimskih i kritičkih medija, uzimajući u obzir da režimskih naslova ima više. Prikazujemo samo reči sa jasnom razlikom (statistička mera „log-odds“). Različiti oblici iste reči se spajaju, ćirilica se prebacuje u latinicu. Za promene kroz vreme pogledajte <a href="#/ton" style="text-decoration:underline">Kako se menja ton</a>.</p></main>${footer()}`;
+      <section><h2 style="color:var(--cr)">Provladini pišu</h2>${list(W && W.cr, "critical", "pro_government")}</section></div>
+      <p class="meta ton-note">Poredimo koliko često se svaka reč javlja u naslovima režimskih i provladinih medija, uzimajući u obzir da režimskih naslova ima više. Prikazujemo samo reči sa jasnom razlikom (statistička mera „log-odds“). Različiti oblici iste reči se spajaju, ćirilica se prebacuje u latinicu. Za promene kroz vreme pogledajte <a href="#/ton" style="text-decoration:underline">Kako se menja ton</a>.</p></main>${footer()}`;
   }
   // ---- citati
   const Q_BLOCK = new Set("video foto uzivo blog anketa ekskluzivno hit sok haos drama detalji pogledajte saznaje otkriva novo vesti hronika vreme uzbuna alarm horor jezivo tragedija nesreca najnovije oglasio oglasila stizu stigla upozorenje vazno hitno cena cene rezultati izbori raspored prognoza sport kviz test mapa pitanje odgovor bonus live update dan nedelja jutro vece projekat slucaj afera protest protesti kosovo rusija ukrajina litijum ekspo tema region svet analiza komentar intervju istrazivanje tragom foto-galerija".split(" "));
@@ -1122,11 +1122,11 @@
     const outlets = [...new Set(x.items.map(i => i.source))];
     const tot = x.c.pro_government + x.c.critical + x.c.other || 1;
     return `<article class="q-card2">
-      <div class="q-head">${ava}<div><div class="q-name">${esc(lat(name))}</div>${info.role ? `<div class="q-role">${esc(info.role)}</div>` : ""}${credit}</div>${one ? `<span class="q-one" style="background:${VAR[one]}">Samo ${one === "pro_government" ? "režimski" : "kritički"}</span>` : ""}</div>
+      <div class="q-head">${ava}<div><div class="q-name">${esc(lat(name))}</div>${info.role ? `<div class="q-role">${esc(info.role)}</div>` : ""}${credit}</div>${one ? `<span class="q-one" style="background:${VAR[one]}">Samo ${one === "pro_government" ? "režimski" : "provladini"}</span>` : ""}</div>
       <blockquote class="q-big"><span class="q-mark" style="color:var(--sig)" aria-hidden="true">“</span>„${esc(lat(x.q))}“</blockquote>
       <div class="q-foot"><span class="q-pill"><span class="q-stack">${outlets.slice(0, 5).map(id => `<span class="q-lg">${logo(id, 18)}</span>`).join("")}</span>${x.n} ${form(x.n, "medij")}</span>
         <span class="q-split" title="${x.c.pro_government} ${form(x.c.pro_government, "pro_government")}, ${x.c.critical} ${form(x.c.critical, "critical")}, ${x.c.other} ${form(x.c.other, "ostali")}"><i style="flex:${x.c.pro_government};background:var(--pg)"></i><i style="flex:${x.c.other};background:var(--mix)"></i><i style="flex:${x.c.critical};background:var(--cr)"></i></span>
-        <span class="q-counts"><b style="color:var(--pg)">${x.c.pro_government}</b> režimski · <b style="color:var(--cr)">${x.c.critical}</b> kritički</span></div>
+        <span class="q-counts"><b style="color:var(--pg)">${x.c.pro_government}</b> režimski · <b style="color:var(--cr)">${x.c.critical}</b> provladini</span></div>
       ${withStory && jac(tokSet(x.q + " " + x.who), tokSet(x.s.headline)) < 0.45 ? `<a class="q-story" href="vest/${x.s.id}/">Iz priče: ${esc(x.s.headline)}</a>` : ""}</article>`; };
   function quotesPage(filter) {
     const all = D.stories.flatMap(storyQuotes).sort((a, b) => b.n - a.n);
@@ -1135,7 +1135,7 @@
     const tab = (f, label, n) => `<a href="#/citati${f ? "/" + f : ""}" class="chip ${(filter || "") === f ? "on" : ""}">${label} <small>${n}</small></a>`;
     return `${compactHeader()}<main class="wrap citati"><h1 class="page-h">Citati</h1>
       <p class="page-p">Ko je šta rekao i ko je to preneo. Izjave iz naslova svih medija u poslednjih ${D.hours} sati, spojene kad više medija prenosi istu izjavu. Kad izjavu prenosi samo jedna strana, to je slepa tačka na nivou jedne rečenice.</p>
-      <div class="chips" style="margin:18px 0 24px">${tab("", "Sve", all.length)}${tab("rezimski", "Prenose samo režimski", all.filter(x => isOne(x, "pro_government")).length)}${tab("kriticki", "Prenose samo kritički", all.filter(x => isOne(x, "critical")).length)}</div>
+      <div class="chips" style="margin:18px 0 24px">${tab("", "Sve", all.length)}${tab("rezimski", "Prenose samo režimski", all.filter(x => isOne(x, "pro_government")).length)}${tab("kriticki", "Prenose samo provladini", all.filter(x => isOne(x, "critical")).length)}</div>
       <div class="q-grid">${list.slice(0, 60).map(x => qCard(x)).join("") || `<p class="meta">Nema citata za ovaj filter.</p>`}</div>
       <p class="meta ton-note">Citat prepoznajemo po obliku naslova „Ime: izjava“, a izjave istog govornika spajamo kad se reči dovoljno poklapaju. Prikazujemo izjave koje su preneli najmanje dva medija. Govornik može biti i institucija (na primer tužilaštvo ili Batut).</p></main>${footer()}`;
   }
@@ -1176,7 +1176,7 @@
       </section>
       ${top.length ? `<h2 class="h3" style="margin:36px 0 10px">Čije fotografije se trenutno najviše prikazuju</h2>
       <div class="pp-top">${top.map(([id, n]) => `<span class="bd-logo">${logo(id, 16)}${esc(src(id).name)} <b>${n}</b></span>`).join("")}</div>` : ""}
-      <p class="meta ton-note">Oznake medija (režimski, kritički, javni servis, između kategorija, međunarodni) objašnjene su na stranici <a href="metodologija/" style="text-decoration:underline">Metodologija</a>, a vlasništvo na stranici <a href="#/izvori" style="text-decoration:underline">Izvori</a>.</p></main>${footer()}`;
+      <p class="meta ton-note">Oznake medija (režimski, provladini, javni servis, između kategorija, međunarodni) objašnjene su na stranici <a href="metodologija/" style="text-decoration:underline">Metodologija</a>, a vlasništvo na stranici <a href="#/izvori" style="text-decoration:underline">Izvori</a>.</p></main>${footer()}`;
   }
 
   // ---- najrazličitije prenesena vest
@@ -1197,7 +1197,7 @@
     const w = storyWords(st) || {pg: [], cr: []};
     const hl = (t, arr) => { let h = esc(t), hits = 0; arr.forEach(x => { if (hits >= 3) return; h = h.replace(new RegExp(`(^|[^\\p{L}])(${x.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\p{L}]*)`, "iu"), (m, a, b) => (hits++, `${a}<b class="w-hit">${b}</b>`)); }); return h; };
     const col = (k, label, arr) => `<div class="sp-col"><div class="sp-lab" style="color:${VAR[k]}">${label}</div>${side(k).map(i => `<a class="w-q" style="border-left-color:${VAR[k]}" ${out(i.url, i.source)}>„${hl(i.title, arr)}“ <span class="meta">${esc(src(i.source).name)}</span></a>`).join("")}</div>`;
-    return `<div class="sp-cols">${col("pro_government", "Režimski naslovi", w.pg)}${col("critical", "Kritički naslovi", w.cr)}</div>`;
+    return `<div class="sp-cols">${col("pro_government", "Režimski naslovi", w.pg)}${col("critical", "Provladini naslovi", w.cr)}</div>`;
   }
   function homeSpin(used = new Set()) {
     const list = spunStories(), top = list.find(x => !used.has(x.st.id)) || list[0]; if (!top) return "";
@@ -1209,7 +1209,7 @@
   function spinPage() {
     const list = spunStories().slice(0, 8);
     return `${compactHeader()}<main class="wrap spin-page"><h1 class="page-h">Ista vest, različiti naslovi</h1>
-      <p class="page-p">Priče u kojima se naslovi režimskih i kritičkih medija najviše razlikuju, iako govore o istom događaju. Merimo koliko se reči u naslovima poklapaju unutar jedne strane, a koliko između strana. Istaknute su reči koje koristi samo jedna strana.</p>
+      <p class="page-p">Priče u kojima se naslovi režimskih i provladinih medija najviše razlikuju, iako govore o istom događaju. Merimo koliko se reči u naslovima poklapaju unutar jedne strane, a koliko između strana. Istaknute su reči koje koristi samo jedna strana.</p>
       ${list.map(({st, sp}) => `<section class="sp-box" style="margin-top:22px"><a class="sp-story" href="${link(st)}"><span class="kicker">${esc(st.section || "")} · ${st.sources} medija · razlika ${Math.round(sp.score * 100)}</span><span class="sp-h">${esc(st.headline)}</span></a>${spinCard(st)}</section>`).join("") || `<p class="meta">Za sada nema priča koje su obe strane dovoljno pratile.</p>`}
       </main>${footer()}`;
   }
@@ -1227,7 +1227,7 @@
     const txt = {doseg: `${st.sources} ${form(st.sources, "medij")}`, brzina: `${fast} od ${st.items.length} članaka u prva 2 sata`,
       svezina: ageH < 1 ? `poslednji članak pre ${Math.max(1, Math.round(ageH * 60))} min` : `poslednji članak pre ${Math.round(ageH)} h`,
       trajanje: spanH < 1 ? "manje od sat vremena" : `${Math.round(spanH)} h od prvog do poslednjeg članka`,
-      jednostranost: pg + cr ? (pg === cr ? "obe strane podjednako" : `${Math.round(Math.max(pg, cr) / (pg + cr) * 100)}% ${pg > cr ? "režimski" : "kritički"}`) : "nijedna strana"};
+      jednostranost: pg + cr ? (pg === cr ? "obe strane podjednako" : `${Math.round(Math.max(pg, cr) / (pg + cr) * 100)}% ${pg > cr ? "režimski" : "provladini"}`) : "nijedna strana"};
     return {v, txt, tilt: pg > cr ? "pro_government" : cr > pg ? "critical" : ""};
   }
   function radar(p, size = 220, labels = true) {
@@ -1264,7 +1264,7 @@
     const live = id => D.stories.some(s => s.id === id);
     const q = (i, cls) => i ? `<a class="${cls}" ${out(i.url, i.source)}><div class="quote" style="font-size:16px">„${esc(i.title)}“</div><div class="meta" style="margin-top:3px">${logo(i.source, 14)}${esc(src(i.source).name)}</div></a>` : "";
     const framing = s => [["pro_government", s.ai.provladini], ["critical", s.ai.kriticki]].filter(x => x[1] && s.split[x[0]]).map(([k, t]) =>
-      `<div class="ai-side" style="border-left-color:${VAR[k]}"><h3 style="color:${VAR[k]}">${k === "pro_government" ? "Režimski" : "Kritički"}</h3><p style="font-size:15.5px">${esc(t)}</p></div>`).join("");
+      `<div class="ai-side" style="border-left-color:${VAR[k]}"><h3 style="color:${VAR[k]}">${k === "pro_government" ? "Režimski" : "Provladini"}</h3><p style="font-size:15.5px">${esc(t)}</p></div>`).join("");
     const full = id => D.stories.find(x => x.id === id) || {};
     const img = s => s.image || full(s.id).image || "";
     const credit = s => { const k = s.image_source || full(s.id).image_source; return k ? `<div class="brief-credit">Fotografija: ${esc(src(k).name)}</div>` : ""; };
@@ -1296,7 +1296,7 @@
     mixed: "Ne pripada jasno nijednoj strani: uređivački je hibridan, poslovni ili specijalizovan.",
     international: "Međunarodni medij na srpskom jeziku. Prikazuje se, ali se ne računa ni na jednu stranu."};
   // a station on the camp scale: honest about being a category, not a measured score
-  const SCALE = [["pro_government", "Režimski"], ["public", "Javni servis"], ["mixed", "Između"], ["critical", "Kritički"]];
+  const SCALE = [["pro_government", "Režimski"], ["public", "Javni servis"], ["mixed", "Između"], ["critical", "Provladini"]];
   function outletPage(id) {
     const s = D.sources.find(x => x.id === id);
     if (!s) return `${header("src")}<div class="wrap empty">Nepoznat medij. <a href="#/izvori" style="text-decoration:underline">Svi izvori</a></div>${footer()}`;
@@ -1357,12 +1357,12 @@
     if (!t || !list.length) return `${header("topic")}<div class="wrap empty">Trenutno nema vesti na ovu temu. <a href="#/" style="text-decoration:underline">Nazad na naslovnu</a></div>${footer()}`;
     const agg = sumSplit(list), bs = list.filter(s => s.blindspot).length;
     const p = agg.split.pro_government || 0, c = agg.split.critical || 0;
-    const who = p && c ? (Math.abs(p - c) <= Math.max(1, (p + c) * .1) ? "Obe strane podjednako prate ovu temu" : p > c ? "Ovu temu više prate režimski mediji" : "Ovu temu više prate kritički mediji") : "Ovu temu prati samo jedna strana";
+    const who = p && c ? (Math.abs(p - c) <= Math.max(1, (p + c) * .1) ? "Obe strane podjednako prate ovu temu" : p > c ? "Ovu temu više prate režimski mediji" : "Ovu temu više prate provladini mediji") : "Ovu temu prati samo jedna strana";
     const bsWord = bs === 1 ? "slepa tačka" : bs < 5 ? "slepe tačke" : "slepih tačaka";
     return `${header("topic")}<main class="wrap">
       <div style="padding-top:22px">${kick("Tema")}</div><h1 class="page-h" style="margin-top:0">${esc(t.name)}</h1>
       <p class="page-p">${list.length} ${form(list.length, "prica")} u poslednjih ${D.hours} sati. ${who}: ${p} ${form(p, "pro_government")} i ${c} ${form(c, "critical")} ${form(c || p, "medij")}${bs ? `, uz ${bs} ${bsWord}` : ""}.</p>
-      <div style="max-width:720px">${bar(agg, 12)}<div class="cov"><span class="pg"><b>${share(agg, "pro_government")}%</b> režimski</span><span>${agg.sources} objava</span><span class="cr"><b>${share(agg, "critical")}%</b> kritički</span></div></div>
+      <div style="max-width:720px">${bar(agg, 12)}<div class="cov"><span class="pg"><b>${share(agg, "pro_government")}%</b> režimski</span><span>${agg.sources} objava</span><span class="cr"><b>${share(agg, "critical")}%</b> provladini</span></div></div>
       <div class="strip" style="margin-top:30px">${list.slice(0, 4).map(stripCard).join("")}</div>
       ${list.length > 4 ? `<div class="grid3" style="margin-top:28px">${list.slice(4).map(s => listItem(s, true)).join("")}</div>` : ""}
     </main>${footer()}`;
@@ -1376,19 +1376,19 @@
     const o = {split, sources: reads.length};
     const top = Object.entries(reads.reduce((m, r) => (m[r.s] = (m[r.s] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const p = share(o, "pro_government"), c = share(o, "critical");
-    const lean = Math.abs(p - c) <= 15 ? "Čitate obe strane približno podjednako." : p > c ? "Više čitate režimske medije." : "Više čitate kritičke medije.";
+    const lean = Math.abs(p - c) <= 15 ? "Čitate obe strane približno podjednako." : p > c ? "Više čitate režimske medije." : "Više čitate provladine medije.";
     const weak = p > c ? "critical" : "pro_government";
     const sugg = D.stories.filter(s => (s.split[weak] || 0) >= 1).slice(0, 6);
     const bsViews = new Set(views.filter(v => v.bs).map(v => v.id)).size;
     const n = reads.length, word = n % 10 === 1 && n % 100 !== 11 ? "otvorenog članka" : "otvorenih članaka";
     const body = !n ? `<div class="box"><h2>Još nema podataka</h2><p>Kada otvorite članke iz priča (naslove koji vode na izvorne medije), ovde ćete videti sa koje strane najviše čitate.</p><a class="btn dark" href="#/">Na naslovnu</a></div>` : `
-      <div class="box"><h2>Šta čitate</h2><p style="font-size:20px">${lean} Od ${n} ${word}, ${p}% je iz režimskih, a ${c}% iz kritičkih medija.</p>${bar(o, 14)}
+      <div class="box"><h2>Šta čitate</h2><p style="font-size:20px">${lean} Od ${n} ${word}, ${p}% je iz režimskih, a ${c}% iz provladinih medija.</p>${bar(o, 14)}
         <div style="margin-top:12px">${ORDER.filter(k => split[k]).map(k => `<div class="src-row"><span>${dot(k)}${LAB[k]}</span><b>${split[k]}</b></div>`).join("")}</div></div>
       <div class="two" style="gap:24px">
         <section style="flex:1 1 360px;min-width:0"><div class="box"><h2>Najčešći izvori</h2>${top.map(([sid, k]) => `<div class="src-row"><a href="#/izvor/${encodeURIComponent(sid)}">${logo(sid, 18)}${esc(src(sid).name)}</a><span class="count">${k}</span></div>`).join("")}</div></section>
         <section style="flex:1 1 360px;min-width:0"><div class="box"><h2>Slepe tačke</h2><p>Otvorili ste ${bsViews} ${bsViews === 1 ? "priču koja je slepa tačka" : "priča koje su slepe tačke"}.</p><a class="src-link" href="#/slepe-tacke">Šta je koja strana prećutala →</a></div></section>
       </div>
-      ${sugg.length ? `<div class="sec-head"><h2>Proširite vidike</h2><span class="meta">kako su iste priče preneli ${weak === "critical" ? "kritički" : "režimski"} mediji</span></div><div class="grid3">${sugg.map(s => {
+      ${sugg.length ? `<div class="sec-head"><h2>Proširite vidike</h2><span class="meta">kako su iste priče preneli ${weak === "critical" ? "provladini" : "režimski"} mediji</span></div><div class="grid3">${sugg.map(s => {
         const i = s.items.find(x => camp(x.source) === weak);
         return `<div class="li"><a href="${link(s)}"><div class="hl">${esc(s.headline)}</div></a>${i ? `<a ${out(i.url, i.source)} class="meta" style="display:block;margin-top:6px">${logo(i.source, 14)}${esc(src(i.source).name)}: „${esc(tidy(i.title, 90))}“ ↗</a>` : ""}</div>`;
       }).join("")}</div>` : ""}

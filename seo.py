@@ -33,10 +33,10 @@ KEEP_DAYS = 10          # how long a story page stays online after the story lef
 MIN_OUTLETS = 3         # a comparison needs at least three outlets to be worth a page
 TZ = ZoneInfo("Europe/Belgrade")
 
-LABEL = {"pro_government": "Režimski", "critical": "Kritički", "public": "Javni servis",
+LABEL = {"pro_government": "Režimski", "critical": "Provladini", "public": "Javni servis",
          "mixed": "Između kategorija", "international": "Međunarodni"}
 COLOR = {"pro_government": "#d0021b", "critical": "#0057b8", "public": "#6a4fb3", "mixed": "#9ba1aa", "international": "#007a87"}
-FORMS = {"pro_government": ("režimski", "režimska", "režimskih"), "critical": ("kritički", "kritička", "kritičkih"),
+FORMS = {"pro_government": ("režimski", "režimska", "režimskih"), "critical": ("provladini", "provladina", "provladinih"),
          "public": ("javni servis", "javna servisa", "javnih servisa"), "mixed": ("mešoviti", "mešovita", "mešovitih"),
          "international": ("međunarodni", "međunarodna", "međunarodnih"), "medij": ("medij", "medija", "medija"),
          "ostali": ("ostali", "ostala", "ostalih")}
@@ -113,13 +113,13 @@ def stamp(name):
 # ---------------------------------------------------------------- what we keep about a story
 
 def coverage(rec):
-    """(režimski, kritički, ostali, all) counts and the one-sentence reading of the split (the app's own wording)."""
+    """(režimski, provladini, ostali, all) counts and the one-sentence reading of the split (the app's own wording)."""
     sp, n = rec["split"], rec["n"]
     p, c = sp.get("pro_government", 0), sp.get("critical", 0)
     o = n - p - c
     rest = " i ".join(f"{sp[k]} {form(sp[k], k)}" for k in ("public", "mixed", "international") if sp.get(k))
     if p and c:
-        lead = "Vest je ravnomerno pokrivena" if abs(p - c) <= 1 else "Vest više prate režimski mediji" if p > c else "Vest više prate kritički mediji"
+        lead = "Vest je ravnomerno pokrivena" if abs(p - c) <= 1 else "Vest više prate režimski mediji" if p > c else "Vest više prate provladini mediji"
     else:
         lead = "Vest prati samo jedna strana"
     sentence = f"{lead}: {p} {form(p, 'pro_government')} i {c} {form(c, 'critical')} {form(c or p, 'medij')}" + (f", uz {rest}" if rest else "") + "."
@@ -241,7 +241,7 @@ def _wrap(draw, text, font, maxw):
 
 
 def card(headline, split=None, n=0, blind="", sub="", host="", counts=True, art=None):
-    """The picture that shows when a story link is shared: headline and the režimski | ostali | kritički bar."""
+    """The picture that shows when a story link is shared: headline and the režimski | ostali | provladini bar."""
     from PIL import Image, ImageDraw
     W, H, X = 1200, 630, 64
     img = Image.new("RGB", (W, H), "#141a22")
@@ -260,7 +260,7 @@ def card(headline, split=None, n=0, blind="", sub="", host="", counts=True, art=
         t = "Slepa tačka"
         d.rounded_rectangle((X, top, X + d.textlength(t, font=f) + 32, top + 44), radius=6, fill="#f5b800")
         d.text((X + 16, top + 6), t, font=f, fill="#121212")
-        who = "režimski" if blind == "pro_government" else "kritički"
+        who = "režimski" if blind == "pro_government" else "provladini"
         d.text((X + d.textlength(t, font=f) + 52, top + 7), f"nijedan {who} medij nije objavio ovu vest", font=_font("Regular", 26), fill="#cfd6df")
         top += 68
     bottom = 440 if split else 520
@@ -482,7 +482,7 @@ def story_html(rec, live, site, v):
     def col(key, title, color):
         items = cols.get(key, [])
         if not items:
-            who = {"pro_government": "režimski", "critical": "kritički"}.get(key)
+            who = {"pro_government": "režimski", "critical": "provladini"}.get(key)
             return (f'<section class="st-col" style="--c:{color}"><h2>{title} · 0</h2><p class="st-none">Nijedan {who} medij nije objavio ovu vest.</p></section>' if who else "")
         lis = "".join(f'<li><a href="{e(i["u"])}" target="_blank" rel="noopener nofollow">{e(i["t"])}</a>'
                       f'<small>{e(i["name"])} · {e(when(i["p"]))}</small></li>' for i in items)
@@ -495,7 +495,7 @@ def story_html(rec, live, site, v):
                   ((p, COLOR["pro_government"], "pro_government"), (o, COLOR["mixed"], "ostali"), (c, COLOR["critical"], "critical")) if k)
     blind = ""
     if rec["blind"]:
-        who = "režimski" if rec["blind"] == "pro_government" else "kritički"
+        who = "režimski" if rec["blind"] == "pro_government" else "provladini"
         blind = f'<p class="st-blind"><b>Slepa tačka.</b> Nijedan {who} medij nije objavio ovu vest.</p>'
     diff = f'<p class="st-diff"><b>Glavna razlika.</b> {e(rec["razlika"])}</p>' if rec["razlika"] else ""
     note = ""
@@ -514,7 +514,7 @@ def story_html(rec, live, site, v):
 <p class="st-key">{key}</p>
 {blind}{diff}
 <h2 class="st-h">Kako su naslovili</h2>
-<div class="st-cols">{col("pro_government", "Režimski", COLOR["pro_government"])}{col("critical", "Kritički", COLOR["critical"])}{col("other", "Ostali", COLOR["mixed"])}</div>
+<div class="st-cols">{col("pro_government", "Režimski", COLOR["pro_government"])}{col("critical", "Provladini", COLOR["critical"])}{col("other", "Ostali", COLOR["mixed"])}</div>
 {note}
 </article>
 <div class="st-foot">Obe strane uporedo prikazuje kako različiti mediji prenose istu vest. Naslovi pripadaju izdanjima koja su ih objavila;
@@ -599,7 +599,7 @@ def methodology_html(site, v, n_outlets, ai_model):
 <p>Svaki medij ima početnu oznaku. Oznake se zasnivaju na javnim analizama (CRTA, BIRN Media Ownership Monitor, Raskrikavanje) i na podacima o vlasništvu. To su pretpostavke koje proveravamo, a ne presude.</p>
 <ul>
 <li><b>Režimski:</b> mediji koji su tokom 14 godina vladavine SNS-a dosledno zastupali tadašnju vlast. Do izbora 25. oktobra 2026. ovu grupu smo zvali „provladini“. Oznaka opisuje uređivačku prošlost medija, ne njihov odnos prema novoj vlasti, i redovno je preispitujemo.</li>
-<li><b>Kritički:</b> mediji koje javne analize opisuju kao nezavisne ili kritičke prema vlastima.</li>
+<li><b>Provladini:</b> mediji koje javne analize opisuju kao nezavisne ili kritičke prema vlastima.</li>
 <li><b>Javni servis:</b> javni medijski servisi.</li>
 <li><b>Između kategorija:</b> mediji koji se ne uklapaju dosledno ni u jednu od dve grupe.</li>
 <li><b>Međunarodni:</b> strani mediji koji izveštavaju o Srbiji i regionu.</li>
@@ -670,7 +670,7 @@ def between(text, tag, new):
 def stamp_index(site, recs, v):
     p = SITE / "index.html"
     t = p.read_text(encoding="utf-8")
-    desc = "Ista vest, dve strane. Uporedite kako je prenose režimski i kritički mediji – i šta jedna strana prećuti."
+    desc = "Ista vest, dve strane. Uporedite kako je prenose režimski i provladini mediji – i šta jedna strana prećuti."
     img = f"{site}og/default.png"
     head = f'''
 <link rel="canonical" href="{site}">
@@ -769,11 +769,11 @@ def route_html(site, v, path, route, title, desc, img=None):
 
 SECTIONS = ["Politika", "Društvo", "Hronika", "Ekonomija", "Svet", "Region", "Kultura"]
 TOOLS = {
-    "slepe-tacke": ("Slepe tačke: šta je objavila samo jedna strana", "Vesti koje je objavila samo jedna strana, dok je druga prećutala. Režimski i kritički mediji, uporedo."),
-    "brifing": ("Jutarnji brifing", "Najvažnije vesti dana i kako su ih preneli režimski i kritički mediji."),
+    "slepe-tacke": ("Slepe tačke: šta je objavila samo jedna strana", "Vesti koje je objavila samo jedna strana, dok je druga prećutala. Režimski i provladini mediji, uporedo."),
+    "brifing": ("Jutarnji brifing", "Najvažnije vesti dana i kako su ih preneli režimski i provladini mediji."),
     "izvori": ("Izvori: koje medije pratimo", "Svi mediji koje Obe strane prati, kako su razvrstani i na osnovu čega."),
-    "najrazlicitije": ("Ista vest, različiti naslovi", "Vesti koje su režimski i kritički mediji naslovili najrazličitije."),
-    "reci": ("Reči koje biraju", "Koje reči u naslovima češće biraju režimski, a koje kritički mediji."),
+    "najrazlicitije": ("Ista vest, različiti naslovi", "Vesti koje su režimski i provladini mediji naslovili najrazličitije."),
+    "reci": ("Reči koje biraju", "Koje reči u naslovima češće biraju režimski, a koje provladini mediji."),
     "ton": ("Kako se menja ton", "Kako se ton naslova menja kroz vreme, po grupama medija."),
 }
 
@@ -793,9 +793,9 @@ def route_pages(site, v, data):
     for k, (t, d) in TOOLS.items():
         out.append((f"{k}/", k, f"{t} – Obe strane", d, None))
     for sec in SECTIONS:
-        out.append((f"rubrika/{plain_slug(sec)}/", f"rubrika/{sec}", f"{sec} – Obe strane", f"{sec}: vesti koje je preneo bar jedan režimski i jedan kritički medij, uporedo.", None))
+        out.append((f"rubrika/{plain_slug(sec)}/", f"rubrika/{sec}", f"{sec} – Obe strane", f"{sec}: vesti koje je preneo bar jedan režimski i jedan provladini medij, uporedo.", None))
     for t in data.get("topics") or []:
-        out.append((f"tema/{t['slug']}/", f"tema/{t['slug']}", f"{t['name']} – Obe strane", f"{t['name']}: kako o toj temi pišu režimski i kritički mediji. {t['stories']} priča.", None))
+        out.append((f"tema/{t['slug']}/", f"tema/{t['slug']}", f"{t['name']} – Obe strane", f"{t['name']}: kako o toj temi pišu režimski i provladini mediji. {t['stories']} priča.", None))
     return [(p, route_html(site, v, p, r, ti, de, im)) for p, r, ti, de, im in out]
 
 
@@ -825,7 +825,7 @@ def build(con, data):
         if not fresh and (SITE / "og" / f"{rec['id']}.png").exists():
             continue
         (SITE / "og" / f"{rec['id']}.png").write_bytes(card(rec["headline"], rec["split"], rec["n"], rec["blind"], host=host, art=art_for(rec) if fresh else None))   # artwork only for current stories: keeps the build fast
-    (SITE / "og" / "default.png").write_bytes(card("Ista vest, dve strane", {"pro_government": 5, "critical": 5}, 12, counts=False, sub="Uporedite kako je prenose režimski i kritički mediji – i šta jedna strana prećuti.", host=host, art=SITE / "img" / "sekcije" / "vesti.webp"))
+    (SITE / "og" / "default.png").write_bytes(card("Ista vest, dve strane", {"pro_government": 5, "critical": 5}, 12, counts=False, sub="Uporedite kako je prenose režimski i provladini mediji – i šta jedna strana prećuti.", host=host, art=SITE / "img" / "sekcije" / "vesti.webp"))
     for name, tall in (("izbori-nedelja", True), ("izbori-nedelja-x", False)):   # weekly election card, redrawn on every build
         try:
             png = week_card(data.get("election") or {}, tall, host)

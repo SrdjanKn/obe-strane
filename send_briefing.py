@@ -47,11 +47,11 @@ def story_html(s, n, live_ids, blind=False):
     head = latin(s["headline"])
     lead = relabel(latin(ai.get("ukratko") or s.get("summary") or ""))
     sides = ""
-    for key, label, color in (("provladini", "Režimski mediji", "#c40d22"), ("kriticki", "Kritički mediji", "#0b5bb5")):
+    for key, label, color in (("provladini", "Režimski mediji", "#c40d22"), ("kriticki", "Provladini mediji", "#0b5bb5")):
         if ai.get(key):
             sides += f'<p style="margin:6px 0;font-size:15px;line-height:1.5"><b style="color:{color}">{label}:</b> {e(relabel(latin(ai[key])))}</p>'
     if not sides:                                           # no AI text: show the outlets' own first headlines
-        for key, label, color in (("pg", "Režimski mediji", "#c40d22"), ("cr", "Kritički mediji", "#0b5bb5")):
+        for key, label, color in (("pg", "Režimski mediji", "#c40d22"), ("cr", "Provladini mediji", "#0b5bb5")):
             if s.get(key):
                 sides += f'<p style="margin:6px 0;font-size:15px;line-height:1.5"><b style="color:{color}">{label}:</b> „{e(latin(s[key]["title"]))}“</p>'
     split = s.get("split", {})

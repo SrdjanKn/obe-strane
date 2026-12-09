@@ -867,7 +867,7 @@ Rules: be strictly neutral; describe framing, never judge which side is right; a
 
 ARTICLES:
 {articles}"""
-AI_LABEL = {"pro_government": "REŽIMSKI", "critical": "KRITIČKI", "public": "JAVNI SERVIS",
+AI_LABEL = {"pro_government": "REŽIMSKI", "critical": "PROVLADINI", "public": "JAVNI SERVIS",
             "mixed": "IZMEĐU KATEGORIJA", "international": "MEĐUNARODNI"}
 
 
