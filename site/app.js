@@ -254,19 +254,27 @@
   // Buttondown username (buttondown.com/<name>). While it is empty the box says "uskoro" and stores nothing.
   const BRIEFING_LIST = "srdjan";
   const newsletter = () => {
-    const B = D.briefing, top = ((B && B.stories) || D.stories).slice(0, 3), more = B ? (B.stories.length - top.length) : 0, bsn = B ? (B.blindspots || []).length : 0;
+    const B = D.briefing, top = ((B && B.stories) || D.stories).slice(0, 3), bsn = B ? (B.blindspots || []).length : 0;
+    const pair = ((B && B.stories) || []).find(x => x.pg && x.cr), cut = (t, n) => (t = String(t || "")).length > n ? t.slice(0, t.lastIndexOf(" ", n)) + "…" : t;
     const mbar = x => { const t = x.sources || 1, p = (x.split || {}).pro_government || 0, c = (x.split || {}).critical || 0;
-      return `<span class="nl-mb"><i style="flex:${p};background:var(--pg)"></i><i style="flex:${Math.max(0, t - p - c)};background:var(--mix)"></i><i style="flex:${c};background:var(--cr)"></i></span>`; };
+      return `<span class="nl2-mb"><i style="flex:${p};background:var(--pg)"></i><i style="flex:${Math.max(0, t - p - c)};background:var(--mix)"></i><i style="flex:${c};background:var(--cr)"></i></span>`; };
     return `<section class="news nl2" aria-label="Bilten"><div class="nl2-txt">
       <div class="nl2-k">${EYE}Jutarnji brifing${BRIEFING_LIST ? "" : " · uskoro"}</div>
       <h2>Svako jutro u 7: šta je koja strana objavila, a šta prećutala.</h2>
       <p>Najvažnije vesti dana, naslovi obe strane jedan pored drugog i slepe tačke. Čita se za pet minuta. <a href="#/brifing">Pročitajte današnji brifing</a></p>
       <form id="nl"${BRIEFING_LIST ? ` action="https://buttondown.com/api/emails/embed-subscribe/${BRIEFING_LIST}" method="post" target="buttondown-popup"` : ""}><label class="vh" for="nl-e2">Vaša e-adresa</label><input id="nl-e2" type="email" name="email" required placeholder="Vaša e-adresa" autocomplete="email">${BRIEFING_LIST ? '<input type="hidden" value="1" name="embed">' : ""}<button type="submit">Prijavi se</button></form>
       ${BRIEFING_LIST ? '<p class="nl2-fine">Jedan mejl dnevno. Odjava jednim klikom. Adresu čuva servis Buttondown i koristi je samo za brifing.</p>' : ""}</div>
-      <div class="nl2-mail" aria-hidden="true"><div class="nl2-mh"><span class="nl2-av">${mark(18)}</span><div><b>Obe strane</b><span>Jutarnji brifing · 07:00</span></div></div>
-        <div class="nl2-subj">Obe strane u 5 minuta</div>
-        <ol>${top.map(x => `<li><span>${esc(tidy(x.headline, 90))}</span>${mbar(x)}<em>${x.sources} medija</em></li>`).join("")}</ol>
-        ${more > 0 || bsn ? `<div class="nl2-more">+ još ${more} ${form(more, "prica")}${bsn ? ` i ${bsn} ${bsn === 1 ? "slepa tačka" : "slepe tačke"}` : ""}</div>` : ""}</div>
+      <div class="nl2-ph" aria-hidden="true"><div class="nl2-scr">
+        <div class="nl2-top"><span>07:00</span><span class="nl2-isl"></span><span>${esc(new Date().toLocaleDateString("sr-Latn-RS", {day: "numeric", month: "short"}))}</span></div>
+        <div class="nl2-from">${mark(16)}<b>Obe strane u 5 minuta</b></div>
+        ${pair ? `<div class="nl2-n">Vest 1 od ${(B ? B.stories.length : top.length)} · ${pair.sources} medija</div>
+        <h3>${esc(tidy(pair.headline, 80))}</h3>
+        ${mbar(pair)}
+        <div class="nl2-q nl2-pg"><span>Režimski</span><p>„${esc(cut(pair.pg.title, 95))}“</p><em>${esc(src(pair.pg.source).name)}</em></div>
+        <div class="nl2-q nl2-cr"><span>Provladini</span><p>„${esc(cut(pair.cr.title, 95))}“</p><em>${esc(src(pair.cr.source).name)}</em></div>` :
+        `<ol>${top.map(x => `<li>${esc(tidy(x.headline, 80))}</li>`).join("")}</ol>`}
+        <div class="nl2-pag">${Array.from({length: Math.min(8, B ? B.stories.length : 3)}, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}${bsn ? `<b>+ ${bsn} ${bsn === 1 ? "slepa tačka" : "slepe tačke"}</b>` : ""}</div>
+      </div></div>
     </section>`;
   };
 
