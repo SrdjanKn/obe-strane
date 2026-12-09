@@ -332,8 +332,8 @@
       "name": "Blic",
       "home": "https://www.blic.rs",
       "feed": "https://www.blic.rs/rss/danasnje-vesti",
-      "camp": "mixed",
-      "note": "Veliki komercijalni portal, uređivački hibridan",
+      "camp": "pro_government",
+      "note": "Veliki komercijalni portal",
       "owner": "Ringier Serbia d.o.o. (Ringier, Švajcarska).",
       "owner_src": "https://en.wikipedia.org/wiki/Blic"
     },
