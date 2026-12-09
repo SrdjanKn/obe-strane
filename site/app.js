@@ -253,13 +253,22 @@
   }
   // Buttondown username (buttondown.com/<name>). While it is empty the box says "uskoro" and stores nothing.
   const BRIEFING_LIST = "srdjan";
-  const newsletter = () => `<section class="news" aria-label="Bilten">
-      <div style="flex:1 1 360px;min-width:0">${kick(EYE + (BRIEFING_LIST ? "Jutarnji brifing · e-poštom" : "Jutarnji brifing · e-poštom uskoro"), "amber")}
-      <h2>Obe strane u 5 minuta</h2>
-      <p style="margin:0;color:var(--ink2)">Najvažnije vesti dana i kako ih je koja strana uokvirila, svako jutro u 7. <a href="#/brifing" style="text-decoration:underline">Pročitajte današnji brifing</a>.</p></div>
-      <form id="nl"${BRIEFING_LIST ? ` action="https://buttondown.com/api/emails/embed-subscribe/${BRIEFING_LIST}" method="post" target="buttondown-popup"` : ""}><label>Vaša e-adresa<input type="email" name="email" required placeholder="ime@primer.rs" autocomplete="email"></label>${BRIEFING_LIST ? '<input type="hidden" value="1" name="embed">' : ""}<button type="submit">Prijavi se</button>
-      ${BRIEFING_LIST ? '<p class="meta" style="flex:1 1 100%;margin:0;color:var(--ink)">Jedan mejl dnevno, ujutru. Odjava jednim klikom. Adresu čuva servis Buttondown i koristi se samo za brifing.</p>' : ""}</form>
+  const newsletter = () => {
+    const B = D.briefing, top = ((B && B.stories) || D.stories).slice(0, 3), more = B ? (B.stories.length - top.length) : 0, bsn = B ? (B.blindspots || []).length : 0;
+    const mbar = x => { const t = x.sources || 1, p = (x.split || {}).pro_government || 0, c = (x.split || {}).critical || 0;
+      return `<span class="nl-mb"><i style="flex:${p};background:var(--pg)"></i><i style="flex:${Math.max(0, t - p - c)};background:var(--mix)"></i><i style="flex:${c};background:var(--cr)"></i></span>`; };
+    return `<section class="news nl2" aria-label="Bilten"><div class="nl2-txt">
+      <div class="nl2-k">${EYE}Jutarnji brifing${BRIEFING_LIST ? "" : " · uskoro"}</div>
+      <h2>Svako jutro u 7: šta je koja strana objavila, a šta prećutala.</h2>
+      <p>Najvažnije vesti dana, naslovi obe strane jedan pored drugog i slepe tačke. Čita se za pet minuta. <a href="#/brifing">Pročitajte današnji brifing</a></p>
+      <form id="nl"${BRIEFING_LIST ? ` action="https://buttondown.com/api/emails/embed-subscribe/${BRIEFING_LIST}" method="post" target="buttondown-popup"` : ""}><label class="vh" for="nl-e2">Vaša e-adresa</label><input id="nl-e2" type="email" name="email" required placeholder="Vaša e-adresa" autocomplete="email">${BRIEFING_LIST ? '<input type="hidden" value="1" name="embed">' : ""}<button type="submit">Prijavi se</button></form>
+      ${BRIEFING_LIST ? '<p class="nl2-fine">Jedan mejl dnevno. Odjava jednim klikom. Adresu čuva servis Buttondown i koristi je samo za brifing.</p>' : ""}</div>
+      <div class="nl2-mail" aria-hidden="true"><div class="nl2-mh"><span class="nl2-av">${mark(18)}</span><div><b>Obe strane</b><span>Jutarnji brifing · 07:00</span></div></div>
+        <div class="nl2-subj">Obe strane u 5 minuta</div>
+        <ol>${top.map(x => `<li><span>${esc(tidy(x.headline, 90))}</span>${mbar(x)}<em>${x.sources} medija</em></li>`).join("")}</ol>
+        ${more > 0 || bsn ? `<div class="nl2-more">+ još ${more} ${form(more, "prica")}${bsn ? ` i ${bsn} ${bsn === 1 ? "slepa tačka" : "slepe tačke"}` : ""}</div>` : ""}</div>
     </section>`;
+  };
 
   // a blindspot shows the silence itself: one side full, the other an empty dashed outline (pro-government always left)
   const silence = s => {
@@ -271,6 +280,19 @@
   const railItem = s => `<a class="rail-item" href="${link(s)}"><div class="hl">${esc(s.headline)}</div>${silence(s)}</a>`;
   const stripCard = s => `<a href="${link(s)}">${photo(s)}<div style="margin-top:12px">${secKick(s)}<div class="hl">${esc(s.headline)}</div>${bar(s)}${cov(s)}</div></a>`;
   const listItem = (s, showSec) => `<a class="li" href="${link(s)}">${showSec ? secKick(s) : ""}<div class="hl">${esc(s.headline)}</div>${bar(s, 4)}<div class="meta" style="margin-top:6px">${s.sources} medija · prvi: ${esc(src(s.broke).name)} u ${clock(s.first)}</div></a>`;
+  // "Još vesti": filterable cards; each outlet that carried the story is one dot, režimski left, provladini right
+  const DOT_ORDER = ["pro_government", "public", "mixed", "international", "critical"];
+  const dots = s => { const out = []; DOT_ORDER.forEach(k => { for (let i = 0; i < (s.split[k] || 0); i++) out.push(k); });
+    return `<div class="mv-dots" role="img" aria-label="${s.sources} medija: ${s.split.pro_government || 0} režimskih, ${s.split.critical || 0} provladinih">${out.map(k => `<i style="background:${VAR[k]}"></i>`).join("")}</div>`; };
+  const moreNews = (list, total) => { if (!list.length) return "";
+    const secs = SECTION_ORDER.filter(n => list.some(s => s.section === n));
+    return `<section class="mv" aria-label="Još vesti"><div class="sec-head"><h2>Još vesti</h2><span class="meta">${total} priča sa 2+ medija</span></div>
+      ${secs.length > 1 ? `<div class="mv-tabs" role="group" aria-label="Rubrike"><button type="button" class="mv-tab on" data-sec="" aria-pressed="true">Sve <b>${list.length}</b></button>${secs.map(n => `<button type="button" class="mv-tab" data-sec="${esc(n)}" aria-pressed="false">${esc(n)} <b>${list.filter(s => s.section === n).length}</b></button>`).join("")}</div>` : ""}
+      <div class="mv-grid">${list.map(s => `<a class="mv-c" href="${link(s)}" data-sec="${esc(s.section || "")}">${s.person || s.topicArt ? photo(s) : `<div class="mv-ph">${dots(s)}<span>${s.sources} medija</span></div>`}<div class="mv-k">${esc(s.section || "Vesti")} · ${clock(s.first)}</div><h3>${esc(tidy(s.headline))}</h3>${s.person || s.topicArt ? dots(s) : ""}<div class="mv-m">${s.sources} medija · prvi: ${esc(src(s.broke).name)}</div></a>`).join("")}</div></section>`; };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".mv-tab"); if (!b) return;
+    const box = b.closest(".mv"), sec = b.dataset.sec;
+    box.querySelectorAll(".mv-tab").forEach(t => { const on = t === b; t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); });
+    box.querySelectorAll(".mv-c").forEach(c => c.hidden = !!sec && c.dataset.sec !== sec); });
   function quotes(s) {
     const p = firstOf(s, "pro_government"), c = firstOf(s, "critical");
     const q = (i, cls) => i ? `<a class="${cls}" href="${esc(safe(i.url))}" target="_blank" rel="noopener" data-s="${esc(i.source)}"><div class="quote">„${esc(i.title)}“</div><div class="meta" style="margin-top:3px">${esc(src(i.source).name)} · ${clock(i.published)}</div></a>` : "";
@@ -387,7 +409,7 @@
       ${sec2}
       ${quotesBox}
       ${homePods()}
-      ${more.length ? `<section aria-label="Još vesti"><div class="sec-head"><h2>Još vesti</h2><span class="meta">${S.length} priča sa 2+ medija</span></div><div class="grid3">${more.map(s => listItem(s, true)).join("")}</div></section>` : ""}
+      ${moreNews(more, S.length)}
       ${newsletter()}
     </div>${footer()}`;
   }
