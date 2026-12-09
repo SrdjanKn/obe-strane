@@ -431,14 +431,26 @@
     const E = D.election; if (!E || !(E.candidates || []).length || !(E.days || []).length) return "";
     const called = (E.election || {}).called || "2026-11-27", date = (E.election || {}).date || "2026-12-27";
     const days = E.days.filter(d => d.d >= called).slice(-7);
+    const by = (c, k) => days.reduce((t, d) => t + ((d.c[c.id] || {})[k] || [0, 0])[1], 0);
     const n = c => days.reduce((t, d) => t + Object.values(d.c[c.id] || {}).reduce((a, v) => a + (v[1] || 0), 0), 0);
-    const C = E.candidates.map((c, i) => ({c, i, n: n(c)})).filter(x => x.c.status !== "withdrawn"), tot = C.reduce((a, x) => a + x.n, 0) || 1;
+    const C = E.candidates.map((c, i) => ({c, i, n: n(c), pg: by(c, "pro_government"), cr: by(c, "critical")})).filter(x => x.c.status !== "withdrawn"), tot = C.reduce((a, x) => a + x.n, 0) || 1;
     C.sort((a, b) => b.n - a.n);
-    const left = Math.max(0, Math.ceil((new Date(date + "T07:00:00") - Date.now()) / 864e5));
-    return `<section class="x-iz" aria-label="Izbori 2026"><div class="x-wrap x-iz-in">
-      <a class="x-iz-txt" href="izbori/"><span class="x-iz-n">${left}</span><span class="x-iz-d">${left === 1 ? "dan" : "dana"} do izbora</span>
-        <span class="x-iz-h">Ko o kome piše u predsedničkoj trci${CHEV}</span><span class="x-iz-p">Udeo kandidata u pominjanjima, poslednjih ${days.length} dana. Bez anketa i prognoza.</span></a>
-      <div class="x-iz-c">${C.map(({c, i, n}) => `<a href="izbori/" class="x-iz-k" style="--c:${IZ_INK[i % 7]}"><img src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${Math.round(100 * n / tot)}%</b><span>${esc(c.short)}</span><i style="width:${Math.max(4, 100 * n / C[0].n || 0)}%"></i></a>`).join("")}</div>
+    const d0 = new Date(called + "T00:00:00"), d1 = new Date(date + "T07:00:00");
+    const left = Math.max(0, Math.ceil((d1 - Date.now()) / 864e5)), span = Math.round((d1 - d0) / 864e5), gone = Math.max(0, Math.min(span, span - left));
+    const dLab = d1.toLocaleDateString("sr-Latn-RS", {day: "numeric", month: "long"});
+    const split = x => { const t = x.pg + x.cr; if (!t) return `<div class="x-ek-s"><span class="x-ek-none">Još nema pominjanja</span></div>`;
+      return `<div class="x-ek-s"><div class="x-ek-bar" role="img" aria-label="Režimski ${x.pg}, provladini ${x.cr}"><i style="flex:${x.pg};background:var(--pg)"></i><i style="flex:${x.cr};background:var(--cr)"></i></div>
+        <div class="x-ek-l"><span style="color:var(--pg)">${x.pg} ${form(x.pg, "pro_government")}</span><span style="color:var(--cr)">${x.cr} ${form(x.cr, "critical")}</span></div></div>`; };
+    return `<section class="x-el" aria-label="Predsednički izbori 2026"><div class="x-wrap">
+      <div class="x-el-top">
+        <a class="x-el-h" href="izbori/"><span class="x-el-k">Predsednički izbori · ${esc(dLab)}</span><h2>Ko o kome piše u trci za predsednika${CHEV}</h2>
+          <p>Udeo svakog kandidata u vestima, poslednjih ${days.length} dana, i koja strana o njemu piše. Bez anketa i prognoza.</p></a>
+        <div class="x-el-cd" aria-label="${left} ${left === 1 ? "dan" : "dana"} do izbora"><b>${left}</b><span>${left === 1 ? "dan" : "dana"}<br>do izbora</span>
+          <div class="x-el-ticks" aria-hidden="true">${Array.from({length: span}, (_, i) => `<i class="${i < gone ? "on" : ""}"></i>`).join("")}</div></div>
+      </div>
+      <div class="x-el-c" style="--n:${C.length}">${C.map(x => `<a href="izbori/" class="x-ek">
+        <div class="x-ek-img"><img src="img/lica/${esc(x.c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="x-ek-p">${Math.round(100 * x.n / tot)}<small>%</small></span></div>
+        <div class="x-ek-t"><h3>${esc(x.c.name || x.c.short)}</h3>${x.c.nominator ? `<p>${esc(x.c.nominator)}</p>` : ""}${split(x)}</div></a>`).join("")}</div>
     </div></section>`;
   }
   function v2Pods() {
@@ -814,20 +826,30 @@
     </main>${footer()}`;
   }
   function sources() {
-    const row = s => `<div class="src-row"><div><a href="#/izvor/${encodeURIComponent(s.id)}" style="font-weight:600">${logo(s.id, 18)}${esc(s.name)}</a>${s.paused ? `<small>Pauzirano: ${esc(s.paused)}</small>` : s.owner ? `<small>${esc(tidy(s.owner, 120))}</small>` : s.note ? `<small>${esc(s.note)}</small>` : ""}</div><span class="count">${s.paused ? "pauzirano" : s.stories + " " + form(s.stories, "prica")}</span></div>`;
+    const live = D.sources.filter(s => !s.paused), max = Math.max(1, ...D.sources.map(s => s.stories || 0));
+    const CAMPS = ["pro_government", "critical", "public", "mixed", "international"].filter(k => D.sources.some(s => s.camp === k));
+    // who produces the news: articles in the last D.hours per camp
+    const vol = {}; live.forEach(s => vol[s.camp] = (vol[s.camp] || 0) + (s.a36 || 0)); const vtot = Object.values(vol).reduce((a, b) => a + b, 0);
+    const card = s => `<a class="iv-c${s.paused ? " iv-paused" : ""}" href="#/izvor/${encodeURIComponent(s.id)}">
+        <div class="iv-h">${logo(s.id, 40)}<div><h3>${esc(s.name)}</h3><span>${esc(host(s.home))}</span></div></div>
+        <p>${s.paused ? "Pauzirano: " + esc(s.paused) : s.owner ? esc(tidy(s.owner, 110)) : s.note ? esc(s.note) : "Vlasništvo još nije provereno."}</p>
+        <div class="iv-f"><span class="iv-bar"><i style="width:${Math.max(3, 100 * (s.stories || 0) / max)}%"></i></span><b>${s.stories || 0}</b><span>${form(s.stories || 0, "prica")}</span></div></a>`;
     const block = k => {
-      const list = D.sources.filter(s => s.camp === k).sort((a, b) => b.stories - a.stories);
-      if (!list.length) return "";
-      const groups = [...new Set(D.sources.filter(s => s.camp === k).map(s => s.group || ""))];   // order as in sources.json
+      const list = D.sources.filter(s => s.camp === k).sort((a, b) => (b.stories || 0) - (a.stories || 0));
+      const groups = [...new Set(D.sources.filter(s => s.camp === k).map(s => s.group || ""))];
       const body = groups.length > 1
-        ? groups.map(g => `<div class="kicker" style="margin:18px 0 2px;color:var(--ink2)">${esc(g || "Ostali")}</div>${list.filter(s => (s.group || "") === g).map(row).join("")}`).join("")
-        : list.map(row).join("");
-      return `<section style="flex:1 1 400px;min-width:0"><div class="sec-head" style="margin-top:20px;border-top-color:${VAR[k]}"><h2 style="color:${VAR[k]}">${LAB[k]}</h2><span class="meta">${list.length}</span></div>${body}</section>`;
+        ? groups.map(g => `<h3 class="iv-g">${esc(g || "Ostali")}</h3><div class="iv-grid">${list.filter(s => (s.group || "") === g).map(card).join("")}</div>`).join("")
+        : `<div class="iv-grid">${list.map(card).join("")}</div>`;
+      return `<section class="iv-sec" id="iv-${k}" style="--c:${VAR[k]}"><header class="iv-sh"><span class="iv-pill">${LAB[k]}</span><b>${list.length}</b><p>${CAMP_WHY[k] || ""}</p></header>${body}</section>`;
     };
-    return `${header("src")}<main class="wrap"><h1 class="page-h">Izvori i vlasništvo</h1>
-      <p class="page-p">Pratimo ${D.sources.filter(s => !s.paused).length} medija. Kliknite na medij za njegov profil: vlasnik, izvor podatka, broj vesti i priče u kojima se pojavljuje. Oznake su početne procene zasnovane na javnim analizama medijske scene (CRTA, BIRN Media Ownership Monitor, Raskrikavanje) i podložne su proveri. Međunarodni mediji se prikazuju, ali se ne računaju ni na jednu stranu.</p>
-      <div class="two">${block("pro_government")}${block("critical")}</div>
-      <div class="two">${block("public")}${block("mixed")}${block("international")}</div></main>${footer()}`;
+    return `${header("src")}<main class="wide iv">
+      <h1 class="iv-t">Ko piše vesti koje čitate</h1>
+      <p class="iv-dek">Pratimo ${live.length} medija. Za svaki navodimo vlasnika i izvor tog podatka, oznaku i koliko je priča objavio. Oznake su početne procene zasnovane na javnim analizama medijske scene (CRTA, BIRN Media Ownership Monitor, Raskrikavanje) i proveravamo ih. <a href="metodologija/#oznake">Kako svrstavamo medije</a></p>
+      ${vtot ? `<div class="iv-vol"><div class="iv-vol-h">Ko proizvodi vesti: članci u poslednjih ${D.hours} sati</div>
+        <div class="iv-vol-bar">${CAMPS.filter(k => vol[k]).map(k => `<a href="#iv-${k}" style="flex:${vol[k]};background:${VAR[k]}" title="${LAB[k]}: ${vol[k]} članaka"><span>${Math.round(100 * vol[k] / vtot)}%</span></a>`).join("")}</div>
+        <div class="iv-vol-l">${CAMPS.filter(k => vol[k]).map(k => `<a href="#iv-${k}">${dot(k)}${LAB[k]} <b>${D.sources.filter(s => s.camp === k).length}</b></a>`).join("")}</div></div>` : ""}
+      ${CAMPS.map(block).join("")}
+    </main>${footer()}`;
   }
   // ---------------------------------------------------------------- O nama, metodologija, balans
   function about() {
