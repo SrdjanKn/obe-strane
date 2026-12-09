@@ -1,0 +1,1 @@
+- 2026-12-09: lica/soskic added (Higgsfield GPT Image 2.6 engraving from reference photo supplied by Srdjan, figure monochrome); ART_VER 15
