@@ -1,1 +1,2 @@
 - 2026-12-09: lica/soskic added (Higgsfield GPT Image 2.6 engraving from reference photo supplied by Srdjan, figure monochrome); ART_VER 15
+- 2026-12-10: teme/protesti and teme/nadstresnica redrawn in the black+yellow risograph style (Higgsfield GPT Image 2.6, text prompts only, no real people or text); old red versions retired; ART_VER 17

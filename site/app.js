@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 16;
+  const OUTLET_PHOTOS = false, ART_VER = 17;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -44,7 +44,7 @@
     ["izbori", /izbori|izbora|izborn|izbore|glasanj|birac|kampanj|kandidat/], ["skupstina", /skupstin|parlament|poslanic/],
     ["pravosudje", /tuzilast|tuzilac|sudij|presud|optuznic/], ["mediji", /medij|novinar|televizij|tabloid|\bn1\b|nova s\b/],
     ["region", /\bregion|zapadn\w* balkan|hrvatsk|bosn|crnogor|slovenij|makedon|sarajev|zagreb|podgoric|skoplj|republik\w* srpsk/]];
-  const OLD_ART = new Set(["region", "protesti", "nadstresnica"]);   // still in the old red style
+  const OLD_ART = new Set(["region"]);   // still in the old red style
   const topicArt = x => {
     const h = plain(x.headline);
     for (const [k, re] of TOPIC_ART) {
