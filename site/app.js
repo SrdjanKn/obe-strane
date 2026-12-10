@@ -390,9 +390,9 @@
           </div>
         </div>
         <div class="tl-cards">
-          ${D.briefing ? `<a class="tl-card" href="#/brifing"><img src="img/teme/mediji.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><div class="tl-cb"><h3 class="tl-ct">Obe strane u 5 minuta</h3><p class="tl-cp">Jutarnji brifing: ${(D.briefing.stories || []).length} najvažnijih vesti i kako ih je koja strana uokvirila. Izdanje u ${clock(D.briefing.made)}.</p><span class="tl-btn">Pročitaj brifing</span></div></a>` : ""}
-          ${D.tone && D.tone.days.filter(d => (d.c.pro_government || [0])[0] >= 150).length > 1 ? `<a class="tl-card" href="#/ton"><img src="img/teme/skupstina.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><div class="tl-cb"><h3 class="tl-ct">Kako se menja ton</h3><p class="tl-cp">Posle izbora: koje reči jedna i druga strana biraju u naslovima, dan po dan.</p><span class="tl-btn">Pogledaj promene</span></div></a>` : ""}
-          <a class="tl-card" href="#/najrazlicitije"><img src="img/sekcije/politika.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"><div class="tl-cb"><h3 class="tl-ct">Ista vest, različiti naslovi</h3><p class="tl-cp">Događaji koje su dve strane naslovile potpuno drugačije, jedan pored drugog.</p><span class="tl-btn">Uporedi naslove</span></div></a>
+          ${D.briefing ? `<a class="tl-card" href="#/brifing">${tlBrief()}<div class="tl-cb"><h3 class="tl-ct">Obe strane u 5 minuta</h3><p class="tl-cp">Jutarnji brifing: ${(D.briefing.stories || []).length} najvažnijih vesti i kako ih je koja strana uokvirila. Izdanje u ${clock(D.briefing.made)}.</p><span class="tl-btn">Pročitaj brifing</span></div></a>` : ""}
+          ${D.tone && D.tone.days.filter(d => (d.c.pro_government || [0])[0] >= 150).length > 1 && tlTone() ? `<a class="tl-card" href="#/ton">${tlTone()}<div class="tl-cb"><h3 class="tl-ct">Kako se menja ton</h3><p class="tl-cp">Posle izbora: koje reči jedna i druga strana biraju u naslovima, dan po dan.</p><span class="tl-btn">Pogledaj promene</span></div></a>` : ""}
+          ${tlSpin(used) ? `<a class="tl-card" href="#/najrazlicitije">${tlSpin(used)}<div class="tl-cb"><h3 class="tl-ct">Ista vest, različiti naslovi</h3><p class="tl-cp">Događaji koje su dve strane naslovile potpuno drugačije, jedan pored drugog.</p><span class="tl-btn">Uporedi naslove</span></div></a>` : ""}
         </div>
       </section>
       <div class="lv-pair">
@@ -1289,6 +1289,27 @@
     const hl = (t, arr) => { let h = esc(t), hits = 0; arr.forEach(x => { if (hits >= 3) return; h = h.replace(new RegExp(`(^|[^\\p{L}])(${x.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\p{L}]*)`, "iu"), (m, a, b) => (hits++, `${a}<b class="w-hit">${b}</b>`)); }); return h; };
     const col = (k, label, arr) => `<div class="sp-col"><div class="sp-lab" style="color:${VAR[k]}">${label}</div>${side(k).map(i => `<a class="w-q" style="border-left-color:${VAR[k]}" ${out(i.url, i.source)}>„${hl(i.title, arr)}“ <span class="meta">${esc(src(i.source).name)}</span></a>`).join("")}</div>`;
     return `<div class="sp-cols">${col("pro_government", "Režimski naslovi", w.pg)}${col("critical", "Provladini naslovi", w.cr)}</div>`;
+  }
+  // ---- tool cards on home: a small live preview of each tool's own data instead of an illustration
+  function tlBrief() {
+    const list = ((D.briefing || {}).stories || []).slice(0, 3);
+    const row = s => { const p = s.split.pro_government || 0, c = s.split.critical || 0, t = p + c;
+      return `<li><span class="tlp-h">${esc(tidy(s.headline, 90))}</span><span class="tlp-bar" aria-hidden="true">${t ? `<i style="width:${p / t * 100}%;background:var(--pg)"></i><i style="width:${c / t * 100}%;background:var(--cr)"></i>` : ""}</span></li>`; };
+    return `<div class="tlp tlp-brief"><ol>${list.map(row).join("")}</ol><p class="tlp-leg">Traka: koliko <b style="color:var(--pg)">režimskih</b> i <b style="color:var(--cr)">provladinih</b> medija je prenelo vest</p></div>`;
+  }
+  function tlTone() {
+    const T = D.tone || {terms: [], days: []}, iS = T.terms.findIndex(t => t[0] === "studenti"), iB = T.terms.findIndex(t => t[0] === "blokaderi");
+    if (iS < 0 || iB < 0) return "";
+    const days = T.days.slice(-7), share = k => { let s = 0, b = 0; days.forEach(d => { const r = d.c[k]; if (r) { s += r[iS + 1]; b += r[iB + 1]; } }); return s + b ? Math.round(b / (s + b) * 100) : 0; };
+    const row = (k, lab) => { const v = share(k); return `<div class="tlp-t"><span class="tlp-l">${lab}</span><span class="tlp-track"><i style="width:${Math.max(v, 1)}%;background:${VAR[k]}"></i></span><b style="color:${VAR[k]}">${v}%</b></div>`; };
+    return `<div class="tlp tlp-tone"><p class="tlp-q">Koliko puta u naslovima piše „blokaderi“ umesto „studenti“, poslednjih 7 dana</p>${row("pro_government", "Režimski")}${row("critical", "Provladini")}</div>`;
+  }
+  function tlSpin(used = new Set()) {
+    const list = spunStories(), top = list.find(x => !used.has(x.st.id)) || list[0];
+    if (!top) return "";
+    const first = k => top.st.items.find(i => camp(i.source) === k);
+    const q = k => { const i = first(k); return i ? `<span class="tlp-qt" style="border-left-color:${VAR[k]}">„${esc(tidy(i.title, 80))}“<span class="tlp-src">${esc(src(i.source).name)}</span></span>` : ""; };
+    return `<div class="tlp tlp-spin">${q("pro_government")}${q("critical")}</div>`;
   }
   function homeSpin(used = new Set()) {
     const list = spunStories(), top = list.find(x => !used.has(x.st.id)) || list[0]; if (!top) return "";

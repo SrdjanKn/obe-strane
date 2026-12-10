@@ -788,7 +788,18 @@ nav.sections a.amber svg,.compact-head nav a.sig svg{box-sizing:content-box;widt
 .tl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
 .tl-card{display:flex;flex-direction:column;background:#fff;border-radius:var(--r);box-shadow:0 0 0 1px #e3e3e6;color:var(--ink);text-decoration:none;overflow:hidden;transition:box-shadow .15s}
 .tl-card:hover{box-shadow:0 0 0 1px var(--ink)}
-.tl-card img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.tlp{height:196px;box-sizing:border-box;padding:20px 20px 0;background:#f4f4f5;border-bottom:1px solid #e3e3e6;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.tlp-leg{margin:auto 0 14px;font:400 12.5px/1.3 var(--sans);color:var(--ink2)}
+.tlp ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.tlp-brief li{display:flex;flex-direction:column;gap:6px}
+.tlp-h{font:600 14.5px/1.3 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tlp-bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:#dcdce0}
+.tlp-q{margin:0 0 4px;font:400 14px/1.4 var(--sans);color:var(--ink2)}
+.tlp-t{display:grid;grid-template-columns:76px 1fr 44px;align-items:center;gap:10px;font:600 14px/1 var(--sans)}
+.tlp-track{height:22px;background:#e3e3e6;border-radius:4px;overflow:hidden}.tlp-track i{display:block;height:100%}
+.tlp-t b{font:700 20px/1 var(--head);text-align:right}
+.tlp-qt{display:block;border-left:4px solid;padding:2px 0 2px 12px;font:500 15px/1.35 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tlp-src{display:block;margin-top:3px;font:600 12px/1.2 var(--sans);color:var(--ink2)}
 .tl-cb{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;flex:1}
 .tl-ct{margin:0;font:700 21px/1.2 var(--head)}
 .tl-cp{margin:0 0 6px;font:400 15.5px/1.5 var(--serif);color:var(--ink2)}
@@ -983,3 +994,4 @@ body.hd-hide:not(.ss) .hd-bar{transform:translateY(-101%)}
 .pa label{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
 .pa-b{display:flex;gap:8px;margin-top:12px}.pa-b button{flex:1;height:40px;border-radius:10px;border:1px solid #121212;background:#fff;font:700 14px var(--sans);cursor:pointer}
 .pa-b .y{background:#121212;color:#fff}.pa button:focus-visible,.pa input:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+@media(max-width:700px){.tlp-brief li:nth-child(3){display:none}}
