@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 17;
+  const OUTLET_PHOTOS = false, ART_VER = 18;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
