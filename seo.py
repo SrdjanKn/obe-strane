@@ -200,8 +200,8 @@ def art_for(rec):
     p = _plain(h)
     for k, pat in TOPICS:
         hit = re.search(pat, p) or (k == "sad" and re.search(r"\bSAD\b", h)) or (k == "energetika" and re.search(r"\bNIS\b", h))
-        if hit and k == "region":
-            continue                                    # old red map retired: Region stories use the section picture, others their own section
+        if hit and k in ("region", "protesti", "nadstresnica"):
+            continue                                    # old red-style art retired until redrawn: use the section picture
         if hit and not (k == "pravosudje" and rec.get("section") not in ("Politika", "Društvo")):
             return img / "teme" / f"{k}.webp"
     return img / "sekcije" / f"{SECTION_ART.get(rec.get('section'), 'vesti')}.webp"

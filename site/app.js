@@ -44,11 +44,12 @@
     ["izbori", /izbori|izbora|izborn|izbore|glasanj|birac|kampanj|kandidat/], ["skupstina", /skupstin|parlament|poslanic/],
     ["pravosudje", /tuzilast|tuzilac|sudij|presud|optuznic/], ["mediji", /medij|novinar|televizij|tabloid|\bn1\b|nova s\b/],
     ["region", /\bregion|zapadn\w* balkan|hrvatsk|bosn|crnogor|slovenij|makedon|sarajev|zagreb|podgoric|skoplj|republik\w* srpsk/]];
+  const OLD_ART = new Set(["region", "protesti", "nadstresnica"]);   // still in the old red style
   const topicArt = x => {
     const h = plain(x.headline);
     for (const [k, re] of TOPIC_ART) {
       const hit = re.test(h) || (k === "sad" && /\bSAD\b/.test(x.headline)) || (k === "energetika" && /\bNIS\b/.test(x.headline));
-      if (hit && k === "region") continue;   // old red map retired: Region stories use the section picture, others their own section
+      if (hit && OLD_ART.has(k)) continue;   // old red-style art retired until redrawn: Region stories use the section picture, others their own section
       if (hit && !(k === "pravosudje" && !/^(Politika|Društvo)$/.test(x.section))) return `img/teme/${k}.webp?v=${ART_VER}`;
     }
     return "";
