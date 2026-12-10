@@ -871,7 +871,7 @@ AI_LABEL = {"pro_government": "REŽIMSKI", "critical": "PROVLADINI", "public": "
             "mixed": "IZMEĐU KATEGORIJA", "international": "MEĐUNARODNI"}
 
 
-def ai_call(prompt):
+def _ai_once(prompt):
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", method="POST",
                                  data=json.dumps({"model": AI_MODEL, "max_tokens": 4000,
                                                   "messages": [{"role": "user", "content": prompt}]}).encode(),
@@ -886,8 +886,17 @@ def ai_call(prompt):
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise ValueError(f"no JSON in reply (stop={out.get('stop_reason')}, blocks={[b.get('type') for b in out.get('content', [])]}): {text[:300]!r}")
-    body = json.loads(m.group(0))
+    body = json.loads(m.group(0), strict=False)
     return {k: (str(body.get(k)).strip() if body.get(k) else None) for k in ("ukratko", "provladini", "kriticki", "razlika")}
+
+
+def ai_call(prompt):
+    """One retry when the model returns malformed JSON (usually a straight double quote inside a value)."""
+    try:
+        return _ai_once(prompt)
+    except json.JSONDecodeError:
+        return _ai_once(prompt + "\n\nVAŽNO: odgovor mora biti ispravan JSON. Unutar vrednosti nemoj koristiti ravne navodnike (\"), "
+                                 "koristi srpske navodnike „ i “ ili ih izostavi.")
 
 
 def ai_summaries(con, stories, top=25, max_calls=15):
