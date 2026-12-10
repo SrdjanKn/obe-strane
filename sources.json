@@ -241,6 +241,13 @@
       "group": "Veliki portali"
     },
     {
+      "id": "izlaz",
+      "name": "Izlaz",
+      "home": "https://izlaz.com",
+      "camp": "critical",
+      "group": "Veliki portali"
+    },
+    {
       "id": "krik",
       "name": "KRIK",
       "home": "https://www.krik.rs",
