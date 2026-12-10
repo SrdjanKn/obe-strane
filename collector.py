@@ -877,8 +877,11 @@ def ai_call(prompt):
                                                   "messages": [{"role": "user", "content": prompt}]}).encode(),
                                  headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"],
                                           "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        out = json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            out = json.loads(r.read())
+    except urllib.error.HTTPError as e:   # show Anthropic's own explanation (credit balance, model name, ...)
+        raise RuntimeError(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:400]}") from None
     text = "".join(b.get("text", "") for b in out.get("content", []) if b.get("type") == "text")
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
@@ -921,6 +924,8 @@ def ai_summaries(con, stories, top=25, max_calls=15):
             print(f"  AI summary failed for {s['id']}: {type(e).__name__}: {e}")
             if old:
                 s["ai"] = old[1]
+            if "HTTP 4" in str(e) and "HTTP 429" not in str(e):
+                have_key = False   # a client error (billing, model, key) repeats for every story: stop and use cached summaries
     con.execute("DELETE FROM ai WHERE made < ?", ((datetime.now(timezone.utc) - timedelta(days=3)).isoformat(),))
     con.commit()
     if calls:
