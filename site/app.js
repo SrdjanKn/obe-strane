@@ -211,7 +211,7 @@
       <span class="date">${esc(day(D.generated))} · ažurirano u ${clock(D.generated)}<span class="u-stats"> · ${D.articles.toLocaleString("sr-RS")} članaka · ${D.sources.filter(x => !x.paused).length} medija · ${D.stories.length} priča</span></span>
       <form id="search" role="search"><label class="vh" for="q">Pretraga</label><input id="q" type="search" placeholder="Pretraži vesti…"><button class="btn dark" type="submit">Traži</button></form>
     </div></div>
-    <header class="wrap mast"><a href="#/" class="mast-logo">${brand(56)}</a><button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    <header class="wrap mast"><a href="#/" class="mast-logo">${brand(56)}</a><button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button class="b-tog" type="button" aria-label="Meni" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="tag">Ista vest, dve strane. Uporedite kako je prenose režimski i provladini mediji – i šta jedna strana prećuti.</div></header>
     <div class="wrap hd-bar">
       <nav class="sections" aria-label="Rubrike">
@@ -429,7 +429,7 @@
     <header class="x-mast"><div class="x-wrap">
       <a href="#/" class="x-logo">${brand(46)}</a>
       <p class="x-tag">Ista vest, dve strane.</p>
-      <button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button class="b-tog" type="button" aria-label="Meni" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div></header>
     <nav class="x-nav" aria-label="Rubrike"><div class="x-wrap">
       <a href="#/" class="x-nav-logo" aria-label="Naslovna">${brand(26)}</a>
@@ -879,6 +879,40 @@
   const PUSH_SEEN = "obe_views", PUSH_NO = "obe_push_no", PUSH_ON = "obe_push";
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
   const pushReady = () => !!window.OS_APP && "Notification" in window && "serviceWorker" in navigator && location.protocol === "https:";
+
+  // mobile menu: everything the scrolling section row cannot show
+  function openMenu() {
+    let d = document.getElementById("drawer");
+    if (d) d.remove();
+    const L = (h, t, x = "") => `<a href="${h}" ${x}>${t}</a>`;
+    const topics = (D.topics || []).filter(x => x.stories >= 2).sort((a, b) => b.stories - a.stories).slice(0, 8);
+    d = document.createElement("div"); d.id = "drawer"; d.className = "drw";
+    d.innerHTML = `<div class="drw-bg" data-close></div><aside class="drw-p" role="dialog" aria-modal="true" aria-label="Meni">
+      <div class="drw-top"><span class="drw-t">Meni</span><button type="button" class="drw-x" data-close aria-label="Zatvori"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="drw-b">
+        <div class="drw-g"><b>Rubrike</b>${L("#/", "Naslovna")}${L("#/slepe-tacke", EYE + "Slepe tačke", 'class="amber"')}${secsWithNews().map(n => L("#/rubrika/" + encodeURIComponent(n), n)).join("")}</div>
+        <div class="drw-g"><b>Alati</b>${L("#/brifing", "Jutarnji brifing")}${L("izbori/", "Izbori 2026")}${L("#/proveri", "Proveri link")}${L("#/najrazlicitije", "Ista vest, različiti naslovi")}${L("#/ton", "Kako se menja ton")}</div>
+        ${topics.length ? `<div class="drw-g"><b>U fokusu</b>${topics.map(x => L("#/tema/" + x.slug, esc(x.name))).join("")}</div>` : ""}
+        <div class="drw-g"><b>O projektu</b>${L("metodologija/", "Kako radimo")}${L("#/o-nama", "O nama")}${L("#/izvori", "Izvori i vlasništvo")}${L("#/ispravke", "Ispravke")}${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}</div>
+      </div></aside>`;
+    document.body.appendChild(d);
+    document.body.classList.add("drw-on");
+    requestAnimationFrame(() => d.classList.add("in"));
+    const first = d.querySelector(".drw-x"); if (first) first.focus();
+    document.querySelectorAll(".b-tog").forEach(b => b.setAttribute("aria-expanded", "true"));
+  }
+  function closeMenu() {
+    const d = document.getElementById("drawer"); if (!d) return;
+    document.body.classList.remove("drw-on");
+    document.querySelectorAll(".b-tog").forEach(b => b.setAttribute("aria-expanded", "false"));
+    d.classList.remove("in"); setTimeout(() => d.remove(), 220);
+  }
+  document.addEventListener("click", e => {
+    if (e.target.closest(".b-tog")) { e.preventDefault(); openMenu(); return; }
+    if (e.target.closest("#drawer [data-close]") || e.target.closest("#drawer a")) closeMenu();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+  window.addEventListener("hashchange", closeMenu);
   let osLoaded = false;
   const osRun = fn => { if (!osLoaded) { osLoaded = true; window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(OS => OS.init({appId: window.OS_APP, serviceWorkerPath: "sw.js", serviceWorkerParam: {scope: "/"}}));

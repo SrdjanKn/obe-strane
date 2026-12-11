@@ -325,3 +325,7 @@ body.hd-stuck:is(.v2) .x-nav .x-nav-logo{display:flex}
 :is(body.v2,.v2p) .x-ek-out h3{color:var(--ink3)}
 :is(body.v2,.v2p) .x-ek-out .x-ek-p.x-ek-w{font:800 18px/1 var(--x);letter-spacing:0;padding:9px 12px 8px;background:#111;color:#fff;border-radius:6px}
 :is(body.v2,.v2p) .x-ek-out .x-ek-none{display:block;font-size:14px;line-height:1.35}
+
+/* burger on the v2 home header */
+:is(body.v2,.v2p) .b-tog{display:none}
+@media (max-width:980px){:is(body.v2,.v2p) .b-tog{display:flex;align-items:center;background:none;border:0;cursor:pointer;padding:6px;color:#000}:is(body.v2,.v2p) .s-tog{margin-left:auto}:is(body.v2,.v2p) .x-focus{display:none}}
