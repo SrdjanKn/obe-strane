@@ -9,7 +9,7 @@ on:
     branches: [main]            # redeploy right away when the code or design changes
 
 permissions:
-  contents: read
+  contents: write               # publishes the built site to the gh-pages branch (fallback for stuck Pages deployments)
   pages: write
   id-token: write
   actions: read                 # to fetch the backup copy of the database from an earlier run
@@ -113,7 +113,22 @@ jobs:
           path: site/og
           key: og-v1-${{ github.run_id }}
 
+      # Branch-based publishing: works when Pages is set to "Deploy from a branch" (gh-pages, / root).
+      # It is the fallback for GitHub's Actions-based Pages deployment, which can get stuck.
+      - name: Publish to gh-pages branch
+        run: |
+          set -e
+          rm -rf /tmp/pub && cp -r site /tmp/pub && cd /tmp/pub
+          echo "www.obestrane.rs" > CNAME
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "obe-strane-bot"; git config user.email "bot@obestrane.rs"
+          git add -A && git commit -q -m "site ${GITHUB_SHA::7} run ${GITHUB_RUN_NUMBER}"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push -q --force origin gh-pages
+
       - uses: actions/configure-pages@v5
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -121,6 +136,8 @@ jobs:
   deploy:
     needs: collect
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true     # harmless when Pages uses the gh-pages branch instead
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
