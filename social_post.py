@@ -62,14 +62,19 @@ def gql(q):
     return r
 
 
+FAILED = []
+
+
 def draft(text, assets, kind, reel=False):
     a = ",".join(("{video:{id:%s}}" if v else "{image:{id:%s}}") % json.dumps(i) for i, v in assets)
     share = "true" if kind in ("post", "reel") else "false"
-    q = f"""mutation {{ createPost(input: {{ text: {json.dumps(text)}, channelId: "{IG}", schedulingType: automatic, saveToDraft: true,
+    q = f"""mutation {{ createPost(input: {{ text: {json.dumps(text)}, channelId: "{IG}", schedulingType: automatic, mode: addToQueue, saveToDraft: true,
       assets: [{a}], metadata: {{ instagram: {{ type: {kind}, shouldShareToFeed: {share} }} }} }}) {{
       __typename ... on PostActionSuccess {{ post {{ id }} }} ... on MutationError {{ message }} }} }}"""
     r = gql(q)
     print(kind, json.dumps(r)[:300])
+    if "errors" in r or "MutationError" in json.dumps(r):
+        FAILED.append(kind)
     return r
 
 
@@ -114,7 +119,7 @@ def main():
     for f in files:
         if f in ("story-1.png", "story-2.png"):
             draft("", [(ids[f], False)], "story")
-    return 0
+    return 1 if FAILED else 0
 
 
 if __name__ == "__main__":
