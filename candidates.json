@@ -38,7 +38,8 @@
    "name": "Zorana Mihajlović",
    "short": "Mihajlović",
    "nominator": "Pokret Uvek za Srbiju",
-   "status": "announced",
+   "status": "withdrawn",
+   "withdrawn": "2026-12-11",
    "name_only": [
     "\\bzoran\\w*\\s+mihajlovic\\w*"
    ],

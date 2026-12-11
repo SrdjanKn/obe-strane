@@ -320,3 +320,8 @@ body.hd-hide:not(.ss) .x-nav,body.hd-hide:not(.ss) .compact-head{transform:trans
 @media (prefers-reduced-motion:reduce){:is(body.v2,.v2p) .x-nav,.compact-head{transition:none}}
 :is(body.v2,.v2p) .x-nav .x-nav-logo{display:none}
 body.hd-stuck:is(.v2) .x-nav .x-nav-logo{display:flex}
+/* candidate who left the race: greyed out, with a note instead of a percentage */
+:is(body.v2,.v2p) .x-ek-out .x-ek-img img{filter:grayscale(1);opacity:.55}
+:is(body.v2,.v2p) .x-ek-out h3{color:var(--ink3)}
+:is(body.v2,.v2p) .x-ek-out .x-ek-p.x-ek-w{font:800 18px/1 var(--x);letter-spacing:0;padding:9px 12px 8px;background:#111;color:#fff;border-radius:6px}
+:is(body.v2,.v2p) .x-ek-out .x-ek-none{display:block;font-size:14px;line-height:1.35}

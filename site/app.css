@@ -995,3 +995,6 @@ body.hd-hide:not(.ss) .hd-bar{transform:translateY(-101%)}
 .pa-b{display:flex;gap:8px;margin-top:12px}.pa-b button{flex:1;height:40px;border-radius:10px;border:1px solid #121212;background:#fff;font:700 14px var(--sans);cursor:pointer}
 .pa-b .y{background:#121212;color:#fff}.pa button:focus-visible,.pa input:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
 @media(max-width:700px){.tlp-brief li:nth-child(3){display:none}}
+
+/* Politika row: the lead picture grows to the height of the column beside it, no empty band under it */
+@media (min-width:1000px){.lv-sec-p{align-items:stretch}.lv-sec-p>.lv-over{display:flex;flex-direction:column}.lv-sec-p>.lv-over .ph{flex:1;height:auto;aspect-ratio:auto!important;min-height:0}.lv-sec-p>.lv-over .ph img{height:100%;object-fit:cover}}

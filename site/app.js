@@ -338,7 +338,7 @@
     const under = take(S, 2);
     const fill = take(S.filter(s => !s.blindspot), 8);
     const group = (list, n, k, title) => list.length ? `<div class="bs-group"><h3 style="color:${VAR[k]};border-color:${VAR[k]}">${title}</h3>${list.slice(0, n).map(lvBs).join("")}</div>` : "";
-    const strip = take(S, 4);
+    const strip = take(S, 6);
     const spin = homeSpin(used);
     const counts = SECTION_ORDER.map(n => [n, S.filter(s => s.section === n && !used.has(s.id)).length]).filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]);
     const secLink = n => `#/rubrika/${encodeURIComponent(n)}`;
@@ -456,6 +456,8 @@
     const n = c => days.reduce((t, d) => t + Object.values(d.c[c.id] || {}).reduce((a, v) => a + (v[1] || 0), 0), 0);
     const C = E.candidates.map((c, i) => ({c, i, n: n(c), pg: by(c, "pro_government"), cr: by(c, "critical")})).filter(x => x.c.status !== "withdrawn"), tot = C.reduce((a, x) => a + x.n, 0) || 1;
     C.sort((a, b) => b.n - a.n);
+    const OUT = E.candidates.filter(c => c.status === "withdrawn").map(c => ({c, i: 0, n: 0, pg: 0, cr: 0, out: 1}));
+    const wd = c => { const [, m, d] = (c.withdrawn || "").split("-"); return m ? `${+d}. ${+m}.` : ""; };
     const d0 = new Date(called + "T00:00:00"), d1 = new Date(date + "T07:00:00");
     const left = Math.max(0, Math.ceil((d1 - Date.now()) / 864e5)), span = Math.round((d1 - d0) / 864e5), gone = Math.max(0, Math.min(span, span - left));
     const dLab = d1.toLocaleDateString("sr-Latn-RS", {day: "numeric", month: "long"});
@@ -469,7 +471,9 @@
         <div class="x-el-cd" aria-label="${left} ${left === 1 ? "dan" : "dana"} do izbora"><b>${left}</b><span>${left === 1 ? "dan" : "dana"}<br>do izbora</span>
           <div class="x-el-ticks" aria-hidden="true">${Array.from({length: span}, (_, i) => `<i class="${i < gone ? "on" : ""}"></i>`).join("")}</div></div>
       </div>
-      <div class="x-el-c" style="--n:${C.length}">${C.map(x => `<a href="izbori/" class="x-ek">
+      <div class="x-el-c" style="--n:${C.length + OUT.length}">${[...C, ...OUT].map(x => x.out ? `<a href="izbori/" class="x-ek x-ek-out">
+        <div class="x-ek-img"><img src="img/lica/${esc(x.c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="x-ek-p x-ek-w">Odustala</span></div>
+        <div class="x-ek-t"><h3>${esc(x.c.name || x.c.short)}</h3><p>${esc(x.c.nominator || "")}</p><div class="x-ek-s"><span class="x-ek-none">Povukla kandidaturu${wd(x.c) ? " " + wd(x.c) : ""} Ne ulazi u udeo pominjanja.</span></div></div></a>` : `<a href="izbori/" class="x-ek">
         <div class="x-ek-img"><img src="img/lica/${esc(x.c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="x-ek-p">${Math.round(100 * x.n / tot)}<small>%</small></span></div>
         <div class="x-ek-t"><h3>${esc(x.c.name || x.c.short)}</h3>${x.c.nominator ? `<p>${esc(x.c.nominator)}</p>` : ""}${split(x)}</div></a>`).join("")}</div>
       ${nlMini("izbori", "Izbori 27. decembra", "Kako koja strana pokriva kandidate, u brifingu svako jutro u 7. <a href=\"izbori/\">Pratite izbore</a>")}
