@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 HERE = Path(__file__).resolve().parent
 SITE = HERE / "site"
 ASSETS = HERE / "assets"
-KEEP_DAYS = 10          # how long a story page stays online after the story left the front page
+KEEP_DAYS = 5           # how long a story page stays online after the story left the front page
 MIN_OUTLETS = 3         # a comparison needs at least three outlets to be worth a page
 TZ = ZoneInfo("Europe/Belgrade")
 
@@ -472,7 +472,7 @@ def page_title(rec):
 
 def story_html(rec, live, site, v):
     url = f"{site}vest/{rec['id']}/"
-    img = f"{site}og/{rec['id']}.png"
+    img = f"{site}og/{rec['id']}.png" if (SITE / "og" / f"{rec['id']}.png").exists() else f"{site}og/default.png"
     desc = describe(rec)
     p, c, o, n, sentence = coverage(rec)
     cols = {}
@@ -811,6 +811,9 @@ def build(con, data):
         for f in (SITE / "og").glob("*.png"):
             f.unlink()
         ver.write_text(CARD_VERSION)
+    # Size budget: GitHub Pages refuses sites above 1 GB, and ~16k stories x 180 KB cards had grown the site to 2.8 GB.
+    # Only live stories get a full card with artwork (~180 KB). Stories seen in the last two days get a plain card (~15 KB).
+    # Older stories have no card of their own and use og/default.png.
     keep_ids = {rec["id"] for rec, _, _ in recs}
     for f in (SITE / "og").glob("*.png"):
         if f.stem not in ("default", "izbori-nedelja", "izbori-nedelja-x") and f.stem not in keep_ids:
@@ -820,11 +823,15 @@ def build(con, data):
     for rec, live, last_seen in recs:
         d = SITE / "vest" / rec["id"]
         d.mkdir()
+        cardf = SITE / "og" / f"{rec['id']}.png"
+        if live:
+            cardf.write_bytes(card(rec["headline"], rec["split"], rec["n"], rec["blind"], host=host, art=art_for(rec)))
+        elif last_seen >= recent:
+            if not cardf.exists() or cardf.stat().st_size > 60_000:     # an old card with artwork is redrawn small
+                cardf.write_bytes(card(rec["headline"], rec["split"], rec["n"], rec["blind"], host=host, art=None))
+        elif cardf.exists():
+            cardf.unlink()
         (d / "index.html").write_text(story_html(rec, live, site, v), encoding="utf-8")
-        fresh = live or last_seen >= recent
-        if not fresh and (SITE / "og" / f"{rec['id']}.png").exists():
-            continue
-        (SITE / "og" / f"{rec['id']}.png").write_bytes(card(rec["headline"], rec["split"], rec["n"], rec["blind"], host=host, art=art_for(rec) if fresh else None))   # artwork only for current stories: keeps the build fast
     (SITE / "og" / "default.png").write_bytes(card("Ista vest, dve strane", {"pro_government": 5, "critical": 5}, 12, counts=False, sub="Uporedite kako je prenose režimski i provladini mediji – i šta jedna strana prećuti.", host=host, art=SITE / "img" / "sekcije" / "vesti.webp"))
     for name, tall in (("izbori-nedelja", True), ("izbori-nedelja-x", False)):   # weekly election card, redrawn on every build
         try:
