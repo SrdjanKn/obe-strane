@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 21;
+  const OUTLET_PHOTOS = false, ART_VER = 22;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -56,7 +56,7 @@
     return "";
   };
   // several pictures per section, so a page does not repeat one image: a story always gets the same one (picked from its id)
-  const ART_N = {drustvo: 4};   // e.g. {drustvo: 3}: drustvo.webp, drustvo-2.webp, drustvo-3.webp
+  const ART_N = {drustvo: 4, politika: 3, ekonomija: 3, hronika: 3};   // e.g. {drustvo: 3}: drustvo.webp, drustvo-2.webp, drustvo-3.webp
   const ART_V = (sec, id) => { const k = ART[sec] || "vesti", n = ART_N[k] || 1, h = [...String(id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % n;
     return `img/sekcije/${k}${h ? "-" + (h + 1) : ""}.webp?v=${ART_VER}`; };
   const ACR = /^(?:\p{Lu}{2,3}|NATO|BIRN|CRTA|KFOR|UEFA|FIFA|OEBS|OSCE|UNHCR|ELSA|NALED)$/u, WORDS = /^(?:TZV|I|U|NA|DA|ZA|SA|OD|DO|JE|SE|NE|LI|ILI|NI|TO|TA|TI|MI|VI|ON|ONA|ONI|NAS|VAS|SAM|SVE|JOŠ|ŠTA|KO|GDE|BEZ|PRE|POD|NAD|OVO|OVA|TOJ|ČAK|SAD|DAN|NOĆ|MOJ|TVOJ|KAD|ALI|ZBOG|IMA|NEMA|BIO|BILA|DVA|TRI|SVI|NJU|NJE|NJIH|NJEGA|NJOJ|MU|JOJ|IH|GA|ĆE|HIT|ŠOK|UŽAS|HAOS|VIDEO|FOTO|EVO|OVDE)$/u;

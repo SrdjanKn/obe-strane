@@ -176,7 +176,7 @@ TOPICS = [("eksplozija", r"baric|prva iskra|eksplozij|eksplodir"), ("rem", r"\br
           ("izbori", r"izbori|izbora|izborn|izbore|glasanj|birac|kampanj|kandidat"), ("skupstina", r"skupstin|parlament|poslanic"),
           ("pravosudje", r"tuzilast|tuzilac|sudij|presud|optuznic"), ("mediji", r"medij|novinar|televizij|tabloid|\bn1\b|nova s\b"),
           ("region", r"\bregion|zapadn\w* balkan|hrvatsk|bosn|crnogor|slovenij|makedon|sarajev|zagreb|podgoric|skoplj|republik\w* srpsk")]
-ART_N = {"drustvo": 4}      # pictures per section (drustvo.webp, drustvo-2.webp ...); keep equal to ART_N in app.js
+ART_N = {"drustvo": 4, "politika": 3, "ekonomija": 3, "hronika": 3}      # pictures per section (drustvo.webp, drustvo-2.webp ...); keep equal to ART_N in app.js
 SECTION_ART = {"Politika": "politika", "Društvo": "drustvo", "Hronika": "hronika", "Ekonomija": "ekonomija", "Svet": "svet",
                "Region": "region", "Kultura": "kultura"}
 
