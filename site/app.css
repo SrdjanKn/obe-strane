@@ -921,7 +921,7 @@ nav.sections a.amber svg,.compact-head nav a.sig svg{box-sizing:content-box;widt
 .mv-dots i{width:9px;height:9px;border-radius:50%}
 .mv-m{margin-top:8px;font:500 12.5px var(--sans);color:var(--ink3)}
 @media (max-width:1100px){.mv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:760px){.mv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}.mv-c h3{font-size:16px}.mv-tabs{flex-wrap:nowrap;overflow-x:auto;margin-right:-20px;padding-right:20px}.mv-tab{flex:0 0 auto}}
+@media (max-width:760px){.mv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}.mv-c h3{font-size:16px}.mv-tabs{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px}.mv-tab{flex:0 0 auto}}
 /* ---- bilten (2026-12): yellow band with a preview of tomorrow's e-mail built from today's briefing ---- */
 .news.nl2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px 48px;align-items:center;padding:44px 52px 0;border-radius:28px;background:var(--sig);margin-top:72px;overflow:hidden}
 .nl2-k{display:flex;align-items:center;gap:6px;font:700 15px var(--sans)}
@@ -1023,3 +1023,6 @@ body.drw-on{overflow:hidden}
   .intro-l{display:none}
   .intro-in{padding:12px 16px;gap:10px}
 }
+
+/* never let anything push the page wider than the screen (iOS Safari then pans the whole page sideways) */
+html,body{overflow-x:clip;max-width:100%}
