@@ -450,6 +450,7 @@
   }
   function v2Election() {
     const E = D.election; if (!E || !(E.candidates || []).length || !(E.days || []).length) return "";
+    if (izSilent()) return `<section class="x-el" aria-label="Izborna tišina"><div class="x-wrap"><div class="x-el-top"><a class="x-el-h" href="izbori/"><span class="x-el-k">Predsednički izbori</span><h2>Izborna tišina: uputstva za glasanje su na stranici RIK-a</h2></a></div></div></section>`;
     const called = (E.election || {}).called || "2026-11-27", date = (E.election || {}).date || "2026-12-27";
     const days = E.days.filter(d => d.d >= called).slice(-7);
     const by = (c, k) => days.reduce((t, d) => t + ((d.c[c.id] || {})[k] || [0, 0])[1], 0);
@@ -1093,6 +1094,32 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { go(e.target); io.unobserve(e.target); } }), {threshold: .2});
     secs.forEach(el => io.observe(el));
   }
+  // ---- izbori: vodič za birače (official links only) and silence mode
+  // Election silence is switched by the clock, so it needs no deploy. The window is the one reported for earlier elections (48 h before polling
+  // day at midnight, until polls close at 20:00); CONFIRM with RIK or a lawyer and change the two dates here if they differ.
+  const IZ_SILENCE = {from: "2026-12-25T00:00:00+01:00", to: "2026-12-27T20:00:00+01:00"};
+  const izSilent = () => { const t = Date.now(); return t >= Date.parse(IZ_SILENCE.from) && t <= Date.parse(IZ_SILENCE.to); };
+  const RIK = "https://www.rik.parlament.gov.rs/";
+  const IZ_LINKS = [
+    ["Da li sam u biračkom spisku?", "Provera izvoda iz biračkog spiska", RIK + "tekst/9033/provera-izvoda-iz-birackog-spiska.php"],
+    ["Gde glasam?", "Biračka mesta na stranici RIK-a", RIK + "biracka-mesta/"],
+    ["Portal za birače", "Zvanični portal sa uputstvima", "https://biraci.parlament.gov.rs/"],
+    ["O izborima za predsednika", "Pravila i postupak, na stranici RIK-a", RIK + "tekst/78/o-izborima-za-predsednika-republike.php"],
+    ["Saopštenja RIK-a", "Odluke, rokovi i lista kandidata", RIK + "sekcija/34/saopstenja-za-javnost.php"]];
+  const RIK_PROCLAIMED = new Set(["saicic", "dacic", "karic", "mihajlovic"]);   // proclaimed by RIK per Tanjug/N1/RSE reports; edit when the list changes
+  const izLinks = () => `<div class="iz-gl">${IZ_LINKS.map(([h, t, u]) => `<a href="${u}" target="_blank" rel="noopener"><b>${h}</b><span>${t}</span></a>`).join("")}</div>`;
+  function izGuide(C) {
+    const wdt = c => { const [, m, d] = (c.withdrawn || "").split("-"); return m ? ` ${+d}. ${+m}.` : ""; };
+    const rows = C.map(c => `<li><div><b>${esc(c.name)}</b><span class="meta">${esc(c.nominator || "")}</span></div>
+      <span class="iz-gs ${c.status === "withdrawn" ? "off" : ""}">${c.status === "withdrawn" ? "Povukao kandidaturu" + wdt(c) : RIK_PROCLAIMED.has(c.id) ? "Kandidatura proglašena" : "Najavljena kandidatura"}</span></li>`).join("");
+    return `<section class="iz-guide" id="vodic"><div class="sec-head"><h2>Vodič za birače</h2><span class="meta">samo zvanični izvori</span></div>
+      <p class="page-p">Datum i vreme glasanja, vaše biračko mesto i rokove proveravajte na zvaničnim stranicama Republičke izborne komisije (RIK). Mi ne objavljujemo uputstva o glasanju, nego vas vodimo do izvora.</p>
+      ${izLinks()}
+      ${rows ? `<h3 class="iz-gh3">Ko je u trci</h3><ul class="iz-gl2">${rows}</ul><p class="meta">Status prema izveštajima medija o odlukama RIK-a. Zvaničnu listu i redosled kandidata objavljuje RIK.</p>` : ""}
+    </section>`;
+  }
+  const izSilentNote = () => `<section class="iz-silence" role="note"><h2>Izborna tišina</h2>
+    <p>Dok traje izborna tišina ne prikazujemo kandidate, njihove izjave ni brojke o pominjanju. Vesti i dalje možete čitati na naslovnoj strani, a uputstva za glasanje su na zvaničnim stranicama RIK-a.</p>${izLinks()}</section>`;
   function izboriPage() {
     const E = D.election || {candidates: [], days: []}, C = E.candidates || [];
     const called = (E.election || {}).called || "2026-11-27";
@@ -1109,7 +1136,8 @@
     const INK = IZ_INK;
     const head = `${compactHeader()}<main class="wrap iz"><h1 class="page-h">Izbori 2026: ko o kome piše</h1>
       <p class="page-p">Predsednički izbori su 27. decembra 2026. Svakog dana brojimo koliko medija piše o kojem kandidatu, koje strane to rade i šta kandidati kažu. Bez anketa, bez prognoza i bez preporuka za koga glasati.</p>`;
-    if (!C.length || !days.length) return head + `<p class="meta" style="margin:24px 0 60px">Merenje je tek počelo. Prvi podaci se pojavljuju posle prve cele dnevne serije.</p></main>${footer()}`;
+    if (izSilent()) return head + izSilentNote() + `</main>${footer()}`;
+    if (!C.length || !days.length) return head + izGuide(C) + `<p class="meta" style="margin:24px 0 60px">Merenje je tek počelo. Prvi podaci se pojavljuju posle prve cele dnevne serije.</p></main>${footer()}`;
     // 1. race for attention: one row per candidate, bar length relative to the leader, animated in
     const ranked = C.map((c, i) => ({c, i, n: tot(c.id)})).filter(x => !out_(x.c)).sort((a, b) => b.n - a.n), lead = Math.max(1, (ranked[0] || {n: 1}).n);
     const gone = C.filter(out_);
@@ -1160,7 +1188,7 @@
     const nm = id => (C.find(c => c.id === id) || {}).short || id;
     const bs = bsAll.length ? `<section><div class="sec-head"><h2>Prećutano o kandidatima</h2><span class="meta">vesti o kandidatu koje je prenela samo jedna strana</span></div>
       <div class="iz-bs">${bsAll.map(s => `<a href="${link(s)}"><span class="meta">${esc(s.cand.map(nm).join(", "))} · ${s.blindspot === "pro_government" ? "režimski mediji nisu preneli" : "provladini mediji nisu preneli"}</span><div class="hl">${esc(s.headline)}</div></a>`).join("")}</div></section>` : "";
-    return head + race + trend + `<div class="sec-head"><h2>Kako pišu dve strane</h2><span class="meta">najnoviji naslovi o svakom kandidatu</span></div><div class="iz-grid">${cards}</div>${heat}${quotesSec}${bs}
+    return head + izGuide(C) + race + trend + `<div class="sec-head"><h2>Kako pišu dve strane</h2><span class="meta">najnoviji naslovi o svakom kandidatu</span></div><div class="iz-grid">${cards}</div>${heat}${quotesSec}${bs}
       <p class="meta iz-note">Brojimo članke iz medija koje pratimo koji pominju kandidata u naslovu ili uvodu, sa svim padežima i na oba pisma. Nije svako pominjanje vest o kandidatu, pa brojke pokazuju pažnju, a ne ton. Prikazujemo samo naslove i izjave sa vezom ka medijima. Na listi su samo javno najavljeni kandidati; službenu listu objavljuje RIK. Grupe medija su iste kao na ostatku sajta, <a href="metodologija/">kako ih određujemo</a>.</p></main>${footer()}`;
   }
 
