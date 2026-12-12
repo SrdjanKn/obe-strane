@@ -176,6 +176,7 @@ TOPICS = [("eksplozija", r"baric|prva iskra|eksplozij|eksplodir"), ("rem", r"\br
           ("izbori", r"izbori|izbora|izborn|izbore|glasanj|birac|kampanj|kandidat"), ("skupstina", r"skupstin|parlament|poslanic"),
           ("pravosudje", r"tuzilast|tuzilac|sudij|presud|optuznic"), ("mediji", r"medij|novinar|televizij|tabloid|\bn1\b|nova s\b"),
           ("region", r"\bregion|zapadn\w* balkan|hrvatsk|bosn|crnogor|slovenij|makedon|sarajev|zagreb|podgoric|skoplj|republik\w* srpsk")]
+TOPIC_N = {"eksplozija": 3}   # pictures per topic (eksplozija.webp, eksplozija-2.webp ...); keep equal to TOPIC_N in app.js
 ART_N = {"drustvo": 4, "politika": 3, "ekonomija": 3, "hronika": 3}      # pictures per section (drustvo.webp, drustvo-2.webp ...); keep equal to ART_N in app.js
 SECTION_ART = {"Politika": "politika", "Društvo": "drustvo", "Hronika": "hronika", "Ekonomija": "ekonomija", "Svet": "svet",
                "Region": "region", "Kultura": "kultura"}
@@ -204,7 +205,12 @@ def art_for(rec):
         if hit and k == "region":
             continue                                    # old red-style art retired until redrawn: use the section picture
         if hit and not (k == "pravosudje" and rec.get("section") not in ("Politika", "Društvo")) and not (k == "eksplozija" and rec.get("section") not in ("Hronika", "Društvo")):
-            return img / "teme" / f"{k}.webp"
+            n = TOPIC_N.get(k, 1)
+            h = 7                                       # same hash as app.js, so the card matches the site
+            for c in str(rec.get("id", "")):
+                h = (h * 31 + ord(c)) & 0xFFFFFFFF
+            h %= n
+            return img / "teme" / f"{k}{'-' + str(h + 1) if h else ''}.webp"
     k = SECTION_ART.get(rec.get("section"), "vesti")
     n = ART_N.get(k, 1)
     h = 7                                               # same hash as app.js ART_V, so the card matches the site

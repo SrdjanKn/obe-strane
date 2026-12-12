@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 22;
+  const OUTLET_PHOTOS = false, ART_VER = 23;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -46,12 +46,14 @@
     ["pravosudje", /tuzilast|tuzilac|sudij|presud|optuznic/], ["mediji", /medij|novinar|televizij|tabloid|\bn1\b|nova s\b/],
     ["region", /\bregion|zapadn\w* balkan|hrvatsk|bosn|crnogor|slovenij|makedon|sarajev|zagreb|podgoric|skoplj|republik\w* srpsk/]];
   const OLD_ART = new Set(["region"]);   // still in the old red style
+  const TOPIC_N = {eksplozija: 3};   // pictures per topic: eksplozija.webp, eksplozija-2.webp, eksplozija-3.webp (picked from the story id, same rule as ART_V)
+  const idHash = id => [...String(id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const topicArt = x => {
     const h = plain(x.headline);
     for (const [k, re] of TOPIC_ART) {
       const hit = re.test(h) || (k === "sad" && /\bSAD\b/.test(x.headline)) || (k === "energetika" && /\bNIS\b/.test(x.headline));
       if (hit && OLD_ART.has(k)) continue;   // old red-style art retired until redrawn: Region stories use the section picture, others their own section
-      if (hit && !(k === "pravosudje" && !/^(Politika|Društvo)$/.test(x.section)) && !(k === "eksplozija" && !/^(Hronika|Društvo)$/.test(x.section))) return `img/teme/${k}.webp?v=${ART_VER}`;
+      if (hit && !(k === "pravosudje" && !/^(Politika|Društvo)$/.test(x.section)) && !(k === "eksplozija" && !/^(Hronika|Društvo)$/.test(x.section))) { const h = idHash(x.id) % (TOPIC_N[k] || 1); return `img/teme/${k}${h ? "-" + (h + 1) : ""}.webp?v=${ART_VER}`; }
     }
     return "";
   };
