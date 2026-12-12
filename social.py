@@ -26,9 +26,8 @@ def load():
     t = (SITE / "data.js").read_text()
     return json.loads(t[t.index("{"): t.rindex("}") + 1])
 
-
 def data_uri(path):
-    p = Path(path)
+    p = Path(str(path).split("?")[0])
     mime = {"svg": "image/svg+xml", "webp": "image/webp", "png": "image/png", "jpg": "image/jpeg"}[p.suffix[1:]]
     return f"data:{mime};base64," + base64.b64encode(p.read_bytes()).decode()
 
@@ -88,7 +87,7 @@ def cover(rec, art, tag, size="f"):
 
 
 def quote(rec, camp, item, src, label, color, size="f", note=""):
-    logo = SITE / src["logo"]
+    logo = SITE / src["logo"].split("?")[0]
     L = len(item["title"])
     qs = 100 if L < 50 else 88 if L < 80 else 76 if L < 120 else 64
     return f"""<div class="s {size}" style="background:{PAPER};color:{INK}">
@@ -159,7 +158,7 @@ def pick(rec, sources, camp):
     best = None
     for it in rec["items"]:
         s = sources.get(it["source"])
-        if not s or s["camp"] != camp or not (SITE / s["logo"]).exists():
+        if not s or s["camp"] != camp or not (SITE / s["logo"].split("?")[0]).exists():
             continue
         title = it["title"]
         if title.isupper():
