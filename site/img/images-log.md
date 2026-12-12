@@ -2,3 +2,4 @@
 - 2026-12-10: teme/protesti and teme/nadstresnica redrawn in the black+yellow risograph style (Higgsfield GPT Image 2.6, text prompts only, no real people or text); old red versions retired; ART_VER 17
 - 2026-12-10: lica/dacic (Ivica Dačić) replaced with a new engraving portrait (Higgsfield GPT Image 2.6 from a reference photo supplied by Srdjan; flag/red background removed); ART_VER 18
 - 2026-12-11: lica/dacic replaced again with a centered engraving portrait (Higgsfield GPT Image 2.6, reference photo from Srdjan); ART_VER 19
+- 2026-12-12: teme/fabrika-eksplozija (Higgsfield GPT Image 2.6, text prompt, risograph style, no people); used for the Barić plant explosion social post
