@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 19;
+  const OUTLET_PHOTOS = false, ART_VER = 20;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -37,6 +37,7 @@
   // Slike tema: priča dobija sliku teme ako je naslov jasno pominje (redosled je prioritet). Pravosuđe samo u Politici i Društvu (u Hronici je sirena); SAD i NIS se prepoznaju samo velikim slovima.
   const plain = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "dj");
   const TOPIC_ART = [
+    ["eksplozija", /baric|prva iskra|eksplozij|eksplodir/],
     ["rem", /\brem(?:a|u|om|e|i)?\b|regulatorn\w* tel\w* za elektronsk|elektronsk\w* medij/], ["nadstresnica", /nadstresnic|kanop/], ["litijum", /litijum|rio tinto|jadar/], ["kosovo", /kosov|pristin|kurti|kfor/],
     ["kina", /\bkin[aeiu]\b|kinesk|peking/], ["sad", /tramp|trump|vasington|bela kuc|ameri[ck]/],
     ["rusija-ukrajina", /ukrajin|rusij|rusk|moskv|kijev/], ["eu", /evropsk\w* unij|\beu\b|brisel|evropsk\w* komisij/],
@@ -50,7 +51,7 @@
     for (const [k, re] of TOPIC_ART) {
       const hit = re.test(h) || (k === "sad" && /\bSAD\b/.test(x.headline)) || (k === "energetika" && /\bNIS\b/.test(x.headline));
       if (hit && OLD_ART.has(k)) continue;   // old red-style art retired until redrawn: Region stories use the section picture, others their own section
-      if (hit && !(k === "pravosudje" && !/^(Politika|Društvo)$/.test(x.section))) return `img/teme/${k}.webp?v=${ART_VER}`;
+      if (hit && !(k === "pravosudje" && !/^(Politika|Društvo)$/.test(x.section)) && !(k === "eksplozija" && !/^(Hronika|Društvo)$/.test(x.section))) return `img/teme/${k}.webp?v=${ART_VER}`;
     }
     return "";
   };

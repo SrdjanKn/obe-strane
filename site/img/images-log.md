@@ -3,3 +3,4 @@
 - 2026-12-10: lica/dacic (Ivica Dačić) replaced with a new engraving portrait (Higgsfield GPT Image 2.6 from a reference photo supplied by Srdjan; flag/red background removed); ART_VER 18
 - 2026-12-11: lica/dacic replaced again with a centered engraving portrait (Higgsfield GPT Image 2.6, reference photo from Srdjan); ART_VER 19
 - 2026-12-12: teme/fabrika-eksplozija (Higgsfield GPT Image 2.6, text prompt, risograph style, no people); used for the Barić plant explosion social post
+- 2026-12-12: teme/eksplozija (copy of fabrika-eksplozija; Higgsfield GPT Image 2.6 text prompt, black+yellow risograph, no people) now used for explosion/Barič stories in Društvo and Hronika only; ART_VER 20
