@@ -494,7 +494,7 @@
       <div class="x-foot-top"><div class="x-foot-b">${brand(40)}<p>Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti, povezujemo ih sa izvorima.</p></div>
         <div><b>Rubrike</b>${secsWithNews().map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
         <div><b>Alati</b><a href="#/slepe-tacke">Slepe tačke</a><a href="izbori/">Izbori 2026</a><a href="#/proveri">Proveri link</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/ton">Kako se menja ton</a><a href="#/moja-ishrana">Moja medijska ishrana</a></div>
-        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a>${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a><a class="gps" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a></div></div>
+        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a>${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/pratim">Moje praćenje</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a><a class="gps" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a></div></div>
       <div class="x-foot-bot">${balanceLine()}. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima. <a href="?v1#/">Stari izgled</a></div>
     </div></footer>`;
   // shared with the current home: the black blind-spot band and the section rows
@@ -894,7 +894,7 @@
         <div class="drw-g"><b>Rubrike</b>${L("#/", "Naslovna")}${L("#/slepe-tacke", EYE + "Slepe tačke", 'class="amber"')}${secsWithNews().map(n => L("#/rubrika/" + encodeURIComponent(n), n)).join("")}</div>
         <div class="drw-g"><b>Alati</b>${L("#/brifing", "Jutarnji brifing")}${L("izbori/", "Izbori 2026")}${L("#/proveri", "Proveri link")}${L("#/najrazlicitije", "Ista vest, različiti naslovi")}${L("#/ton", "Kako se menja ton")}</div>
         ${topics.length ? `<div class="drw-g"><b>U fokusu</b>${topics.map(x => L("#/tema/" + x.slug, esc(x.name))).join("")}</div>` : ""}
-        <div class="drw-g"><b>O projektu</b>${L("metodologija/", "Kako radimo")}${L("#/o-nama", "O nama")}${L("#/izvori", "Izvori i vlasništvo")}${L("#/ispravke", "Ispravke")}${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a class="gps" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a></div>
+        <div class="drw-g"><b>O projektu</b>${L("metodologija/", "Kako radimo")}${L("#/o-nama", "O nama")}${L("#/izvori", "Izvori i vlasništvo")}${L("#/pratim", "Moje praćenje")}${L("#/ispravke", "Ispravke")}${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a class="gps" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a></div>
       </div></aside>`;
     document.body.appendChild(d);
     document.body.classList.add("drw-on");
@@ -1496,6 +1496,7 @@
         <div class="mp-id">
           <div class="mp-logo">${logo(id, 64)}</div>
           <h1>${esc(s.name)}</h1>
+          ${followBtn("o", id)}
           <a class="mp-home" href="${esc(safe(s.home))}" target="_blank" rel="noopener">${esc(host(s.home))} ↗</a>
         </div>
         <div class="mp-where">
@@ -1539,7 +1540,7 @@
     const who = p && c ? (Math.abs(p - c) <= Math.max(1, (p + c) * .1) ? "Obe strane podjednako prate ovu temu" : p > c ? "Ovu temu više prate režimski mediji" : "Ovu temu više prate provladini mediji") : "Ovu temu prati samo jedna strana";
     const bsWord = bs === 1 ? "slepa tačka" : bs < 5 ? "slepe tačke" : "slepih tačaka";
     return `${header("topic")}<main class="wrap">
-      <div style="padding-top:22px">${kick("Tema")}</div><h1 class="page-h" style="margin-top:0">${esc(t.name)}</h1>
+      <div style="padding-top:22px">${kick("Tema")}</div><h1 class="page-h" style="margin-top:0">${esc(t.name)}</h1><div style="margin:-4px 0 12px">${followBtn("t", slug)}</div>
       <p class="page-p">${list.length} ${form(list.length, "prica")} u poslednjih ${D.hours} sati. ${who}: ${p} ${form(p, "pro_government")} i ${c} ${form(c, "critical")} ${form(c || p, "medij")}${bs ? `, uz ${bs} ${bsWord}` : ""}.</p>
       <div style="max-width:720px">${bar(agg, 12)}<div class="cov"><span class="pg"><b>${share(agg, "pro_government")}%</b> režimski</span><span>${agg.sources} objava</span><span class="cr"><b>${share(agg, "critical")}%</b> provladini</span></div></div>
       <div class="strip" style="margin-top:30px">${list.slice(0, 4).map(stripCard).join("")}</div>
@@ -1601,6 +1602,29 @@
       <button class="shr-t" id="save" type="button" aria-pressed="${on}" title="${on ? "Ukloni iz sačuvanih" : "Sačuvaj vest"}" aria-label="Sačuvaj vest"><svg viewBox="0 0 24 24" width="22" height="22" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
       <span class="shr-msg" id="shr-msg" role="status" aria-live="polite"></span></div>`;
   }
+  // ---- "Moje praćenje": topics and outlets a reader follows, kept only in this browser (localStorage), never sent anywhere
+  const FOLLOW = "obe-strane-prati";
+  const follows = () => { try { const a = JSON.parse(localStorage.getItem(FOLLOW) || "[]"); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+  const putFollows = a => { try { localStorage.setItem(FOLLOW, JSON.stringify(a.slice(0, 40))); } catch (_) {} };
+  const isFollowing = (k, id) => follows().some(f => f.k === k && f.id === id);
+  const followBtn = (k, id) => { const on = isFollowing(k, id);
+    return `<button type="button" class="fol${on ? " on" : ""}" data-follow="${k}:${esc(id)}" aria-pressed="${on}">${on ? "Pratite" : "Prati"}</button>`; };
+  function followPage() {
+    const F = follows(), topics = D.topics || [];
+    const part = F.map(f => {
+      const list = f.k === "t" ? D.stories.filter(x => (x.topics || []).includes(f.id)) : D.stories.filter(x => x.items.some(i => i.source === f.id));
+      const name = f.k === "t" ? ((topics.find(t => t.slug === f.id) || {}).name || f.n) : ((D.sources.find(x => x.id === f.id) || {}).name || f.n);
+      const href = f.k === "t" ? `#/tema/${esc(f.id)}` : `#/izvor/${esc(f.id)}`;
+      const agg = list.length ? sumSplit(list) : null;
+      return `<section class="fol-sec"><div class="sec-head"><h2><a href="${href}">${esc(name)}</a> <span class="meta">${f.k === "t" ? "tema" : "medij"}</span></h2>${followBtn(f.k, f.id)}</div>
+        ${agg ? `<div style="max-width:560px">${bar(agg, 10)}<div class="cov"><span class="pg"><b>${share(agg, "pro_government")}%</b> režimski</span><span>${list.length} ${form(list.length, "prica")}</span><span class="cr"><b>${share(agg, "critical")}%</b> provladini</span></div></div>
+        <div class="grid3" style="margin-top:18px">${list.slice(0, 3).map(x => listItem(x, true)).join("")}</div>` : `<p class="meta">Trenutno nema vesti.</p>`}</section>`; }).join("");
+    const sug = topics.filter(t => !isFollowing("t", t.slug)).slice(0, 12);
+    return `${header("follow")}<main class="wrap"><div class="prose" style="max-width:none"><h1 class="page-h">Moje praćenje</h1>
+      <p class="page-p">Pratite teme i medije, pa ovde vidite šta se o njima piše i kako ih pokrivaju obe strane. Lista ostaje samo u ovom pregledaču i nikuda se ne šalje.</p></div>
+      ${F.length ? part : `<p class="meta" style="margin:8px 0 24px">Još ništa ne pratite. Pritisnite „Prati“ na stranici teme ili medija.</p>`}
+      ${sug.length ? `<section><div class="sec-head"><h2>Teme koje možete da pratite</h2></div><div class="fol-sug">${sug.map(t => `<span class="fol-chip"><a href="#/tema/${esc(t.slug)}">${esc(t.name)}</a>${followBtn("t", t.slug)}</span>`).join("")}</div></section>` : ""}</main>${footer()}`;
+  }
   function savedPage() {
     const L = saved().sort((a, b) => b.at - a.at);
     return `${header("saved")}<main class="wrap"><div class="prose"><h1 class="page-h">Sačuvane vesti</h1>
@@ -1608,6 +1632,15 @@
         : `<p>Još nema sačuvanih vesti. Na stranici vesti pritisnite oznaku za čuvanje, pored dugmadi za deljenje.</p>`}
       <p class="meta">Sačuvane vesti pamti samo ovaj pregledač. Stare vesti mogu da nestanu sa sajta posle desetak dana.</p></div></main>${footer()}`;
   }
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-follow]"); if (!b) return;
+    e.preventDefault(); const [k, ...r] = b.dataset.follow.split(":"), id = r.join(":");
+    const name = k === "t" ? ((D.topics || []).find(t => t.slug === id) || {}).name : ((D.sources || []).find(x => x.id === id) || {}).name;
+    const F = follows(), on = F.some(f => f.k === k && f.id === id);
+    putFollows(on ? F.filter(f => !(f.k === k && f.id === id)) : [...F, {k, id, n: name || id}]);
+    document.querySelectorAll(`[data-follow="${CSS.escape(b.dataset.follow)}"]`).forEach(x => { x.classList.toggle("on", !on); x.setAttribute("aria-pressed", String(!on)); x.textContent = on ? "Prati" : "Pratite"; });
+    if (/pratim/.test(location.hash) && on) render();
+  });
   // clean address of the page being read: stories have their own URL (vest/<id>/), everything else stays as is
   // clean addresses: stories, the election page, topics, sections and the main tools have real pages (written by seo.py);
   // everything else keeps the #/ form. cleanOf("tema/izbori") -> "tema/izbori/"
@@ -1640,7 +1673,7 @@
     const arg = decodeURIComponent(rest.join("/"));
     app.innerHTML = page === "vest" ? story(arg) : page === "rubrika" ? section(arg) : page === "slepe-tacke" ? blindspots(arg)
       : page === "izvori" ? sources() : page === "izvor" ? outletPage(arg) : page === "pretraga" ? search(arg)
-      : page === "o-nama" ? about() : page === "sacuvano" ? savedPage() : page === "brifing" ? briefingPage() : page === "tema" ? topicPage(arg)
+      : page === "o-nama" ? about() : page === "sacuvano" ? savedPage() : page === "pratim" ? followPage() : page === "brifing" ? briefingPage() : page === "tema" ? topicPage(arg)
       : page === "moja-ishrana" ? dietPage() : page === "proveri" ? checkPage(arg) : page === "ton" ? tonePage() : page === "izbori" ? izboriPage() : page === "reci" ? wordsPage() : page === "citati" ? quotesPage(arg) : page === "podkasti" ? podcastsPage(arg) : page === "za-medije" ? forPublishers() : page === "najrazlicitije" ? spinPage() : page === "ispravke" ? corrections() : V2 ? homeV2() : home();
     document.body.classList.toggle("v2", V2 && !app.querySelector(".compact-head, .util"));
     if (page === "izbori") izAnim();
