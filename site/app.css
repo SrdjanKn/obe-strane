@@ -1026,3 +1026,6 @@ body.drw-on{overflow:hidden}
 
 /* never let anything push the page wider than the screen (iOS Safari then pans the whole page sideways) */
 html,body{overflow-x:clip;max-width:100%}
+
+.gps{display:inline-block;margin-top:10px;padding:8px 12px;border:1px solid currentColor;border-radius:999px;font-weight:600;font-size:13px;line-height:1.25;text-decoration:none}
+.gps:hover{background:#F5B800;border-color:#F5B800;color:#111}

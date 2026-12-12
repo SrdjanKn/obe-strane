@@ -493,7 +493,7 @@
       <div class="x-foot-top"><div class="x-foot-b">${brand(40)}<p>Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti, povezujemo ih sa izvorima.</p></div>
         <div><b>Rubrike</b>${secsWithNews().map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
         <div><b>Alati</b><a href="#/slepe-tacke">Slepe tačke</a><a href="izbori/">Izbori 2026</a><a href="#/proveri">Proveri link</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/ton">Kako se menja ton</a><a href="#/moja-ishrana">Moja medijska ishrana</a></div>
-        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a>${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div></div>
+        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a>${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a><a class="gps" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a></div></div>
       <div class="x-foot-bot">${balanceLine()}. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima. <a href="?v1#/">Stari izgled</a></div>
     </div></footer>`;
   // shared with the current home: the black blind-spot band and the section rows
@@ -893,7 +893,7 @@
         <div class="drw-g"><b>Rubrike</b>${L("#/", "Naslovna")}${L("#/slepe-tacke", EYE + "Slepe tačke", 'class="amber"')}${secsWithNews().map(n => L("#/rubrika/" + encodeURIComponent(n), n)).join("")}</div>
         <div class="drw-g"><b>Alati</b>${L("#/brifing", "Jutarnji brifing")}${L("izbori/", "Izbori 2026")}${L("#/proveri", "Proveri link")}${L("#/najrazlicitije", "Ista vest, različiti naslovi")}${L("#/ton", "Kako se menja ton")}</div>
         ${topics.length ? `<div class="drw-g"><b>U fokusu</b>${topics.map(x => L("#/tema/" + x.slug, esc(x.name))).join("")}</div>` : ""}
-        <div class="drw-g"><b>O projektu</b>${L("metodologija/", "Kako radimo")}${L("#/o-nama", "O nama")}${L("#/izvori", "Izvori i vlasništvo")}${L("#/ispravke", "Ispravke")}${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}</div>
+        <div class="drw-g"><b>O projektu</b>${L("metodologija/", "Kako radimo")}${L("#/o-nama", "O nama")}${L("#/izvori", "Izvori i vlasništvo")}${L("#/ispravke", "Ispravke")}${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a class="gps" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a></div>
       </div></aside>`;
     document.body.appendChild(d);
     document.body.classList.add("drw-on");
