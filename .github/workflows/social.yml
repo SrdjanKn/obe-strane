@@ -4,6 +4,19 @@ on:
   schedule:
     - cron: "43 6 * * *"        # about 07:45 Belgrade, after the morning briefing
   workflow_dispatch:
+    inputs:
+      story_id:
+        description: "Story id to post (empty = pick the best one automatically)"
+        required: false
+        default: ""
+      art_file:
+        description: "Optional illustration path in the repo, e.g. site/img/teme/fabrika.webp"
+        required: false
+        default: ""
+      tag:
+        description: "Optional chip on the cover, e.g. Hitno"
+        required: false
+        default: ""
 
 permissions:
   contents: write               # pushes the rendered files to the 'social' branch (not main)
@@ -29,4 +42,7 @@ jobs:
         env:
           BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
           GH_PUSH_TOKEN: ${{ github.token }}
+          STORY_ID: ${{ inputs.story_id }}
+          ART_FILE: ${{ inputs.art_file }}
+          POST_TAG: ${{ inputs.tag }}
         run: python3 social_post.py

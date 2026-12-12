@@ -11,7 +11,7 @@ Carousel slides (4:5, fills more of the feed than the old 1.9:1 cards):
     5 CTA
 Story: one 9:16 frame.  Reel: 3 frames cross-faded with a slow zoom (ffmpeg), no audio.
 """
-import base64, html, json, re, subprocess, sys
+import os, base64, html, json, re, subprocess, sys
 from pathlib import Path
 
 import seo
@@ -205,7 +205,7 @@ def build(story_id, outdir=None, tag=""):
     src = {s["id"]: s for s in d["sources"]}
     rec = next(s for s in d["stories"] if s["id"] == story_id)
     rec = {**rec, "split": rec["split"] if isinstance(rec["split"], dict) else json.loads(rec["split"]), "n": int(rec["sources"])}
-    art = seo.art_for(rec)
+    art = Path(os.environ["ART_FILE"]) if os.environ.get("ART_FILE") else seo.art_for(rec)
     out = Path(outdir or ROOT / "social_out" / story_id)
     ip, sp = pick(rec, src, "pro_government")
     ic, sc = pick(rec, src, "critical")

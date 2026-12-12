@@ -85,12 +85,13 @@ def main():
       t = urllib.request.urlopen(urllib.request.Request(f"{SITE_URL}/data.js", headers={"User-Agent": "obestrane-social"}), timeout=60).read().decode()
       (ROOT / "site" / "data.js").write_text(t)
     d = social.load()
-    s = pick_story(d, silent)
+    sid = os.environ.get("STORY_ID", "").strip()
+    s = next((x for x in d["stories"] if x["id"] == sid), None) if sid else pick_story(d, silent)
     if not s:
         print("no suitable story"); return 0
     today = f"{now:%Y-%m-%d}"
     out = ROOT / "social_out" / today
-    social.build(s["id"], out)
+    social.build(s["id"], out, tag=os.environ.get("POST_TAG", ""))
     print("rendered", s["id"], s["headline"])
     if os.environ.get("SOCIAL_DRY") or not TOKEN:
         return 0
