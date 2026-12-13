@@ -644,41 +644,84 @@
       <p class="ai-note">Ovaj sažetak je automatski napisao AI model na osnovu naslova i uvoda članaka, bez sopstvene ocene. Može da sadrži greške: proverite u izvornim člancima ispod. <a href="metodologija/">Kako radimo</a></p>
     </div></section>`;
   }
-  // ---- Licem u lice: one representative headline per side, what each side stresses, and the words that split them
+  // ---- Licem u lice: the two sides face each other. A coverage bar, the most typical headline of each side with the words that split them
+  // underlined, the side's other headlines rotating underneath, and a mirrored chart of those words. On phones the two sides swipe.
   function h2h(s, its, sw) {
     const pg = its.filter(i => i.camp === "pro_government"), cr = its.filter(i => i.camp === "critical");
     if (!pg.length && !cr.length) return "";
-    const rep = list => { if (list.length < 3) return list[0]; const T = list.map(i => tokSet(i.title));
+    const caps = t => String(t).replace(/[^\p{Lu}]/gu, "").length / (String(t).replace(/[^\p{L}]/gu, "").length || 1);
+    const rep = all => { const calmL = all.filter(i => caps(i.title) < .35), list = calmL.length ? calmL : all; if (list.length < 3) return list[0]; const T = list.map(i => tokSet(i.title));
       let best = 0, bs = -1; T.forEach((a, i) => { const sc = T.reduce((t, b, j) => t + (i === j ? 0 : jac(a, b)), 0); if (sc > bs) { bs = sc; best = i; } }); return list[best]; };
-    const a = s.ai || {}, n = s.sources;
-    const card = (k, list, emph) => { const col = VAR[k], word = k === "pro_government" ? "režimski" : "provladini";
-      if (!list.length) return `<div class="hh-side hh-empty" style="--c:${col}"><div class="hh-top"><span class="hh-lab">${LAB[k]}</span><span class="hh-n"><b>0</b> od ${n} medija</span></div>
-        <p class="hh-silent">${word[0].toUpperCase() + word.slice(1)} mediji ovu vest nisu objavili.</p><p class="hh-sub">Ako je neki ${word} medij objavi, pojaviće se ovde.</p></div>`;
-      const r = rep(list);
-      return `<div class="hh-side" style="--c:${col}"><div class="hh-top"><span class="hh-lab">${LAB[k]}</span><span class="hh-n"><b>${list.length}</b> od ${n} medija</span></div>
-        <a class="hh-hl" ${out(r.url, r.source)}>„${esc(r.title)}“</a>
-        <div class="hh-src">${logo(r.source, 16)}${esc(src(r.source).name)} · ${clock(r.published)}</div>
-        ${emph ? `<p class="hh-emph"><b>Naglašavaju:</b> ${esc(emph.replace(/^(Režimski|Provladini|Kritički) mediji\s+(ističu|naglašavaju)?\s*/i, ""))}</p>` : ""}
-        ${list.length > 1 ? `<button type="button" class="hh-more" data-go="poredjenje">Svi ${word} naslovi (${list.length})</button>` : ""}</div>`; };
-    // words that one side uses and the other mostly doesn't, counted in both sides' headlines
-    let words = "";
-    if (sw && pg.length && cr.length) {
-      const has = (list, st) => list.filter(i => wordsOf(i.title).has(st)).length;
-      const rows = [...sw.pg.slice(0, 2), ...sw.cr.slice(0, 2)].slice(0, 3).map(x => ({word: x.word, st: x.st, p: has(pg, x.st), c: has(cr, x.st)}));
-      const row = r => `<button type="button" class="hh-w" data-w="${r.st}"><span class="hh-word">„${esc(r.word)}“</span>
-        <span class="hh-wr"><span>Režimski</span><span class="hh-track"><i style="width:${r.p / pg.length * 100}%;background:var(--pg)"></i></span><b style="color:var(--pg)">${r.p} od ${pg.length}</b></span>
-        <span class="hh-wr"><span>Provladini</span><span class="hh-track"><i style="width:${r.c / cr.length * 100}%;background:var(--cr)"></i></span><b style="color:var(--cr)">${r.c} od ${cr.length}</b></span></button>`;
-      if (rows.length) words = `<div class="hh-words"><div class="hh-wh">Ista vest, druge reči</div>${rows.map(row).join("")}<p class="meta" style="margin:2px 0 0">Kliknite na reč da je vidite u svim naslovima.</p></div>`;
-    }
+    const a = s.ai || {}, n = +s.sources || its.length, rest = Math.max(0, n - pg.length - cr.length);
+    const rows = sw && pg.length && cr.length ? [...sw.pg.slice(0, 2), ...sw.cr.slice(0, 2)] : [];
+    const stems = new Set(rows.map(x => x.st));
+    const mk = t => stems.size ? esc(t).replace(/[\p{L}\d]+/gu, w => { const st = stemOf(toLat(w)); return stems.has(st) ? `<mark data-w="${st}">${w}</mark>` : w; }) : esc(t);
     const pgFirst = parseInt(s.id.slice(-2), 16) % 2 === 0;   // sides swap from story to story, so neither is always first
-    const sides = pgFirst ? card("pro_government", pg, a.provladini) + card("critical", cr, a.kriticki) : card("critical", cr, a.kriticki) + card("pro_government", pg, a.provladini);
-    return `<section id="licem" class="hh" aria-label="Licem u lice"><div class="wide">
-      <h2 class="h2">Licem u lice</h2>
-      ${a.razlika ? `<p class="hh-diff"><b>Glavna razlika:</b> ${esc(a.razlika)}</p>` : `<p class="hh-diff">Najtipičniji naslov svake strane. Strane menjaju mesta od priče do priče.</p>`}
-      <div class="hh-grid">${sides}</div>
+    const order = pgFirst ? ["pro_government", "critical"] : ["critical", "pro_government"], L = {pro_government: pg, critical: cr};
+    const plural = k => k === "pro_government" ? "režimskih" : "provladinih";
+    const face = (k, i) => { const list = L[k], col = VAR[k], word = k === "pro_government" ? "režimski" : "provladini";
+      const lab = `<div class="lul-lab"><i></i>${LAB[k]} <span>${list.length} od ${n} medija</span></div>`;
+      if (!list.length) return `<article class="lul-face ${i ? "r" : "l"} lul-empty" style="--c:${col}">${lab}
+        <p class="lul-silent">${word[0].toUpperCase() + word.slice(1)} mediji ovu vest nisu objavili.</p><p class="lul-sub2">Ako je neki ${word} medij objavi, pojaviće se ovde.</p></article>`;
+      const r = rep(list), others = list.filter(x => x !== r), emph = k === "pro_government" ? a.provladini : a.kriticki;
+      return `<article class="lul-face ${i ? "r" : "l"}" style="--c:${col}">${lab}
+        <h3 class="lul-q"><a ${out(r.url, r.source)}>${mk(r.title)}</a></h3>
+        <div class="lul-who">${logo(r.source, 16)}<b>${esc(src(r.source).name)}</b> · ${clock(r.published)}</div>
+        ${emph ? `<p class="lul-emph"><b>Naglašavaju:</b> ${esc(emph.replace(/^(Režimski|Provladini|Kritički) mediji\s+(ističu|naglašavaju)?\s*/i, ""))}</p>` : ""}
+        ${others.length ? `<div class="lul-more"><div class="lul-mh"><span>Još ${others.length} ${plural(k)} naslova</span><button type="button" class="lul-tog">Prikaži sve</button></div>
+          <div class="lul-rot">${others.map((x, j) => `<p class="${j ? "" : "cur"}"><a ${out(x.url, x.source)}>${mk(x.title)}</a><small>${esc(src(x.source).name)} · ${clock(x.published)}</small></p>`).join("")}</div>
+          ${others.length > 1 ? `<div class="lul-tick"><i></i></div>` : ""}
+          <ul class="lul-all">${others.map(x => `<li><a ${out(x.url, x.source)}>${mk(x.title)}</a> <small>${esc(src(x.source).name)}</small></li>`).join("")}</ul></div>` : ""}
+      </article>`; };
+    const [A, B] = order;
+    const meter = `<div class="lul-meter" aria-label="${pg.length} režimskih, ${cr.length} provladinih${rest ? ", " + rest + " ostalih" : ""} od ${n} medija">
+      <div class="lul-bar"><i style="--w:${L[A].length / n * 100}%;background:${VAR[A]}"></i><i style="--w:${rest / n * 100}%;background:#5d6672"></i><i style="--w:${L[B].length / n * 100}%;background:${VAR[B]}"></i></div>
+      <div class="lul-ml"><span class="${A}"><b>${L[A].length}</b>${LAB[A].toLowerCase()}</span><span class="c">${rest ? rest + " ostali · " : ""}${n} medija</span><span class="${B}"><b>${L[B].length}</b>${LAB[B].toLowerCase()}</span></div></div>`;
+    const sw2 = `<div class="lul-sw" role="tablist" aria-label="Strana"><span class="lul-pill" style="--c:${VAR[A]}" data-c0="${VAR[A]}" data-c1="${VAR[B]}"></span>${order.map((k, i) => `<button type="button" role="tab" data-i="${i}" class="${i ? "" : "act"}">${LAB[k]} · ${L[k].length}</button>`).join("")}</div>`;
+    let words = "";
+    if (rows.length) {
+      const has = (list, st) => list.filter(i => wordsOf(i.title).has(st)).length;
+      const R = rows.map(x => ({word: x.word, st: x.st, pro_government: has(pg, x.st), critical: has(cr, x.st)}));
+      const sd = (k, side, r) => `<span class="lul-sd ${side}" style="--c:${VAR[k]}"><span class="tr"><i style="--w:${r[k] / L[k].length * 100}%"></i></span><span class="v">${r[k]}/${L[k].length}</span></span>`;
+      words = `<div class="lul-words"><h3>Ista vest, druge reči</h3><p class="lul-hint">Koliko naslova svake strane koristi reč. Dodirnite reč da je vidite u naslovima.</p>
+        <div class="lul-key"><span class="l" style="color:${VAR[A]}">${LAB[A]} (${L[A].length})</span><span></span><span class="r" style="color:${VAR[B]}">${LAB[B]} (${L[B].length})</span></div>
+        ${R.map(r => `<button type="button" class="lul-wr" data-w="${r.st}" aria-pressed="false">${sd(A, "l", r)}<span class="lul-wd">„${esc(r.word)}“</span>${sd(B, "r", r)}</button>`).join("")}
+        <p class="lul-note">Reči bira računar iz naslova, ne urednik.</p></div>`;
+    }
+    return `<section id="licem" class="lul${MOTION ? " pre" : " on"}" aria-label="Licem u lice"><div class="wide">
+      <h2 class="lul-h">Licem u lice</h2>
+      ${a.razlika ? `<p class="lul-sub"><b>Glavna razlika:</b> ${esc(a.razlika)}</p>` : `<p class="lul-sub">Ista vest, dva naslova. Najtipičniji naslov svake strane.</p>`}
+      ${meter}${sw2}
+      <div class="lul-faces">${order.map(face).join("")}<div class="lul-vs" aria-hidden="true">vs</div></div>
       ${words}
       ${a.provladini || a.kriticki || a.razlika ? `<p class="ai-note">Rečenice „Naglašavaju“ i „Glavna razlika“ automatski piše AI model na osnovu naslova i uvoda članaka. Može da pogreši: proverite u naslovima ispod. <a href="metodologija/">Kako radimo</a></p>` : ""}
     </div></section>`;
+  }
+  // Licem u lice behaviour: one entrance when it scrolls into view, rotating headlines, the phone switch, and words lit in the headlines
+  function wireH2H() {
+    const sec = document.getElementById("licem"); if (!sec || !sec.classList.contains("lul")) return;
+    const start = () => { sec.classList.remove("pre"); setTimeout(() => sec.classList.add("on"), 700); };
+    if (sec.classList.contains("pre")) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.disconnect(); requestAnimationFrame(start); } }), {threshold: .25}); io.observe(sec); }
+    if (MOTION) sec.querySelectorAll(".lul-face").forEach((f, n) => {
+      const ps = [...f.querySelectorAll(".lul-rot p")], bar = f.querySelector(".lul-tick i"); if (ps.length < 2) return;
+      let i = 0, paused = false; f.addEventListener("mouseenter", () => paused = true); f.addEventListener("mouseleave", () => paused = false);
+      f.addEventListener("focusin", () => paused = true); f.addEventListener("focusout", () => paused = false);
+      const run = () => { bar.classList.remove("go"); void bar.offsetWidth; bar.classList.add("go"); };
+      setTimeout(run, n * 600);
+      const t = setInterval(() => { if (!document.body.contains(f)) return clearInterval(t); if (paused || f.classList.contains("open")) return;
+        ps[i].classList.remove("cur"); i = (i + 1) % ps.length; ps[i].classList.add("cur"); run(); }, 4000);
+    });
+    sec.addEventListener("click", e => {
+      const t = e.target.closest(".lul-tog"); if (t) { const f = t.closest(".lul-face"); f.classList.toggle("open"); t.textContent = f.classList.contains("open") ? "Sakrij" : "Prikaži sve"; return; }
+      const w = e.target.closest(".lul-wr"); if (w) { const on = w.getAttribute("aria-pressed") !== "true";
+        sec.querySelectorAll(".lul-wr").forEach(x => x.setAttribute("aria-pressed", "false")); sec.querySelectorAll("mark.hot").forEach(m => m.classList.remove("hot"));
+        if (on) { w.setAttribute("aria-pressed", "true"); sec.querySelectorAll(`mark[data-w="${w.dataset.w}"]`).forEach(m => m.classList.add("hot")); } return; }
+      const b = e.target.closest(".lul-sw button"); if (b) { const f = sec.querySelectorAll(".lul-face")[b.dataset.i]; const fc = sec.querySelector(".lul-faces"); fc.scrollTo({left: f.offsetLeft - fc.offsetLeft - 20, behavior: MOTION ? "smooth" : "auto"}); }
+    });
+    const fc = sec.querySelector(".lul-faces"), pill = sec.querySelector(".lul-pill");
+    fc.addEventListener("scroll", () => { const i = fc.scrollLeft > (fc.scrollWidth - fc.clientWidth) / 2 ? 1 : 0;
+      sec.querySelectorAll(".lul-sw button").forEach((x, n) => x.classList.toggle("act", n === i));
+      pill.style.transform = `translateX(${i * 100}%)`; pill.style.setProperty("--c", pill.dataset["c" + i]); }, {passive: true});
   }
   function story(id) {
     const s = D.stories.find(x => x.id === id);
@@ -1728,7 +1771,7 @@
     balanceHome();
     wireBand();
     wireSpread();
-    wireWords();
+    wireWords(); wireH2H();
     wireSort();
   }
   function wireSort() {
