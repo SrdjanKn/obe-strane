@@ -1,4 +1,4 @@
-name: Social posts (Buffer): Instagram + Facebook + X
+name: Social posts (Buffer) - Instagram, Facebook and X
 
 on:
   schedule:
