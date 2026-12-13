@@ -2,6 +2,11 @@
 """Daily Instagram drafts for Obe strane: picks the day's story, renders carousel + stories + reel (social.py),
 publishes the files on the `social` branch (raw.githubusercontent.com URLs) and creates DRAFTS in Buffer. Nothing is published automatically.
 
+One story goes to all three channels together: the Instagram carousel, a Facebook post and an X post carry the same story and the same wording.
+PUBLISH_AT (HH:MM Belgrade time today, or a full ISO time) schedules those three for that exact moment; empty = drafts for all three.
+Reel and stories always stay drafts. Nothing is put in Buffer's queue (its slots are days apart and the news goes stale).
+TEXT_ONLY=1 creates only the Facebook and X posts (no rendering).
+
 Env: BUFFER_ACCESS_TOKEN (secret), BUFFER_ORG_ID, BUFFER_IG_CHANNEL, SITE_URL (default https://www.obestrane.rs), GITHUB_REPOSITORY, GH_PUSH_TOKEN (the workflow's github.token)
      SOCIAL_DRY=1  render only
 Election silence (same window as send_push.py): no candidate/result stories are drafted; set PUSH_SILENCE to change it.
@@ -15,6 +20,8 @@ ROOT = Path(__file__).parent
 SITE_URL = os.environ.get("SITE_URL", "https://www.obestrane.rs").rstrip("/")
 ORG = os.environ.get("BUFFER_ORG_ID", "6b17d28a406e0040aa43d163")
 IG = os.environ.get("BUFFER_IG_CHANNEL", "6b1944e95ead0a865d6c404f")
+TW = os.environ.get("BUFFER_X_CHANNEL", "6b17d7d25ead0a865d56d221")
+FB = os.environ.get("BUFFER_FB_CHANNEL", "6b17d3b95ead0a865d568f55")
 TOKEN = os.environ.get("BUFFER_ACCESS_TOKEN", "")
 REPO = os.environ.get("GITHUB_REPOSITORY", "SrdjanKn/obe-strane")
 ELECTION = ("izbori", "kandidat", "predsedni", "glasanj", "rik", "vučić", "karić", "nestorović", "šarović", "mihajlović", "pavlović")
@@ -65,17 +72,48 @@ def gql(q):
 FAILED = []
 
 
-def draft(text, assets, kind, reel=False):
+def when(publish_at, now):
+    """PUBLISH_AT -> ISO time with Belgrade offset, or '' for drafts. A time that is not in the future is refused: nothing is ever parked for tomorrow."""
+    v = (publish_at or "").strip()
+    if not v:
+        return ""
+    t = dt.datetime.fromisoformat(v) if "T" in v else dt.datetime.combine(now.date(), dt.time.fromisoformat(v))
+    t = t.replace(tzinfo=now.tzinfo) if t.tzinfo is None else t
+    if t <= now + dt.timedelta(minutes=2):
+        raise SystemExit(f"PUBLISH_AT {v} is not in the future (now {now:%H:%M}); nothing created")
+    return t.isoformat(timespec="seconds")
+
+
+def create(name, channel, text, meta="", assets=(), due=""):
+    """One Buffer post. due empty = draft; otherwise scheduled for exactly that time (never 'addToQueue', which parks posts in far-off slots)."""
     a = ",".join(("{video:{id:%s}}" if v else "{image:{id:%s}}") % json.dumps(i) for i, v in assets)
-    share = "true" if kind in ("post", "reel") else "false"
-    q = f"""mutation {{ createPost(input: {{ text: {json.dumps(text)}, channelId: "{IG}", schedulingType: automatic, mode: addToQueue, saveToDraft: true,
-      assets: [{a}], metadata: {{ instagram: {{ type: {kind}, shouldShareToFeed: {share} }} }} }}) {{
+    mode = f'mode: customScheduled, dueAt: "{due}"' if due else "mode: addToQueue, saveToDraft: true"
+    q = f"""mutation {{ createPost(input: {{ text: {json.dumps(text)}, channelId: "{channel}", schedulingType: automatic, {mode},
+      {f"assets: [{a}]," if a else ""} {f"metadata: {{ {meta} }}" if meta else ""} }}) {{
       __typename ... on PostActionSuccess {{ post {{ id }} }} ... on MutationError {{ message }} }} }}"""
     r = gql(q)
-    print(kind, json.dumps(r)[:300])
+    print(name, "scheduled " + due if due else "draft", json.dumps(r)[:300])
     if "errors" in r or "MutationError" in json.dumps(r):
-        FAILED.append(kind)
+        FAILED.append(name)
     return r
+
+
+def draft(text, assets, kind, due=""):
+    share = "true" if kind in ("post", "reel") else "false"
+    return create(kind, IG, text, f"instagram: {{ type: {kind}, shouldShareToFeed: {share} }}", assets, due)
+
+
+def text_posts(s, sentence, due):
+    """Facebook and X: the same story, the same neutral wording and the same time as the Instagram carousel."""
+    url = f"{SITE_URL}/vest/{s['id']}/"
+    fb = f"{s['headline']}\n\n{sentence}\n\nKako je vest preneo svaki medij, bez našeg tumačenja: {url}"
+    head, tail = s["headline"], f"\n\n{sentence}\n\n{url}"
+    cost = lambda h: len(h) + len(tail) - len(url) + 23          # X counts every link as 23 characters
+    while cost(head) > 275 and len(head) > 40:
+        head = head[:-8].rstrip() + "…"
+    x = head + tail if cost(head) <= 280 else f"{head}\n\n{url}"
+    create("facebook", FB, fb, f"facebook: {{ type: post, linkAttachment: {{ url: {json.dumps(url)} }} }}", due=due)
+    create("x", TW, x, due=due)
 
 
 def main():
@@ -89,7 +127,12 @@ def main():
     s = next((x for x in d["stories"] if x["id"] == sid), None) if sid else pick_story(d, silent)
     if not s:
         print("no suitable story"); return 0
+    due = when(os.environ.get("PUBLISH_AT", ""), now)
     today = f"{now:%Y-%m-%d}"
+    if os.environ.get("TEXT_ONLY") and TOKEN:
+        p, c, o, n, sentence = social.seo.coverage({**s, "split": s["split"] if isinstance(s["split"], dict) else json.loads(s["split"]), "n": int(s["sources"])})
+        text_posts(s, sentence, due)
+        return 1 if FAILED else 0
     out = ROOT / "social_out" / today
     social.build(s["id"], out, tag=os.environ.get("POST_TAG", ""))
     print("rendered", s["id"], s["headline"])
@@ -115,7 +158,8 @@ def main():
     files = sorted(f.name for f in out.iterdir() if f.suffix in (".png", ".mp4"))
     ids = {f: upload(f"{today}/{f}", f) for f in files}
     slides = [(ids[f], False) for f in files if f.startswith("slajd-")]
-    draft(cap, slides, "post")
+    draft(cap, slides, "post", due)
+    text_posts(s, sentence, due)
     draft(cap, [(ids["reel.mp4"], True)], "reel")
     for f in files:
         if f in ("story-1.png", "story-2.png"):

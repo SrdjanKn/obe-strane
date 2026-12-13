@@ -1,4 +1,4 @@
-name: Instagram drafts (Buffer)
+name: Social posts (Buffer): Instagram + Facebook + X
 
 on:
   schedule:
@@ -15,6 +15,14 @@ on:
         default: ""
       tag:
         description: "Optional chip on the cover, e.g. Hitno"
+        required: false
+        default: ""
+      publish_at:
+        description: "Publish Instagram + Facebook + X together at HH:MM Belgrade time today (empty = drafts on all three)"
+        required: false
+        default: ""
+      text_only:
+        description: "1 = only create the Facebook and X posts (no rendering)"
         required: false
         default: ""
 
@@ -45,4 +53,6 @@ jobs:
           STORY_ID: ${{ inputs.story_id }}
           ART_FILE: ${{ inputs.art_file }}
           POST_TAG: ${{ inputs.tag }}
+          PUBLISH_AT: ${{ inputs.publish_at }}
+          TEXT_ONLY: ${{ inputs.text_only }}
         run: python3 social_post.py
