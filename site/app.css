@@ -1156,3 +1156,20 @@ html,body{overflow-x:clip;max-width:100%}
 .lt-m{display:block;margin-top:3px;font:500 12px var(--sans);color:var(--ink3)}
 .ltk-more{margin-top:6px;padding:10px 0;border:0;background:none;font:600 13px var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (max-width:760px){.ltk-chart{height:44px}.lt-hl{font-size:15px}}
+
+/* compact Licem u lice (home, under the lead story) */
+.lm{--g:#141a22;--ln:#2a333f;--mu:#9aa3ae;margin-top:18px;background:var(--g);color:#fff;border-radius:10px;padding:16px 20px 18px}
+.lm-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lm-h{font:800 15px/1 var(--head);letter-spacing:-.005em}
+.lm-head a{font:600 13px var(--sans);color:#c9cfd7;text-decoration:underline;text-underline-offset:3px}.lm-head a:hover{color:#fff}
+.lm-faces{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:12px}
+.lm-faces:before{content:"";position:absolute;left:50%;top:2px;bottom:2px;width:1px;background:var(--ln)}
+.lm-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--g);border:1px solid var(--ln);display:grid;place-items:center;font:800 10px var(--sans);color:var(--mu)}
+.lm-face{min-width:0}
+.lm-lab{display:flex;align-items:center;gap:8px;font:600 13px var(--sans)}.lm-lab i{width:8px;height:8px;border-radius:2px;background:var(--c)}.lm-lab span{color:var(--mu);font-weight:400}
+.lm-q{position:relative;margin:8px 0 0 .42em;font:600 18px/1.28 var(--head)}
+.lm-q:before{content:"„";position:absolute;left:-.42em;top:-.04em;color:var(--c)}
+.lm-q a{color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.lm-q a:hover{text-decoration:underline;text-underline-offset:3px}
+.lm-who{margin-top:6px;font:500 12px var(--sans);color:var(--mu)}
+.lm-silent{margin:8px 0 0;font:500 15px/1.35 var(--serif);color:#c9cfd7;font-style:normal}
+@media (max-width:640px){.lm{border-radius:0;margin-left:-16px;margin-right:-16px;padding:16px}.lm-faces{grid-template-columns:minmax(0,1fr);gap:18px}.lm-faces:before{left:0;right:0;top:50%;bottom:auto;width:auto;height:1px}.lm-vs{left:50%}.lm-q{font-size:17px}}

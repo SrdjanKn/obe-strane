@@ -294,12 +294,23 @@
     const box = b.closest(".mv"), sec = b.dataset.sec;
     box.querySelectorAll(".mv-tab").forEach(t => { const on = t === b; t.classList.toggle("on", on); t.setAttribute("aria-pressed", on); });
     box.querySelectorAll(".mv-c").forEach(c => c.hidden = !!sec && c.dataset.sec !== sec); });
+  // the typical headline of a side: calm (not shouting) and closest in wording to the side's other headlines
+  const capsShare = t => String(t).replace(/[^\p{Lu}]/gu, "").length / (String(t).replace(/[^\p{L}]/gu, "").length || 1);
+  const typical = all => { const calmL = all.filter(i => capsShare(i.title) < .35), list = calmL.length ? calmL : all; if (list.length < 3) return list[0]; const T = list.map(i => tokSet(i.title));
+    let best = 0, bs = -1; T.forEach((a, i) => { const sc = T.reduce((t, b, j) => t + (i === j ? 0 : jac(a, b)), 0); if (sc > bs) { bs = sc; best = i; } }); return list[best]; };
+
+  // compact "Licem u lice" under the lead story on the home page
   function quotes(s) {
-    const p = firstOf(s, "pro_government"), c = firstOf(s, "critical");
-    const q = (i, cls) => i ? `<a class="${cls}" href="${esc(safe(i.url))}" target="_blank" rel="noopener" data-s="${esc(i.source)}"><div class="quote">„${esc(i.title)}“</div><div class="meta" style="margin-top:3px">${esc(src(i.source).name)} · ${clock(i.published)}</div></a>` : "";
-    if (!p && !c) return "";
-    return `<div class="meta" style="font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Kako su naslovili</div>
-      <div class="quotes2">${q(p, "q-pg")}${q(c, "q-cr")}</div>`;
+    const L = {pro_government: s.items.filter(i => camp(i.source) === "pro_government"), critical: s.items.filter(i => camp(i.source) === "critical")};
+    if (!L.pro_government.length && !L.critical.length) return "";
+    const order = parseInt(s.id.slice(-2), 16) % 2 === 0 ? ["pro_government", "critical"] : ["critical", "pro_government"];
+    const face = k => { const list = L[k], word = k === "pro_government" ? "režimski" : "provladini";
+      const lab = `<div class="lm-lab" style="--c:${VAR[k]}"><i></i>${LAB[k]} <span>${list.length} ${list.length === 1 ? "naslov" : "naslova"}</span></div>`;
+      if (!list.length) return `<div class="lm-face lm-empty">${lab}<p class="lm-silent">${word[0].toUpperCase() + word.slice(1)} mediji ovu vest nisu objavili.</p></div>`;
+      const r = typical(list);
+      return `<div class="lm-face" style="--c:${VAR[k]}">${lab}<p class="lm-q"><a ${out(r.url, r.source)}>${esc(r.title)}</a></p><div class="lm-who">${esc(src(r.source).name)} · ${clock(r.published)}</div></div>`; };
+    return `<div class="lm"><div class="lm-head"><span class="lm-h">Licem u lice</span><a href="${link(s)}">Svi naslovi</a></div>
+      <div class="lm-faces">${face(order[0])}<span class="lm-vs" aria-hidden="true">vs</span>${face(order[1])}</div></div>`;
   }
 
   // home layout blocks, in the live site's style
@@ -706,9 +717,7 @@
   function h2h(s, its, sw) {
     const pg = its.filter(i => i.camp === "pro_government"), cr = its.filter(i => i.camp === "critical");
     if (!pg.length && !cr.length) return "";
-    const caps = t => String(t).replace(/[^\p{Lu}]/gu, "").length / (String(t).replace(/[^\p{L}]/gu, "").length || 1);
-    const rep = all => { const calmL = all.filter(i => caps(i.title) < .35), list = calmL.length ? calmL : all; if (list.length < 3) return list[0]; const T = list.map(i => tokSet(i.title));
-      let best = 0, bs = -1; T.forEach((a, i) => { const sc = T.reduce((t, b, j) => t + (i === j ? 0 : jac(a, b)), 0); if (sc > bs) { bs = sc; best = i; } }); return list[best]; };
+    const rep = typical;
     const a = s.ai || {}, n = +s.sources || its.length, rest = Math.max(0, n - pg.length - cr.length);
     const rows = sw && pg.length && cr.length ? [...sw.pg.slice(0, 2), ...sw.cr.slice(0, 2)] : [];
     const stems = new Set(rows.map(x => x.st));
