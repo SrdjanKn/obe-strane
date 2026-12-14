@@ -215,7 +215,7 @@
       <form id="search" role="search"><label class="vh" for="q">Pretraga</label><input id="q" type="search" placeholder="Pretraži vesti…"><button class="btn dark" type="submit">Traži</button></form>
     </div></div>
     <header class="wrap mast"><a href="#/" class="mast-logo">${brand(56)}</a><button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button class="b-tog" type="button" aria-label="Meni" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <div class="tag"><b>Ista vest, dve strane.</b> Uporedite kako je prenose režimski i provladini mediji – i šta jedna strana prećuti.</div></header>
+      <div class="tag"><b>Ista vest, dve strane.</b> Uporedite kako je prenose režimski i provladini mediji, i šta jedna strana prećuti.</div></header>
     <div class="wrap hd-bar">
       <nav class="sections" aria-label="Rubrike">
         <a href="#/" class="${active === "home" ? "on" : ""}">Naslovna</a>

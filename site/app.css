@@ -34,7 +34,8 @@ img{display:block;max-width:100%}
 .mast{display:flex;align-items:center;justify-content:space-between;gap:40px;text-align:left;padding-top:16px;padding-bottom:12px}
 .mast a{display:inline-flex;align-items:center;gap:14px}
 .mast .name{font:400 clamp(40px,4.4vw,58px)/1 var(--brand);letter-spacing:-.02em}
-.mast .tag{font:400 15px/1.45 var(--serif);color:var(--ink2);margin:0;max-width:340px;text-align:right;text-wrap:balance}
+.mast .tag{font:400 15px/1.45 var(--serif);color:var(--ink2);margin:0;max-width:560px;text-align:right;text-wrap:balance}
+@media (min-width:1100px){.mast .tag{max-width:none;white-space:nowrap}}
 .mast .tag b{display:block;font-weight:600;color:var(--ink);font-size:17px;margin-bottom:2px}
 .mark{display:inline-flex;border-radius:50%;overflow:hidden;transform:rotate(-35deg);flex:none}
 .mark i{flex:1;background:var(--pg)} .mark i:last-child{background:var(--cr)} .mark b{background:#fff}
