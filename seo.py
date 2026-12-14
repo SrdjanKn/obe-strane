@@ -163,7 +163,7 @@ def keep(con, data):
 
 _L = r"[^\W\d_]"
 PEOPLE = [("makron", r"Makron"), ("mali", r"Siniš\w*\s+Mal\w*"), ("cvijic", r"Vuk\w*\s+Cvijić\w*|Cvijić"), ("si", r"\bSi\s+(?:Đinping|Džinping|Điping)" + _L + "*"), ("merc", r"\bMerc(?:a|u|om)?(?!" + _L + ")"),
-          ("zelenski", r"Zelensk"), ("putin", r"Putin"), ("tramp", r"Tramp"), ("dodik", r"Dodik"), ("vucevic", r"Vučević"),
+          ("zelenski", r"Zelensk"), ("djokovic", r"\bĐokovi[ćc]\w*|\bDjokovi[ćc]\w*"), ("putin", r"Putin"), ("tramp", r"Tramp"), ("dodik", r"Dodik"), ("vucevic", r"Vučević"),
           ("bakic", r"Jov" + _L + r"*\s+Baki[ćc]"), ("jovanovic", r"Miloš" + _L + r"*\s+Jovanovi[ćc]"), ("brnabic", r"Brnabi[ćc]"), ("sapic", r"Šapić"), ("radoicic", r"Radoi[čc]i[ćc]"),
           ("djukanovic", r"Vladimir" + _L + r"*\s+Đukanovi[ćc]"), ("radic", r"Aleksandar" + _L + r"*\s+Radi[ćc]"), ("saicic", r"Radomir" + _L + r"*\s+Sai[čc]i[ćc]|\bSaičić"),
           ("karic", r"Bogoljub" + _L + r"*\s+Kari[ćc]"), ("nestorovic", r"Nestorovi[ćc]"), ("pavlovic", r"Branko" + _L + r"*\s+Pavlovi[ćc]"),

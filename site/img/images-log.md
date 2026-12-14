@@ -7,3 +7,4 @@
 - 2026-12-12: drustvo-2 (school), drustvo-3 (hospital), drustvo-4 (rainy street): Higgsfield GPT Image 2.6, risograph; ART_N drustvo=4
 - 2026-12-12: politika-2/3, ekonomija-2/3, hronika-2/3 (Higgsfield, risograph); ART_N drustvo 4, others 3; ART_VER 22
 - 2026-12-13: teme/eksplozija-2 (ambulance convoy, smoke column), eksplozija-3 (night roadblock); TOPIC_N eksplozija=3; ART_VER 23
+- 2026-12-14: lica/djokovic added (Novak Đoković; Higgsfield GPT Image 2.6 engraving from a reference photo supplied by Srdjan, black engraving + yellow circle; photo not published); matched by surname in headlines; ART_VER 24
