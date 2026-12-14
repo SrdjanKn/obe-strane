@@ -989,7 +989,7 @@
   }
 
   // ---------------------------------------------------------------- web push (OneSignal), asked only after a reader has opened 2 stories
-  const PUSH_SEEN = "obe_views", PUSH_NO = "obe_push_no", PUSH_ON = "obe_push";
+  const PUSH_SEEN = "obe_views", PUSH_NO = "obe_push_no", PUSH_ON = "obe_push", PUSH_ASKED = "obe_push_asked";
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) { return null; } };
   const pushReady = () => !!window.OS_APP && "Notification" in window && "serviceWorker" in navigator && location.protocol === "https:";
 
@@ -1026,14 +1026,21 @@
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
   window.addEventListener("hashchange", closeMenu);
-  let osLoaded = false;
-  const osRun = fn => { if (!osLoaded) { osLoaded = true; window.OneSignalDeferred = window.OneSignalDeferred || [];
-      window.OneSignalDeferred.push(OS => OS.init({appId: window.OS_APP, serviceWorkerPath: "sw.js", serviceWorkerParam: {scope: "/"}}));
-      const sc = document.createElement("script"); sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true; document.head.appendChild(sc); }
+  // OneSignal's script is often blocked (ad and tracker blockers): then every waiting step gets onFail instead of hanging
+  let osState = "", osFails = [];
+  const osRun = (fn, onFail) => {
+    if (osState === "failed") { if (onFail) onFail(); return; }
+    if (onFail) osFails.push(onFail);
+    if (!osState) { osState = "loading"; window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(OS => { osState = "ready"; return OS.init({appId: window.OS_APP, serviceWorkerPath: "sw.js", serviceWorkerParam: {scope: "/"}}); });
+      const fail = () => { if (osState === "ready") return; osState = "failed"; osFails.splice(0).forEach(f => f()); };
+      const sc = document.createElement("script"); sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true; sc.onerror = fail; document.head.appendChild(sc);
+      setTimeout(fail, 10000); }
     window.OneSignalDeferred.push(fn); };
   function pushAsk(force) {
     if (!pushReady() || document.getElementById("pa")) return;
-    if (!force && (Notification.permission !== "default" || ls(PUSH_NO) || +(ls(PUSH_SEEN) || 0) < 2 || document.getElementById("obe-ck"))) return;
+    if (!force && (Notification.permission !== "default" || ls(PUSH_NO) || Date.now() - +(ls(PUSH_ASKED) || 0) < 30 * 864e5 || +(ls(PUSH_SEEN) || 0) < 2 || document.getElementById("obe-ck"))) return;
+    if (!force) ls(PUSH_ASKED, String(Date.now()));
     const d = document.createElement("div"); d.id = "pa"; d.className = "pa"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Obaveštenja");
     d.innerHTML = `<b>Obaveštenja na ovom uređaju</b><p>Izaberite šta želite da dobijate. Možete ih isključiti u podešavanjima pregledača.</p>
       <label><input type="checkbox" name="brifing" checked> Jutarnji brifing, jednom dnevno</label>
@@ -1047,7 +1054,9 @@
         if (OS.Notifications.permission) { await OS.User.addTags(tags); ls(PUSH_ON, "1"); if (window.gtag) window.gtag("event", "push_on", tags);
           d.innerHTML = "<p><b>Uključeno.</b> Prvo obaveštenje stiže sa sledećim brifingom.</p>"; }
         else { ls(PUSH_NO, String(Date.now())); d.innerHTML = "<p>Obaveštenja nisu dozvoljena. Možete ih uključiti u podešavanjima pregledača.</p>"; }
-      } catch (_) { d.innerHTML = "<p>Uključivanje nije uspelo. Pokušajte ponovo kasnije.</p>"; } setTimeout(() => d.remove(), 5000); }); });
+      } catch (_) { d.innerHTML = "<p>Uključivanje nije uspelo. Pokušajte ponovo kasnije.</p>"; } setTimeout(() => d.remove(), 5000); },
+      () => { ls(PUSH_NO, String(Date.now())); d.innerHTML = '<p><b>Obaveštenja ne mogu da se uključe.</b> Pregledač ili blokator reklama blokira servis za obaveštenja (OneSignal). Dozvolite obestrane.rs u blokatoru pa probajte ponovo preko linka „Obaveštenja“ u dnu strane.</p><div class="pa-b"><button type="button" data-x>U redu</button></div>';
+        d.querySelector("[data-x]").onclick = () => d.remove(); }); });
     document.body.appendChild(d);
   }
   if (pushReady() && ls(PUSH_ON) && Notification.permission === "granted") osRun(() => {});
