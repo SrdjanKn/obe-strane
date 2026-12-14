@@ -31,10 +31,11 @@ img{display:block;max-width:100%}
 .util input{height:36px;width:220px;padding:0 12px;border:1px solid var(--rule);font:400 14px var(--sans)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:600 13px var(--sans);cursor:pointer}
 .btn.dark{background:var(--ink);color:#fff}
-.mast{text-align:center;padding:16px 0 10px}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:40px;text-align:left;padding-top:16px;padding-bottom:12px}
 .mast a{display:inline-flex;align-items:center;gap:14px}
 .mast .name{font:400 clamp(40px,4.4vw,58px)/1 var(--brand);letter-spacing:-.02em}
-.mast .tag{font:italic 400 16px/1.3 var(--serif);color:var(--ink2);margin-top:4px}
+.mast .tag{font:400 15px/1.45 var(--serif);color:var(--ink2);margin:0;max-width:340px;text-align:right;text-wrap:balance}
+.mast .tag b{display:block;font-weight:600;color:var(--ink);font-size:17px;margin-bottom:2px}
 .mark{display:inline-flex;border-radius:50%;overflow:hidden;transform:rotate(-35deg);flex:none}
 .mark i{flex:1;background:var(--pg)} .mark i:last-child{background:var(--cr)} .mark b{background:#fff}
 nav.sections{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 26px;padding:8px 0;border-top:1px solid var(--rule);border-bottom:3px solid var(--line);font:600 14.5px var(--sans)}
