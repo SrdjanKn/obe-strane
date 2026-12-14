@@ -1146,7 +1146,13 @@ html,body{overflow-x:clip;max-width:100%}
 .ltk-chart span:last-child i{background:#F5B800}
 .ltk-ax{display:flex;justify-content:space-between;font:500 12px var(--sans);color:var(--ink3);margin-top:6px;border-top:1px solid var(--rule);padding-top:4px}
 .ltk-list{list-style:none;margin:14px 0 0;padding:0;position:relative}
-.ltk-list li{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.ltk-list li{display:grid;grid-template-columns:48px 14px 1fr;gap:10px;padding:10px 0 12px;position:relative}
+.ltk-list li::before{content:"";position:absolute;left:62px;top:0;bottom:0;width:2px;background:#d6d1c9}
+.ltk-list li:first-child::before{top:21px}
+.ltk-list li:last-child::before,.ltk:not(.all) .ltk-list li:nth-child(6)::before{bottom:auto;height:21px}
+.ltk-list li:first-child:last-child::before{display:none}
+.lt-dot{position:relative;z-index:1;display:block;width:12px;height:12px;margin:5px 0 0 -1px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #fff}
+.ltk-list li:first-child .lt-dot{background:#F5B800;box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(245,184,0,.35)}
 .ltk-list li:nth-child(n+7){display:none}.ltk.all .ltk-list li{display:grid}
 .ltk-list time{font:700 14px/1.35 var(--sans);color:var(--ink)}
 .ltk-list li:first-child time{color:#9a7300}

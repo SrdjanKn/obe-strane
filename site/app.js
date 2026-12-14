@@ -441,7 +441,7 @@
     // one moment per hour: the story that started in that hour and was picked up by the most outlets
     const byH = {}; st.filter(s => s.sources >= 5).forEach(s => { const k = s.first.slice(0, 13); if (!byH[k] || byH[k].sources < s.sources) byH[k] = s; });
     const moments = Object.values(byH).sort((a, b) => b.first.localeCompare(a.first));
-    const row = s => { const o = src(s.broke); return `<li><time>${clock(s.first)}</time><a href="${link(s)}"><span class="lt-hl">${esc(s.headline)}</span>
+    const row = s => { const o = src(s.broke); return `<li><time>${clock(s.first)}</time><i class="lt-dot" style="--c:${VAR[o.camp] || VAR.mixed}" aria-hidden="true"></i><a href="${link(s)}"><span class="lt-hl">${esc(s.headline)}</span>
       <span class="lt-m">${s.sources} medija · prvi: <i class="p-dot" style="background:${VAR[o.camp] || VAR.mixed}"></i>${esc(o.name)}</span></a></li>`; };
     const lab = i => { const d = new Date(now - (H - 1 - i) * 36e5); return String((d.getUTCHours() + 1) % 24).padStart(2, "0"); };
     return `<section class="pulse ltk" aria-label="${esc(LIVE.title)}">
