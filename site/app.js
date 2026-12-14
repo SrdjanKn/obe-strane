@@ -1783,6 +1783,7 @@
     // on a story's own page, links like #/izvori would resolve against the site root: keep them inside the page
     if (h.startsWith("#/") && document.baseURI.split("#")[0] !== location.href.split("#")[0]) { e.preventDefault(); location.hash = h; }
   });
+  let shownRoute = "";
   function render(nav) {
     if (!D) { app.innerHTML = `<div class="wrap empty">Podaci se još prikupljaju.</div>`; return; }
     // static pages are written with a relative <base>; make it absolute while the address is still the page's own, so changing the address later cannot move it
@@ -1790,6 +1791,7 @@
     // leaving a page that has its own address for one that has none: the address goes back to the site root, so a refresh opens that page
     if (location.hash && /\/(?:vest\/[^/]+|tema\/[^/]+|rubrika\/[^/]+|izbori|slepe-tacke|brifing|izvori|najrazlicitije|reci|ton)\/?$/.test(location.pathname) && !cleanOf(hashRoute()) && history.replaceState) {
       try { history.replaceState(null, "", document.baseURI.split("#")[0] + location.hash); } catch (_) {} }
+    shownRoute = hashRoute() || window.__ROUTE || "";
     const [page, ...rest] = (location.hash.split("?")[0].replace(/^#\/?/, "") || window.__ROUTE || "").split("/");
     const arg = decodeURIComponent(rest.join("/"));
     app.innerHTML = page === "vest" ? story(arg) : page === "rubrika" ? section(arg) : page === "slepe-tacke" ? blindspots(arg)
@@ -1802,7 +1804,7 @@
     if (location.hash && history.replaceState && cleanOf(hashRoute())) { try {
       const clean = shareUrl(), route = hashRoute();
       if (!document.querySelector("base")) { const b = document.createElement("base"); b.href = document.baseURI.split("#")[0]; document.head.prepend(b); }
-      history.replaceState(null, "", clean); window.__ROUTE = route;
+      history.replaceState({route}, "", clean); window.__ROUTE = route;
     } catch (_) {} }
     if (page === "o-nama" && arg) setTimeout(() => { const t = document.getElementById(arg); if (t) t.scrollIntoView(); }, 0);
     document.body.classList.remove("hd-hide", "hd-stuck");
@@ -1898,6 +1900,14 @@
   const routeOfPath = () => { const rel = decodeURIComponent(location.pathname.slice(new URL(document.baseURI).pathname.length)).replace(/\/$/, ""), r = rel.split("/");
     return (r[0] === "vest" || r[0] === "tema" || r[0] === "rubrika") && r[1] ? r[0] + "/" + r[1] : CLEAN_TOOLS.has(r[0]) && r.length === 1 ? r[0] : ""; };
   window.addEventListener("popstate", () => { if (location.hash) return; window.__ROUTE = routeOfPath(); render(true); window.scrollTo(0, 0); });
+  // Back/Forward between a page with its own address (vest/<id>/) and one with a #/ address does not always fire hashchange:
+  // each history entry carries its route, and the page is drawn again whenever it differs from what is on screen
+  if (window.__ROUTE && !location.hash && history.replaceState) { try { history.replaceState({route: window.__ROUTE}, "", location.href); } catch (_) {} }
+  window.addEventListener("popstate", () => setTimeout(() => {
+    const st = history.state, want = hashRoute() || (st && st.route) || "";
+    if (want === shownRoute) return;
+    window.__ROUTE = hashRoute() ? "" : want; render(true); window.scrollTo(0, 0); if (window.obeTrack) window.obeTrack();
+  }, 0));
   window.addEventListener("hashchange", () => { window.__ROUTE = ""; render(true); if (!/^#\/o-nama\/./.test(location.hash)) window.scrollTo(0, 0); if (window.obeTrack) window.obeTrack(); });
   setInterval(() => {
     const s = document.createElement("script");
