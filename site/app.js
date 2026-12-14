@@ -371,6 +371,7 @@
             ${bar(top, 8)}${barKey()}${cov(top)}
             ${quotes(top)}
           </div>
+          ${liveTrack() || pulse()}
           ${fill.length ? `<div class="lv-fill" aria-label="Još vesti">${fill.map(lvRow).join("")}</div>` : ""}
         </div>
         <div class="lv-left">${sideList.map(x => lvCard(x)).join("")}${under.map(x => listItem(x, true)).join("")}</div>
@@ -413,6 +414,62 @@
       ${moreNews(more, S.length)}
       ${newsletter()}
     </div>${footer()}`;
+  }
+
+
+
+  // a running story followed hour by hour: replaces "Danas u brojkama" while LIVE matches enough stories (edit LIVE by hand)
+  const LIVE = {title: "Barič sat po sat", re: /\bbari[cč]|prv[aeo]j? iskr/i};
+  function liveTrack() {
+    if (!LIVE) return "";
+    const st = D.stories.filter(s => LIVE.re.test(s.headline));
+    if (st.length < 20) return "";
+    const now = new Date(D.generated), H = D.hours, hrs = new Array(H).fill(0);
+    st.forEach(s => s.items.forEach(i => { const h = Math.floor((now - new Date(i.published)) / 36e5); if (h >= 0 && h < H) hrs[H - 1 - h]++; }));
+    const max = Math.max(...hrs, 1), n = st.reduce((a, s) => a + s.sources, 0);
+    // one moment per hour: the story that started in that hour and was picked up by the most outlets
+    const byH = {}; st.filter(s => s.sources >= 5).forEach(s => { const k = s.first.slice(0, 13); if (!byH[k] || byH[k].sources < s.sources) byH[k] = s; });
+    const moments = Object.values(byH).sort((a, b) => b.first.localeCompare(a.first));
+    const row = s => { const o = src(s.broke); return `<li><time>${clock(s.first)}</time><a href="${link(s)}"><span class="lt-hl">${esc(s.headline)}</span>
+      <span class="lt-m">${s.sources} medija · prvi: <i class="p-dot" style="background:${VAR[o.camp] || VAR.mixed}"></i>${esc(o.name)}</span></a></li>`; };
+    const lab = i => { const d = new Date(now - (H - 1 - i) * 36e5); return String((d.getUTCHours() + 1) % 24).padStart(2, "0"); };
+    return `<section class="pulse ltk" aria-label="${esc(LIVE.title)}">
+      <div class="p-head"><span class="ltk-live">Uživo</span>${esc(LIVE.title)} <span>${st.length} priča, ${n.toLocaleString("sr-RS")} objava u poslednjih ${H} h</span></div>
+      <div class="ltk-chart" role="img" aria-label="Broj objava po satu">${hrs.map((v, i) => `<span title="${lab(i)} h: ${v} objava"><i style="height:${Math.max(2, Math.round(v / max * 100))}%"></i></span>`).join("")}</div>
+      <div class="ltk-ax"><span>${lab(0)} h</span><span>${lab(Math.floor(H / 2))} h</span><span>sada</span></div>
+      <ol class="ltk-list">${moments.map(row).join("")}</ol>
+      ${moments.length > 6 ? `<button class="ltk-more" type="button">Prikaži ceo tok (${moments.length})</button>` : ""}
+    </section>`;
+  }
+
+  // "Danas u brojkama": three small tiles under the lead story, built only from counts (no wording of ours about who is right)
+  function pulse() {
+    const W = D.words || {}, pg = (W.pg || []).slice(0, 3), cr = (W.cr || []).slice(0, 3);
+    const S = D.stories, bs = S.filter(s => s.blindspot);
+    const qPg = bs.filter(s => s.blindspot === "pro_government").length, qCr = bs.length - qPg;
+    const bsTop = bs.slice().sort((a, b) => b.sources - a.sources).slice(0, 2);
+    const firsts = {}; S.filter(s => s.broke && s.sources >= 3).forEach(s => firsts[s.broke] = (firsts[s.broke] || 0) + 1);
+    const top = Object.entries(firsts).sort((a, b) => b[1] - a[1]).slice(0, 5), max = top.length ? top[0][1] : 1, all = Object.values(firsts).reduce((a, b) => a + b, 0);
+    const wl = (list, k) => list.map((x, i) => `<li${i ? "" : ' class="p-w1"'}><span>${esc(x.w)}</span></li>`).join("");
+    const tWords = pg.length && cr.length ? `<div class="p-tile">
+        <h3 class="p-h">Reči koje razlikuju strane</h3>
+        <div class="p-words"><div><div class="p-side" style="color:${VAR.pro_government}">Režimski</div><ol>${wl(pg, "pro_government")}</ol></div>
+        <div><div class="p-side" style="color:${VAR.critical}">Provladini</div><ol>${wl(cr, "critical")}</ol></div></div>
+        <a class="p-more" href="#/reci">Sve reči</a></div>` : "";
+    const tBs = bs.length ? `<div class="p-tile">
+        <h3 class="p-h">Samo jedna strana piše</h3>
+        <div class="p-big"><b>${bs.length}</b><span>priča od ${S.length} prati samo jedna strana</span></div>
+        <div class="p-split"><span style="flex:${qCr || .01};background:${VAR.pro_government}"></span><span style="flex:${qPg || .01};background:${VAR.critical}"></span></div>
+        <div class="p-leg"><span>${qCr} samo režimski</span><span>${qPg} samo provladini</span></div>
+        <ul class="p-bs">${bsTop.map(s => `<li><a href="${link(s)}"><i style="background:${VAR[s.blindspot === "pro_government" ? "critical" : "pro_government"]}"></i><span>${esc(s.headline)}</span></a></li>`).join("")}</ul>
+        <a class="p-more" href="#/slepe-tacke">Sve slepe tačke</a></div>` : "";
+    const tFirst = top.length ? `<div class="p-tile">
+        <h3 class="p-h">Ko prvi objavi vest</h3>
+        <p class="p-sub">Od ${all} priča sa bar tri medija, ovi su ih prvi objavili:</p>
+        <ol class="p-first">${top.map(([id, n]) => { const o = src(id); return `<li><a href="#/izvor/${encodeURIComponent(id)}"><i class="p-dot" style="background:${VAR[o.camp] || VAR.mixed}"></i>${esc(o.name)}</a><span class="p-tr"><i style="width:${Math.round(n / max * 100)}%"></i></span><b>${n}</b></li>`; }).join("")}</ol>
+        <a class="p-more" href="#/izvori">Svi mediji</a></div>` : "";
+    const tiles = [tWords, tBs, tFirst].filter(Boolean);
+    return tiles.length ? `<section class="pulse" aria-label="Danas u brojkama"><div class="p-head">Danas u brojkama <span>poslednjih ${D.hours} h, ${D.articles.toLocaleString("sr-RS")} članaka</span></div><div class="p-grid">${tiles.join("")}</div></section>` : "";
   }
 
   // ---- v2: redesigned home (preview). ?v2 turns it on in this browser, ?v1 turns it off. Other pages keep the current design.
@@ -1771,7 +1828,7 @@
     balanceHome();
     wireBand();
     wireSpread();
-    wireWords(); wireH2H();
+    wireWords(); wireH2H(); document.querySelectorAll(".ltk-more").forEach(b => b.onclick = () => { b.closest(".ltk").classList.add("all"); b.remove(); });
     wireSort();
   }
   function wireSort() {
