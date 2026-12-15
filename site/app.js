@@ -387,9 +387,9 @@
         </div>
         <div class="lv-left">${sideList.map(x => lvCard(x)).join("")}${under.map(x => listItem(x, true)).join("")}</div>
         <aside class="lv-right rail" aria-label="Slepe tačke">
-          <div class="bs-panel">
-            <div class="bs-panel-head">Najnovije</div>
-            ${S.filter(s => !used.has(s.id) && s.sources >= 3).slice().sort((a, b) => v2Last(b).localeCompare(v2Last(a))).slice(0, 7).map(s => `<a class="lt-row" href="${link(s)}"><time>${v2Ago(v2Last(s))}</time><span class="hl">${esc(s.headline)}</span>${bar(s, 4)}</a>`).join("")}
+          <div class="bs-panel ln-panel">
+            <div class="bs-panel-head"><span class="ln-live" aria-hidden="true"></span>Najnovije</div>
+            <div class="ln-list">${S.filter(s => !used.has(s.id) && s.sources >= 3).slice().sort((a, b) => v2Last(b).localeCompare(v2Last(a))).slice(0, 8).map(lnRow).join("")}</div>
           </div>
         </aside>
       </section>
@@ -485,6 +485,9 @@
 
   // ---- v2: redesigned home (preview). ?v2 turns it on in this browser, ?v1 turns it off. Other pages keep the current design.
   // a SHOUTED opening ("KAKVO NAS VREME OČEKUJE:") becomes sentence case; acronyms (EPS, SNS, NATO) stay
+  // "Najnovije" feed: plain list, headline + time, outlet count and short split bar
+  const lnRow = s => { const t = v2Last(s), m = Math.max(1, Math.round((Date.now() - new Date(t)) / 6e4));
+    return `<a class="ln-row" href="${link(s)}"><div class="ln-top"><span class="hl">${esc(s.headline)}</span><time datetime="${esc(t)}">${m < 60 ? m + " min" : m < 1440 ? "pre " + Math.round(m / 60) + " h" : clock(t)}</time></div><div class="ln-m"><span>${s.sources} medija</span>${bar(s, 4)}</div></a>`; };
   const v2Ago = t => { const m = Math.max(1, Math.round((Date.now() - new Date(t)) / 6e4)); return m < 60 ? `pre ${m} min` : m < 1440 ? `pre ${Math.round(m / 60)} h` : `pre ${Math.round(m / 1440)} d`; };
   const v2Last = s => s.items.reduce((a, i) => i.published > a ? i.published : a, s.first || "");
   const CHEV = '<svg class="x-chev" width="0.6em" height="0.6em" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
