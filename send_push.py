@@ -52,7 +52,7 @@ def main():
         bs = [s for s in data.get("stories", []) if s.get("blindspot") and (s.get("first") or "")[:10] == today]
         if bs:
             s = max(bs, key=lambda x: x.get("sources", 0))
-            side = "Režimski mediji" if s["blindspot"] == "pro_government" else "Provladini mediji"
+            side = "Opozicioni mediji" if s["blindspot"] == "pro_government" else "Provladini mediji"
             return send(app, key, "slepe", f"Slepa tačka: {side.lower()} ćute", clip(latin(s["headline"]), 110), SITE + f"vest/{s['id']}/", f"slepe:{today}")
     print(f"Nothing to push at {now:%H:%M}."); return 0
 

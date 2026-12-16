@@ -5,7 +5,7 @@
 
 Carousel slides (4:5, fills more of the feed than the old 1.9:1 cards):
     1 cover   full-bleed illustration, tags over it, headline under it, coverage bar
-    2 režimski    outlet logo + its headline as a quote
+    2 opozicioni    outlet logo + its headline as a quote
     3 provladini  outlet logo + its headline as a quote
     4 pokrivenost the split in numbers + one sentence
     5 CTA
@@ -64,7 +64,7 @@ def bar(p, o, c, h=34):
 
 def legend(p, o, c):
     n = max(p + o + c, 1)
-    return (f'<div class="lg"><span style="color:#ff6b78">Režimski {round(p/n*100)}%</span>'
+    return (f'<div class="lg"><span style="color:#ff6b78">Opozicija {round(p/n*100)}%</span>'
             f'<span style="color:#cfcac0">Ostali {round(o/n*100)}%</span>'
             f'<span style="color:#6fb0ff">Provladini {round(c/n*100)}%</span></div>')
 
@@ -113,7 +113,7 @@ def numbers(rec, size="f"):
 <div style="position:absolute;left:56px;top:62px" class="brand"><i></i>obe strane</div>
 <div style="position:absolute;left:56px;right:56px;top:200px">
  <div style="font-weight:700;font-size:62px;line-height:1.05">Ko je ovo pokrio?</div>
- <div style="display:flex;gap:30px;margin-top:70px">{big(p, 'režimskih medija', '#ff6b78')}{big(o, 'ostalih', '#d9d6cf')}{big(c, 'provladinih medija', '#6fb0ff')}</div>
+ <div style="display:flex;gap:30px;margin-top:70px">{big(p, 'opozicionih medija', '#ff6b78')}{big(o, 'ostalih', '#d9d6cf')}{big(c, 'provladinih medija', '#6fb0ff')}</div>
  <div style="margin-top:80px">{bar(p, o, c, 54)}</div>
  <div style="font-size:48px;line-height:1.2;margin-top:70px;color:#e8e4da">{html.escape(sentence)}</div>
 </div></div>"""
@@ -150,7 +150,7 @@ def story_quotes(rec, item_p, src_p, item_c, src_c):
     return f"""<div class="s st" style="background:#0a0a0a">
 <div style="position:absolute;left:56px;top:120px" class="brand"><i></i>obe strane</div>
 <div style="position:absolute;left:56px;right:56px;top:300px"><div style="font-weight:700;font-size:80px;line-height:1.04;color:{YEL}">Isti događaj, dva naslova</div>
-{row('Režimski mediji', '#ff6b78', item_p, src_p)}{row('Provladini mediji', '#6fb0ff', item_c, src_c)}</div></div>"""
+{row('Opozicioni mediji', '#ff6b78', item_p, src_p)}{row('Provladini mediji', '#6fb0ff', item_c, src_c)}</div></div>"""
 
 
 def pick(rec, sources, camp):
@@ -209,7 +209,7 @@ def build(story_id, outdir=None, tag=""):
     ip, sp = pick(rec, src, "pro_government")
     ic, sc = pick(rec, src, "critical")
     slides = [cover(rec, art, tag)]
-    if ip: slides.append(quote(rec, "pro_government", ip, sp, "Iz režimskih medija", RED))
+    if ip: slides.append(quote(rec, "pro_government", ip, sp, "Iz opozicionih medija", RED))
     if ic: slides.append(quote(rec, "critical", ic, sc, "Iz provladinih medija", BLUE))
     slides += [numbers(rec), cta()]
     render(slides, out, [f"slajd-{i+1}.png" for i in range(len(slides))], 1350)

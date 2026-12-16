@@ -1,6 +1,6 @@
 /* Obe strane v2 home (preview). Everything is scoped to :is(body.v2,.v2p) so other pages keep the current design.
    One family: Schibsted Grotesk, a grotesk made for a newsroom. Black and white; red and blue only ever mean
-   "režimski" and "kritički", so labels and links never use them. Yellow marks blind spots only. */
+   "opozicioni" and "kritički", so labels and links never use them. Yellow marks blind spots only. */
 :is(body.v2,.v2p){
   --ink:#000; --line:rgba(0,0,0,.3); --ink2:#2b2b2b; --ink3:#5c5c5c; --rule:#e4e4e4; --soft:#f4f4f4; --r:0px;
   --x:"Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;

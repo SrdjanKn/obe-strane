@@ -863,11 +863,11 @@ Return only JSON with these keys:
 reported or there is no real difference.
 
 Rules: be strictly neutral; describe framing, never judge which side is right; attribute claims
-("režimski mediji navode..."); use only what is in the text below; no facts from elsewhere.
+("opozicioni mediji navode..."); use only what is in the text below; no facts from elsewhere.
 
 ARTICLES:
 {articles}"""
-AI_LABEL = {"pro_government": "REŽIMSKI", "critical": "PROVLADINI", "public": "JAVNI SERVIS",
+AI_LABEL = {"pro_government": "OPOZICIJA", "critical": "PROVLADINI", "public": "JAVNI SERVIS",
             "mixed": "IZMEĐU KATEGORIJA", "international": "MEĐUNARODNI"}
 
 
