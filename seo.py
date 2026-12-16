@@ -169,7 +169,7 @@ PEOPLE = [("makron", r"Makron"), ("mali", r"Siniš\w*\s+Mal\w*"), ("cvijic", r"V
           ("karic", r"Bogoljub" + _L + r"*\s+Kari[ćc]"), ("nestorovic", r"Nestorovi[ćc]"), ("pavlovic", r"Branko" + _L + r"*\s+Pavlovi[ćc]"),
           ("vucicevic", r"Vučićević", 1), ("cupic", r"Čupić"), ("vucic", r"Vučić(?!ević)", 1), ("dacic", r"\bDa[čc]i[ćc]"), ("aleksic", r"Miroslav" + _L + r"*\s+Aleksi[ćc]"), ("jovanov", r"Milenk" + _L + r"*\s+Jovanov(?!i)|\bJovanov(?:a|u|om)?(?!" + _L + ")"), ("mihajlovic", r"Zoran" + _L + r"*\s+Mihajlovi[ćc]"), ("gasic-j", r"Jugoslav" + _L + r"*\s+Ga[šs]i[ćc]"), ("soskic", r"Dejan" + _L + r"*\s+Šoški[ćc]|\bŠoški[ćc]"), ("sarovic", r"Nemanj" + _L + r"*\s+Šarovi[ćc]|\bŠarovi[ćc]")]
 TOPICS = [("eksplozija", r"baric|prva iskra|eksplozij|eksplodir"), ("rem", r"\brem(?:a|u|om|e|i)?\b|regulatorn\w* tel\w* za elektronsk|elektronsk\w* medij"),
-          ("nadstresnica", r"nadstresnic|kanop"), ("litijum", r"litijum|rio tinto|jadar"), ("kosovo", r"kosov|pristin|kurti|kfor"),
+          ("nadstresnica", r"nadstresnic|kanop"), ("voz", r"\bvoz(?:a|u|om|e|i|ovi|ova|ovima)?\b|srbijavoz|zeleznic|zeleznick|\bprug(?:a|e|u|om)\b"), ("litijum", r"litijum|rio tinto|jadar"), ("kosovo", r"kosov|pristin|kurti|kfor"),
           ("kina", r"\bkin[aeiu]\b|kinesk|peking"), ("sad", r"tramp|trump|vasington|bela kuc|ameri[ck]"),
           ("rusija-ukrajina", r"ukrajin|rusij|rusk|moskv|kijev"), ("eu", r"evropsk\w* unij|\beu\b|brisel|evropsk\w* komisij"),
           ("energetika", r"naftn|gazprom|\bstruj[aeiu]?\b|energet|\beps\b"), ("protesti", r"protest|studenti u blokadi|blokad|\bzbor|plenum"),

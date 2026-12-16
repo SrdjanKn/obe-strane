@@ -8,3 +8,4 @@
 - 2026-12-12: politika-2/3, ekonomija-2/3, hronika-2/3 (Higgsfield, risograph); ART_N drustvo 4, others 3; ART_VER 22
 - 2026-12-13: teme/eksplozija-2 (ambulance convoy, smoke column), eksplozija-3 (night roadblock); TOPIC_N eksplozija=3; ART_VER 23
 - 2026-12-14: lica/djokovic added (Novak Đoković; Higgsfield GPT Image 2.6 engraving from a reference photo supplied by Srdjan, black engraving + yellow circle; photo not published); matched by surname in headlines; ART_VER 24
+- 2026-12-16: teme/voz (train / Srbijavoz; Higgsfield GPT Image 2.6, text prompt, risograph black+yellow, no real people or logos); matched by voz/Srbijavoz/pruga/železnica in headlines; ART_VER 25
