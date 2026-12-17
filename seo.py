@@ -193,11 +193,15 @@ def _plain(s):
 def art_for(rec):
     """Path of the illustration the site shows for this story: person portrait, else topic art, else section art."""
     h, img = rec["headline"], SITE / "img"
-    best = None
+    best = None; hit = set()
     for k, pat, *n in PEOPLE:
         m = re.search(pat, h)
+        if m:
+            hit.add(k)
         if m and (best is None or m.start() < best[0]):
             best = (m.start(), k, n[0] if n else 0)
+    if best and {"lajen", "kos"} <= hit:
+        return img / "lica" / "lajen-kos.webp"          # both named in the headline: the two portraits side by side
     if best:
         v = f"-{1 + (int(str(rec['id'])[-1], 16) if str(rec['id'])[-1] in '0123456789abcdefABCDEF' else 0) % best[2]}" if best[2] else ""
         return img / "lica" / f"{best[1]}{v}.webp"

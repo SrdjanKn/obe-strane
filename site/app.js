@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 27;
+  const OUTLET_PHOTOS = false, ART_VER = 28;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -28,9 +28,10 @@
     ["brnabic", /Brnabi[ćc]/u], ["sapic", /Šapić/u], ["radoicic", /Radoi[čc]i[ćc]/u],
     ["djukanovic", /Vladimir\p{L}*\s+Đukanovi[ćc]/u], ["radic", /Aleksandar\p{L}*\s+Radi[ćc]/u], ["saicic", /Radomir\p{L}*\s+Sai[čc]i[ćc]|\bSaičić/u], ["karic", /Bogoljub\p{L}*\s+Kari[ćc]/u], ["nestorovic", /Nestorovi[ćc]/u], ["pavlovic", /Branko\p{L}*\s+Pavlovi[ćc]/u], ["vucicevic", /Vučićević/u, 1], ["cupic", /Čupić/u], ["vucic", /Vučić(?!ević)/u, 1], ["dacic", /Dačić|Daci[ćc]a\b|\bDa[čc]i[ćc]/u], ["aleksic", /Miroslav\p{L}*\s+Aleksi[ćc]/u], ["jovanov", /Milenk\p{L}*\s+Jovanov(?!i)|\bJovanov(?:a|u|om)?(?![\p{L}])/u], ["mihajlovic", /Zoran\p{L}*\s+Mihajlovi[ćc]/u], ["gasic-j", /Jugoslav\p{L}*\s+Ga[šs]i[ćc]/u], ["soskic", /Dejan\p{L}*\s+Šoški[ćc]|\bŠoški[ćc]/u], ["sarovic", /Nemanj\p{L}*\s+Šarovi[ćc]|\bŠarovi[ćc]/u]];
   const personArt = x => {
-    const h = x.headline || ""; let best = null;
-    for (const [k, re, n] of PEOPLE) { const m = re.exec(h); if (m && (!best || m.index < best.i)) best = {i: m.index, k, n}; }
+    const h = x.headline || ""; let best = null; const hit = new Set();
+    for (const [k, re, n] of PEOPLE) { const m = re.exec(h); if (m) hit.add(k); if (m && (!best || m.index < best.i)) best = {i: m.index, k, n}; }
     if (!best) return "";
+    if (hit.has("lajen") && hit.has("kos")) return `img/lica/lajen-kos.webp?v=${ART_VER}`;   // both named in the headline: the two portraits side by side
     const v = best.n ? "-" + (1 + (parseInt(String(x.id).slice(-1), 16) || 0) % best.n) : "";
     return `img/lica/${best.k}${v}.webp?v=${ART_VER}`;
   };

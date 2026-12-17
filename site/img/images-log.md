@@ -10,3 +10,4 @@
 - 2026-12-14: lica/djokovic added (Novak Đoković; Higgsfield GPT Image 2.6 engraving from a reference photo supplied by Srdjan, black engraving + yellow circle; photo not published); matched by surname in headlines; ART_VER 24
 - 2026-12-16: teme/voz (train / Srbijavoz; Higgsfield GPT Image 2.6, text prompt, risograph black+yellow, no real people or logos); matched by voz/Srbijavoz/pruga/železnica in headlines; ART_VER 25
 - 2026-12-17: lica/fon-der-lajen (Ursula von der Leyen) and lica/kos (Marta Kos) added (Higgsfield GPT Image 2.6 engravings from reference photos supplied by Srdjan, black engraving + yellow circle; photos not published); matched by surname Lajen/Leyen and by Marta Kos; ART_VER 26
+- lajen-kos.webp: von der Leyen + Kos side by side (1200x800), used when a headline names both
