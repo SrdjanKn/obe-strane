@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 28;
+  const OUTLET_PHOTOS = false, ART_VER = 29;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -23,7 +23,7 @@
   // Ilustrovani portreti: priča dobija portret osobe koja je prva pomenuta u naslovu. Prezimena koja su česta (Đukanović, Radić) zahtevaju i ime.
   const PEOPLE = [
     ["makron", /Makron/u], ["mali", /Siniš\p{L}*\s+Mal\p{L}*/u], ["cvijic", /Vuk\p{L}*\s+Cvijić\p{L}*|Cvijić/u], ["si", /\bSi\s+(?:Đinping|Džinping|Điping)\p{L}*/u], ["merc", /\bMerc(?:a|u|om)?(?![\p{L}])/u],
-    ["zelenski", /Zelensk/u], ["djokovic", /(?<![\p{L}])(?:Đ|Dj)okovi[ćc]\p{L}*/u], ["lajen", /(?<![\p{L}])(?:Lajen|Leyen)\p{L}*/u], ["kos", /Mart(?:a|e|u|om)\s+Kos\p{L}*/u], ["putin", /Putin/u], ["tramp", /Tramp(?![\p{L}]*\s*(?:tower))/u], ["dodik", /Dodik/u],
+    ["zelenski", /Zelensk/u], ["djokovic", /(?<![\p{L}])(?:Đ|Dj)okovi[ćc]\p{L}*/u], ["lajen", /(?<![\p{L}])(?:Lajen|Leyen)\p{L}*/u], ["kos", /Mart(?:a|e|u|om)\s+Kos\p{L}*/u], ["putin", /Putin/u], ["tramp", /Tramp(?![\p{L}]*\s*(?:tower))/u], ["igor-dodik", /Igor\p{L}*\s+Dodik\p{L}*/u], ["dodik", /Dodik/u],
     ["vucevic", /Vučević/u], ["bakic", /Jov\p{L}*\s+Baki[ćc]/u], ["jovanovic", /Miloš\p{L}*\s+Jovanovi[ćc]/u],
     ["brnabic", /Brnabi[ćc]/u], ["sapic", /Šapić/u], ["radoicic", /Radoi[čc]i[ćc]/u],
     ["djukanovic", /Vladimir\p{L}*\s+Đukanovi[ćc]/u], ["radic", /Aleksandar\p{L}*\s+Radi[ćc]/u], ["saicic", /Radomir\p{L}*\s+Sai[čc]i[ćc]|\bSaičić/u], ["karic", /Bogoljub\p{L}*\s+Kari[ćc]/u], ["nestorovic", /Nestorovi[ćc]/u], ["pavlovic", /Branko\p{L}*\s+Pavlovi[ćc]/u], ["vucicevic", /Vučićević/u, 1], ["cupic", /Čupić/u], ["vucic", /Vučić(?!ević)/u, 1], ["dacic", /Dačić|Daci[ćc]a\b|\bDa[čc]i[ćc]/u], ["aleksic", /Miroslav\p{L}*\s+Aleksi[ćc]/u], ["jovanov", /Milenk\p{L}*\s+Jovanov(?!i)|\bJovanov(?:a|u|om)?(?![\p{L}])/u], ["mihajlovic", /Zoran\p{L}*\s+Mihajlovi[ćc]/u], ["gasic-j", /Jugoslav\p{L}*\s+Ga[šs]i[ćc]/u], ["soskic", /Dejan\p{L}*\s+Šoški[ćc]|\bŠoški[ćc]/u], ["sarovic", /Nemanj\p{L}*\s+Šarovi[ćc]|\bŠarovi[ćc]/u]];
