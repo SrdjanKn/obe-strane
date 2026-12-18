@@ -13,3 +13,4 @@
 - lajen-kos.webp: von der Leyen + Kos side by side (1200x800), used when a headline names both
 - igor-dodik.webp: engraving portrait of Igor Dodik (name and photo supplied by Srdjan), 1200x800; key igor-dodik matched before dodik (Milorad)
 - lajen.webp replaced 18 Dec 2026: serious stippled-halftone portrait of von der Leyen (reference photo from Srdjan, style of brnabic.webp); lajen-kos.webp rebuilt with it
+- 18 Dec 2026: Društvo section fallback is now only the rainy-street picture (sekcije/drustvo.webp); school -> teme/skola.webp, hospital -> teme/zdravstvo.webp (topic rules skola, zdravstvo); protest crowd parked as teme/gomila.webp (unused). ART_VER 31
