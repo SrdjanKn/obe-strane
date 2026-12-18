@@ -12,3 +12,4 @@
 - 2026-12-17: lica/fon-der-lajen (Ursula von der Leyen) and lica/kos (Marta Kos) added (Higgsfield GPT Image 2.6 engravings from reference photos supplied by Srdjan, black engraving + yellow circle; photos not published); matched by surname Lajen/Leyen and by Marta Kos; ART_VER 26
 - lajen-kos.webp: von der Leyen + Kos side by side (1200x800), used when a headline names both
 - igor-dodik.webp: engraving portrait of Igor Dodik (name and photo supplied by Srdjan), 1200x800; key igor-dodik matched before dodik (Milorad)
+- lajen.webp replaced 18 Dec 2026: serious stippled-halftone portrait of von der Leyen (reference photo from Srdjan, style of brnabic.webp); lajen-kos.webp rebuilt with it
