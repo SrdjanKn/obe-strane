@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 31;
+  const OUTLET_PHOTOS = false, ART_VER = 32;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -39,7 +39,7 @@
   const plain = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "dj");
   const TOPIC_ART = [
     ["eksplozija", /baric|prva iskra|eksplozij|eksplodir/],
-    ["rem", /\brem(?:a|u|om|e|i)?\b|regulatorn\w* tel\w* za elektronsk|elektronsk\w* medij/], ["nadstresnica", /nadstresnic|kanop/], ["voz", /\bvoz(?:a|u|om|e|i|ovi|ova|ovima)?\b|srbijavoz|zeleznic|zeleznick|\bprug(?:a|e|u|om)\b/], ["skola", /\bskol|ucenic|nastavnik|prosvet|\bdjak|vrtic/], ["zdravstvo", /bolnic|klinick\w* centar|\blekar|zdravstv|hitn\w* pomoc|dom\w* zdravlja/], ["litijum", /litijum|rio tinto|jadar/], ["kosovo", /kosov|pristin|kurti|kfor/],
+    ["rem", /\brem(?:a|u|om|e|i)?\b|regulatorn\w* tel\w* za elektronsk|elektronsk\w* medij/], ["nadstresnica", /nadstresnic|kanop/], ["voz", /\bvoz(?:a|u|om|e|i|ovi|ova|ovima)?\b|srbijavoz|zeleznic|zeleznick|\bprug(?:a|e|u|om)\b/], ["skola", /\bskol|ucenic|nastavnik|prosvet|\bdjak|vrtic/], ["zdravstvo", /bolnic|klinick\w* centar|\blekar|zdravstv|hitn\w* pomoc|dom\w* zdravlja/], ["vlast", /gradonacelnik|\bopstin|gradsk\w* uprav|gradsk\w* vlast|javn\w* preduzec|skupstin\w* grada/], ["litijum", /litijum|rio tinto|jadar/], ["kosovo", /kosov|pristin|kurti|kfor/],
     ["kina", /\bkin[aeiu]\b|kinesk|peking/], ["sad", /tramp|trump|vasington|bela kuc|ameri[ck]/],
     ["rusija-ukrajina", /ukrajin|rusij|rusk|moskv|kijev/], ["eu", /evropsk\w* unij|\beu\b|brisel|evropsk\w* komisij/],
     ["energetika", /naftn|gazprom|\bstruj[aeiu]?\b|energet|\beps\b/], ["protesti", /protest|studenti u blokadi|blokad|\bzbor|plenum/],
