@@ -852,13 +852,14 @@ def topics_of(story):
 
 AI_MODEL = os.environ.get("OBE_AI_MODEL", "claude-haiku-5-5")
 AI_PROMPT = """You summarise Serbian news coverage for a media-comparison site. Below are headlines and intros
-of articles about ONE event, grouped by the outlet's camp (pro-government, critical, public broadcaster,
-in-between, international). Write in Serbian, Latin script.
+of articles about ONE event, grouped by the outlet's camp label as shown on the site (OPOZICIJA, PROVLADINI, JAVNI SERVIS,
+IZMEĐU KATEGORIJA, MEĐUNARODNI). Always call the groups by these labels ("opozicioni mediji",
+"provladini mediji"), never "režimski" or "kritički". Write in Serbian, Latin script.
 
 Return only JSON with these keys:
 "ukratko": 2-3 neutral sentences on what happened, using only facts the reports have in common.
-"provladini": 1-2 sentences on what pro-government outlets emphasise and how they frame it, or null if none.
-"kriticki": 1-2 sentences on what critical outlets emphasise and how they frame it, or null if none.
+"provladini": 1-2 sentences on what outlets in the OPOZICIJA group emphasise and how they frame it, or null if none.
+"kriticki": 1-2 sentences on what outlets in the PROVLADINI group emphasise and how they frame it, or null if none.
 "razlika": one sentence on the main difference in emphasis between the camps, or null if only one camp
 reported or there is no real difference.
 
