@@ -590,62 +590,290 @@ ovde ih samo poredimo i vodimo ka originalu. <a href="metodologija/">Kako razvrs
 
 
 
-METHOD_UPDATED = "25. novembra 2026."
+METHOD_UPDATED = "19. decembra 2026."
+
+CAMP_ORDER = [
+    ("pro_government", "Opozicija", "var(--pg)", True,
+     "Mediji koji su tokom 14 godina vladavine SNS-a dosledno zastupali tadašnju vlast. Posle izbora 25. oktobra 2026. su u opoziciji."),
+    ("critical", "Provladini", "var(--cr)", True,
+     "Mediji koji su tokom vladavine SNS-a bili opozicioni ili kritički prema vlasti, a sada su okrenuti aktuelnoj vlasti."),
+    ("public", "Javni servis", "var(--pub)", False,
+     "Javni medijski servisi, finansirani iz takse i budžeta."),
+    ("mixed", "Između kategorija", "var(--mix)", False,
+     "Mediji koji se ne uklapaju dosledno ni u jednu grupu: uređivački hibridni, poslovni ili specijalizovani."),
+    ("international", "Međunarodni", "var(--intl)", False,
+     "Strani mediji koji na srpskom izveštavaju o Srbiji i regionu."),
+]
+CAMP_NAME = {k: n for k, n, *_ in CAMP_ORDER}
+CAMP_COLOR = {k: c for k, _, c, *_ in CAMP_ORDER}
+
+METH_CSS = """
+.mt{max-width:880px}
+.mt h2{scroll-margin-top:20px}
+.mt .mt-idx{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 8px;padding:0!important;list-style:none}
+.mt .mt-idx li{margin:0;padding:0}
+.mt .mt-idx li::before{content:none}
+.mt-idx a{display:inline-flex;gap:8px;align-items:center;padding:7px 13px;border:1px solid var(--rule);border-radius:999px;font:600 14px/1 var(--sans);color:var(--ink);text-decoration:none;background:#fff}
+.mt-idx a:hover{border-color:var(--ink)}
+.mt-idx b{font:700 11px/1 var(--sans);color:var(--ink3)}
+.mt-sec{border-top:1px solid var(--rule);margin-top:44px;padding-top:2px}
+.mt-no{display:inline-block;min-width:36px;font:800 15px/1 var(--sans);color:var(--ink3);vertical-align:middle;margin-right:6px}
+.mt-sec>h2{margin-top:26px}
+.mt-scale{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:22px 0 6px}
+.mt-scale span{display:block}
+.mt-scale-lg{display:flex;justify-content:space-between;font:600 13px/1.3 var(--sans);color:var(--ink3)}
+.mt-camps{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:22px 0}
+.mt-camp{border:1px solid var(--rule);border-radius:8px;padding:16px 18px 14px;border-top:5px solid var(--c);background:#fff}
+.mt-camp.side{grid-column:span 1}
+.mt-camp h3{margin:0 0 4px;font:800 20px/1.2 var(--sans);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mt-camp h3 small{font:600 13px/1 var(--sans);color:var(--ink3)}
+.mt-camp .tag{display:inline-block;font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:4px;margin-bottom:8px;background:var(--soft);color:var(--ink2)}
+.mt-camp .tag.on{background:var(--c);color:#fff}
+.mt-camp p{font-size:16px;line-height:1.45;margin:0 0 12px}
+.mt-logos{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mt-logos img{height:26px;width:auto;max-width:84px;object-fit:contain;padding:4px 6px;border:1px solid var(--rule);border-radius:5px;background:#fff}
+.mt-logos em{font:600 13px/1 var(--sans);color:var(--ink3);font-style:normal}
+.mt-time{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:6px;margin:18px 0;padding:18px;background:var(--soft);border-radius:8px}
+.mt-time div{font:15px/1.4 var(--sans)}
+.mt-time div b{display:block;font:700 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.mt-time i{font-style:normal;text-align:center;font-size:24px;color:var(--ink3)}
+.mt-pill{display:inline-block;padding:3px 8px;border-radius:4px;color:#fff;font:700 13px/1.2 var(--sans);background:var(--c)}
+.mt-ex{border:1px solid var(--rule);border-radius:10px;padding:18px 20px;margin:20px 0;background:#fff}
+.mt-ex .lab{font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.mt-ex .lab .live{width:8px;height:8px;border-radius:50%;background:#1a9b4b}
+.mt-ex h4{font:800 21px/1.25 var(--sans);margin:0 0 14px}
+.mt-ex h4 a{color:inherit;text-decoration:none}
+.mt-bar{display:flex;height:30px;border-radius:5px;overflow:hidden;font:700 13px/30px var(--sans);color:#fff}
+.mt-bar span{text-align:center;white-space:nowrap;overflow:hidden;min-width:0}
+.mt-ann{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.mt-ann div{font:14px/1.4 var(--sans);color:var(--ink2);padding-left:10px;border-left:3px solid var(--rule)}
+.mt-ann b{display:block;font:800 20px/1.2 var(--sans);color:var(--ink)}
+.mt-rules{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start;margin:20px 0}
+.mt-rule{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--rule);font:16px/1.4 var(--sans)}
+.mt-rule:last-child{border-bottom:0}
+.mt-rule b.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--sig);display:grid;place-items:center;font:800 14px/1 var(--sans)}
+.mt-rule code{font:700 15px/1 ui-monospace,Menlo,monospace;background:var(--soft);padding:2px 6px;border-radius:4px}
+.mt-blind{background:#141a22;color:#fff;border-radius:10px;padding:18px 20px}
+.mt-blind .stamp{display:inline-block;background:var(--sig);color:#141a22;font:800 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:4px;margin-bottom:12px}
+.mt-blind h4{font:800 19px/1.3 var(--sans);margin:0 0 14px}
+.mt-blind h4 a{color:#fff;text-decoration:none}
+.mt-blind .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #2a333f;font:600 15px/1.2 var(--sans)}
+.mt-blind .row b{font:800 22px/1 var(--sans)}
+.mt-blind .row.zero b{color:var(--sig)}
+.mt-blind .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;background:var(--c)}
+.mt-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:22px 0;counter-reset:f}
+.mt-flow div{position:relative;padding:16px 16px 16px 0;border-top:4px solid var(--ink);font:15px/1.4 var(--sans);color:var(--ink2)}
+.mt-flow div:not(:last-child){margin-right:14px}
+.mt-flow div b{display:block;font:800 17px/1.2 var(--sans);color:var(--ink);margin:10px 0 6px}
+.mt-flow div::before{counter-increment:f;content:"0" counter(f);font:800 13px/1 var(--sans);color:var(--ink3)}
+.mt-flow div strong{display:block;font:800 26px/1 var(--sans);color:var(--ink);margin-top:10px}
+.mt-own{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.mt-own dl{margin:0;border:1px solid var(--rule);border-radius:10px;padding:16px 18px;background:#fff}
+.mt-own dt{font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-top:12px}
+.mt-own dt:first-child{margin-top:0}
+.mt-own dd{margin:5px 0 0;font:15px/1.45 var(--sans)}
+.mt-own dd a{font-size:13px}
+.mt-not{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.mt-not div{padding:16px;border-radius:8px;background:var(--soft);font:15px/1.4 var(--sans);color:var(--ink2)}
+.mt-not div b{display:block;font:800 16px/1.25 var(--sans);color:var(--ink);margin-bottom:6px}
+.mt-not div b::before{content:"✕ ";color:var(--pg)}
+.mt-call{display:flex;gap:18px;align-items:center;justify-content:space-between;background:var(--sig);border-radius:10px;padding:20px 22px;margin:20px 0}
+.mt-call p{margin:0;font:600 17px/1.4 var(--sans);color:#141a22}
+.mt-call a.btn{flex:none;background:#141a22;color:#fff;padding:11px 16px;border-radius:6px;font:700 15px/1 var(--sans);text-decoration:none}
+@media (max-width:720px){
+ .mt-camps,.mt-rules,.mt-own,.mt-not{grid-template-columns:1fr}
+ .mt-flow{grid-template-columns:1fr 1fr;row-gap:18px}
+ .mt-ann{grid-template-columns:1fr}
+ .mt-time{grid-template-columns:1fr;text-align:left}
+ .mt-time i{display:none}
+ .mt-call{flex-direction:column;align-items:flex-start}
+}
+"""
 
 
-def methodology_html(site, v, n_outlets, ai_model):
+def _logos(sources, camp, n=8):
+    xs = [s for s in sources if s.get("camp") == camp and not s.get("paused")]
+    out = "".join(f'<img src="logos/{e(s["id"])}.svg" alt="{e(s["name"])}" title="{e(s["name"])}" loading="lazy">' for s in xs[:n])
+    if len(xs) > n:
+        out += f"<em>+{len(xs) - n}</em>"
+    return out
+
+
+def _bar(split, n):
+    segs = []
+    for k, name, col, *_ in CAMP_ORDER:
+        c = split.get(k, 0)
+        if c:
+            pct = 100 * c / n
+            lab = f"{round(pct)}%" if pct >= 9 else ""
+            segs.append(f'<span style="width:{pct:.2f}%;background:{col}" title="{e(name)}: {c}">{lab}</span>')
+    return f'<div class="mt-bar">{"".join(segs)}</div>'
+
+
+def _hm(iso):
+    try:
+        return datetime.fromisoformat(iso).astimezone(ZoneInfo("Europe/Belgrade")).strftime("%H:%M")
+    except Exception:
+        return ""
+
+
+def _examples(data):
+    stories = (data or {}).get("stories") or []
+    names = {s["id"]: s["name"] for s in (data or {}).get("sources") or []}
+    both = [s for s in stories if s.get("split", {}).get("pro_government", 0) >= 2 and s.get("split", {}).get("critical", 0) >= 2]
+    cov = max(both, key=lambda s: s.get("sources", 0), default=None)
+    blinds = [s for s in stories if s.get("blindspot")]
+    bl = max(blinds, key=lambda s: s.get("sources", 0), default=None)
+    return cov, bl, names
+
+
+def methodology_html(site, v, n_outlets, ai_model, data=None):
     url = f"{site}metodologija/"
-    desc = "Kako Obe strane prikupljaju vesti, grupišu ih u priče i razvrstavaju medije, i kako možete da osporite oznaku ili podatak."
-    body = f'''<div class="wrap st"><header class="st-top"><a href="./"><img src="logo.svg" alt="Obe strane" width="174" height="40"></a>
+    desc = "Kako Obe strane razvrstavaju medije, mere pokrivenost, pronalaze slepe tačke i grupišu vesti, i kako možete da osporite oznaku ili podatak."
+    sources = [s for s in (data or {}).get("sources") or [] if not s.get("paused")]
+    count = {k: sum(1 for s in sources if s.get("camp") == k) for k, *_ in CAMP_ORDER}
+    total = sum(count.values()) or n_outlets
+    cov, bl, names = _examples(data)
+
+    # ---- 1. labels
+    scale = "".join(f'<span style="flex:{count[k] or 1};background:{c}"></span>' for k, _, c, *_ in CAMP_ORDER)
+    cards = ""
+    for k, name, col, side, txt in CAMP_ORDER:
+        tag = '<span class="tag on">Strana u poređenju</span>' if side else '<span class="tag">Prikazuje se, ne računa se u strane</span>'
+        cards += (f'<div class="mt-camp" style="--c:{col}">{tag}<h3>{e(name)}<small>{count[k]} medija</small></h3>'
+                  f'<p>{e(txt)}</p><div class="mt-logos">{_logos(sources, k)}</div></div>')
+
+    # ---- 2. coverage example
+    if cov:
+        n = cov["sources"]
+        first = min(cov["items"], key=lambda a: a["published"]) if cov.get("items") else None
+        fn = f'{e(names.get(first["source"], first["source"]))}, {_hm(first["published"])}' if first else "—"
+        legend = " · ".join(f'<span class="mt-pill" style="--c:{CAMP_COLOR[k]}">{e(CAMP_NAME[k])} {cov["split"][k]}</span>'
+                            for k, *_ in CAMP_ORDER if cov["split"].get(k))
+        cov_html = f'''<div class="mt-ex"><div class="lab"><span class="live"></span>Živi primer sa sajta</div>
+<h4><a href="vest/{e(cov["id"])}/">{e(cov["headline"])}</a></h4>
+{_bar(cov["split"], n)}
+<p style="margin:10px 0 0;font-size:14px;line-height:2">{legend}</p>
+<div class="mt-ann"><div><b>{n} medija</b>objavilo je ovu priču. Svaki medij se broji jednom.</div>
+<div><b>{cov["split"].get("pro_government",0)} : {cov["split"].get("critical",0)}</b>Opozicija prema provladinim medijima.</div>
+<div><b>Prvi</b>{fn}</div></div></div>'''
+    else:
+        cov_html = ""
+
+    # ---- 3. blindspot example
+    if bl:
+        miss = bl["blindspot"]
+        other = "critical" if miss == "pro_government" else "pro_government"
+        rows = "".join(
+            f'<div class="row{" zero" if k == miss else ""}"><span><span class="sw" style="--c:{CAMP_COLOR[k]}"></span>{e(CAMP_NAME[k])}</span><b>{bl["split"].get(k, 0)}</b></div>'
+            for k in (other, miss))
+        rest = bl["sources"] - bl["split"].get(other, 0) - bl["split"].get(miss, 0)
+        if rest:
+            rows += f'<div class="row"><span><span class="sw" style="--c:var(--mix)"></span>Ostali</span><b>{rest}</b></div>'
+        bl_html = f'''<div class="mt-blind"><span class="stamp">Slepa tačka · živi primer</span>
+<h4><a href="vest/{e(bl["id"])}/">{e(bl["headline"])}</a></h4>{rows}</div>'''
+    else:
+        bl_html = ""
+
+    # ---- 4. ownership example
+    own = next((s for s in sources if s.get("public_money") and s.get("owner")), None) or next((s for s in sources if s.get("owner")), None)
+    n_own = sum(1 for s in sources if s.get("owner"))
+    n_money = sum(1 for s in sources if s.get("public_money"))
+    if own:
+        money = (f'<dt>Javni novac</dt><dd>{e(own["public_money"])}'
+                 + (f' <a href="{e(own["public_money_src"])}" target="_blank" rel="noopener">izvor</a>' if own.get("public_money_src") else "")
+                 + "</dd>") if own.get("public_money") else ""
+        own_html = f'''<dl><dt>Medij</dt><dd><b>{e(own["name"])}</b> · <span class="mt-pill" style="--c:{CAMP_COLOR.get(own["camp"], "var(--mix)")}">{e(CAMP_NAME.get(own["camp"], ""))}</span></dd>
+<dt>Vlasnik</dt><dd>{e(own["owner"])}''' + (f' <a href="{e(own["owner_src"])}" target="_blank" rel="noopener">izvor</a>' if own.get("owner_src") else "") + f'''</dd>{money}</dl>'''
+    else:
+        own_html = ""
+
+    idx = [("oznake", "Oznake medija"), ("pokrivenost", "Pokrivenost"), ("slepe-tacke", "Slepe tačke"), ("vlasnistvo", "Vlasništvo"),
+           ("kako-radimo", "Od članka do priče"), ("ai", "AI sažeci"), ("ne-radimo", "Šta ne radimo"), ("osporavanje", "Osporavanje")]
+    idx_html = "".join(f'<li><a href="metodologija/#{a}"><b>{i+1:02d}</b>{t}</a></li>' for i, (a, t) in enumerate(idx))
+
+    body = f'''<style>{METH_CSS}</style><div class="wrap st"><header class="st-top"><a href="./"><img src="logo.svg" alt="Obe strane" width="174" height="40"></a>
 <nav aria-label="Glavni meni"><a href="./">Naslovna</a><a href="./#/slepe-tacke">Slepe tačke</a><a href="./#/izvori">Izvori</a><a href="./#/o-nama">O nama</a></nav></header>
-<article class="prose">
+<article class="prose mt">
 <h1>Metodologija</h1>
-<p class="dek" style="font-size:21px">Kako prikupljamo vesti, grupišemo ih u priče i razvrstavamo medije, i kako možete da osporite našu odluku.</p>
+<p class="dek" style="font-size:21px">Pratimo {total} srpskih medija i stavljamo njihove naslove o istoj vesti jedne pored drugih. Ovde objašnjavamo kako delimo medije na strane, kako merimo pokrivenost i kada vest proglašavamo slepom tačkom.</p>
+<ul class="mt-idx">{idx_html}</ul>
 
-<h2 id="prikazujemo">Šta prikazujemo, a šta ne</h2>
-<p>Prikazujemo naslov, kratak uvod, vreme objave i link ka originalu. Ne prenosimo članke, ne ocenjujemo da li je neka vest tačna i ne govorimo koja strana je u pravu. Uz svaki naslov stoji medij koji ga je objavio; naslovi i tekstovi pripadaju njima.</p>
+<section class="mt-sec"><h2 id="oznake"><span class="mt-no">01</span>Oznake medija</h2>
+<p>Svaki medij ima jednu oznaku. Oznake se zasnivaju na javnim analizama medijske scene (CRTA, BIRN Media Ownership Monitor, Raskrikavanje) i na podacima o vlasništvu. Oznaka važi za medij kao celinu, ne za pojedinačni članak. To su procene koje proveravamo, a ne presude.</p>
+<div class="mt-scale" aria-hidden="true">{scale}</div>
+<div class="mt-scale-lg"><span>{total} medija koje pratimo</span><span>širina = broj medija u grupi</span></div>
+<div class="mt-camps">{cards}</div>
+<p>„Obe strane“ su <b>Opozicija</b> i <b>Provladini</b>. Javni servis, mediji između kategorija i međunarodni mediji prikazuju se uz svaku priču, ali se ne računaju ni na jednu stranu.</p>
+<h3>Zašto su bivši provladini mediji sada „Opozicija“</h3>
+<div class="mt-time"><div><b>Do 25. oktobra 2026.</b>Mediji poput Informera, Pinka i Novosti zastupali su vlast SNS-a. Zvali smo ih „provladini“, pa „režimski“.</div><i>→</i>
+<div><b>Posle izbora</b>Ista grupa medija sada je uz opoziciju: <span class="mt-pill" style="--c:var(--pg)">Opozicija</span>. Bivši kritički mediji su <span class="mt-pill" style="--c:var(--cr)">Provladini</span>.</div></div>
+<p>Oznaka opisuje uređivački pravac medija, a ne svaki njihov tekst. Redovno je preispitujemo. Oznaka, vlasnik i izvor podatka za svaki medij su na stranici <a href="./#/izvori">Izvori</a>.</p>
+</section>
 
-<h2 id="kako-radimo">Kako radimo</h2>
-<ol>
-<li><b>Prikupljanje.</b> Više puta dnevno čitamo RSS izvore i naslovne strane {n_outlets} medija i čuvamo naslov, uvod, vreme objave i link. Sport, zabavu i lifestyle preskačemo.</li>
-<li><b>Grupisanje u priče.</b> Program poredi reči u naslovima i uvodima, na ćirilici i latinici, i spaja članke o istom događaju objavljene u razmaku do 30 sati. Prikazujemo samo priče koje je objavilo najmanje dva medija, a za stranicu priče tražimo najmanje tri. Naslov priče je onaj koji je najsličniji svim ostalima, bez obzira iz kog je tabora. U jednoj priči svaki medij se računa samo jednom, koliko god članaka da je objavio.</li>
-<li><b>Slepe tačke.</b> Priča je slepa tačka kada ju je objavilo najmanje tri medija, od toga bar dva sa jedne strane, a nijedan sa druge. Računa se samo ako su mediji te druge strane u to vreme bili praćeni i objavljivali druge vesti, da kvar u prikupljanju ne bi izgledao kao prećutkivanje.</li>
-<li><b>Redosled vesti.</b> Priča je viša što je više medija prati i što je svežija: njena težina se prepolovi za svakih osam sati bez novog članka.</li>
-<li><b>AI sažeci.</b> Za najveće priče AI model ({e(ai_model)}) piše kratak neutralan sažetak i opis toga kako je koja strana uokvirila vest. Model dobija samo naslove i uvode članaka, uz uputstvo da ne ocenjuje ko je u pravu i da ne dodaje činjenice. Sažeci su uvek označeni i mogu da sadrže greške.</li>
-<li><b>Vlasništvo.</b> Podatke o vlasnicima uzimamo iz javnih izvora (State Media Monitor, CRTA, BIRN, istraživanja medija) i uz svaki navodimo izvor. Poslednja provera: novembar 2026.</li>
-</ol>
+<section class="mt-sec"><h2 id="pokrivenost"><span class="mt-no">02</span>Pokrivenost</h2>
+<p>Traka ispod svake priče pokazuje koliko je medija iz koje grupe objavilo vest. Brojimo medije, a ne članke: medij koji je objavio pet tekstova o istoj vesti računa se jednom. Zato traka pokazuje ko je o vesti uopšte pisao, a ne ko je pisao najviše.</p>
+{cov_html}
+</section>
 
-<h2 id="oznake">Kako razvrstavamo medije</h2>
-<p>Svaki medij ima početnu oznaku. Oznake se zasnivaju na javnim analizama (CRTA, BIRN Media Ownership Monitor, Raskrikavanje) i na podacima o vlasništvu. To su pretpostavke koje proveravamo, a ne presude.</p>
-<ul>
-<li><b>Opozicija:</b> mediji koji su tokom 14 godina vladavine SNS-a dosledno zastupali tadašnju vlast, a posle izbora 25. oktobra 2026. su u opoziciji. Ranije smo ovu grupu zvali „provladini“, pa „režimski“. Oznaka opisuje uređivačku prošlost medija, ne njihov odnos prema novoj vlasti, i redovno je preispitujemo.</li>
-<li><b>Provladini:</b> mediji koji su tokom vladavine SNS-a pripadali opoziciji ili su bili kritički prema vlasti, a sada su okrenuti aktuelnoj vlasti.</li>
-<li><b>Javni servis:</b> javni medijski servisi.</li>
-<li><b>Između kategorija:</b> mediji koji se ne uklapaju dosledno ni u jednu od dve grupe.</li>
-<li><b>Međunarodni:</b> strani mediji koji izveštavaju o Srbiji i regionu.</li>
-</ul>
-<p>Oznaka, vlasnik i izvor podatka za svaki medij vide se na stranici <a href="./#/izvori">Izvori</a>.</p>
+<section class="mt-sec"><h2 id="slepe-tacke"><span class="mt-no">03</span>Slepe tačke</h2>
+<p>Slepa tačka je vest koju je objavila samo jedna strana. Pravilo je jednostavno i isto za obe strane:</p>
+<div class="mt-rules"><div>
+<div class="mt-rule"><b class="n">1</b><span>Vest je objavilo <code>≥ 3</code> medija ukupno.</span></div>
+<div class="mt-rule"><b class="n">2</b><span>Sa jedne strane ju je objavilo <code>≥ 2</code> medija.</span></div>
+<div class="mt-rule"><b class="n">3</b><span>Sa druge strane: <code>0</code> medija.</span></div>
+<div class="mt-rule"><b class="n">4</b><span>Mediji druge strane su u to vreme bili praćeni i objavljivali druge vesti. Tako kvar u prikupljanju ne izgleda kao prećutkivanje.</span></div>
+</div>{bl_html}</div>
+<p>Slepa tačka ne znači da je vest tačna ili važna, niti da ju je druga strana namerno prećutala. Znači samo da je čitalac te strane verovatno nije video. Sve trenutne slepe tačke su na stranici <a href="./#/slepe-tacke">Slepe tačke</a>.</p>
+</section>
 
-<h2 id="osporavanje">Kako osporiti oznaku ili podatak</h2>
-<p>Ako mislite da je oznaka, podatak o vlasništvu ili grupisanje vesti pogrešno, pišite na <a href="mailto:info@obestrane.rs">info@obestrane.rs</a> ili otvorite prijavu na <a href="https://github.com/SrdjanKn/obe-strane/issues" target="_blank" rel="noopener">GitHubu</a>. Navedite medij i, ako možete, izvor koji pokazuje drugačije. Svaku primedbu čitamo; ako dokaz stoji, menjamo oznaku ili podatak. Sve izmene spiska medija vide se u javnoj istoriji koda projekta.</p>
+<section class="mt-sec"><h2 id="vlasnistvo"><span class="mt-no">04</span>Vlasništvo i javni novac</h2>
+<p>Za {n_own} od {total} medija navodimo vlasnika, a za {n_money} i podatak o novcu iz javnih budžeta. Podatke uzimamo iz javnih izvora (State Media Monitor, CRTA, BIRN, Raskrikavanje) i uz svaki stavljamo link ka izvoru. Ne pišemo ništa što ne možemo da potkrepimo izvorom. Poslednja provera: novembar 2026.</p>
+<div class="mt-own">{own_html}<div><p style="margin-top:0">Ovako izgleda zapis za svaki medij na stranici <a href="./#/izvori">Izvori</a>. Ako vlasnik nije poznat ili nije javan, to i piše.</p><p>Vlasništvo je odvojeno od oznake: dva medija istog vlasnika mogu imati različite oznake ako različito uređuju.</p></div></div>
+</section>
 
-<h2 id="ogranicenja">Ograničenja</h2>
+<section class="mt-sec"><h2 id="kako-radimo"><span class="mt-no">05</span>Od članka do priče</h2>
+<div class="mt-flow">
+<div><b>Prikupljanje</b>Više puta dnevno čitamo RSS i naslovne strane. Čuvamo naslov, uvod, vreme i link. Sport i zabavu preskačemo.<strong>{n_outlets}</strong></div>
+<div><b>Grupisanje</b>Program poredi reči u naslovima i uvodima, na ćirilici i latinici, i spaja članke o istom događaju objavljene u razmaku do 30 sati.<strong>30 h</strong></div>
+<div><b>Prikaz</b>Priča se prikazuje kad je objave najmanje dva medija; za posebnu stranicu priče tražimo tri. Naslov priče je onaj najsličniji svim ostalima, iz bilo kog tabora.<strong>≥ 2</strong></div>
+<div><b>Redosled</b>Priča je viša što je više medija prati i što je svežija: težina se prepolovi za svakih osam sati bez novog članka.<strong>8 h</strong></div>
+</div>
+</section>
+
+<section class="mt-sec"><h2 id="ai"><span class="mt-no">06</span>AI sažeci</h2>
+<p>Za najveće priče AI model ({e(ai_model)}) piše kratak neutralan sažetak i opis toga šta koja strana naglašava. Model dobija samo naslove i uvode članaka, uz uputstvo da ne ocenjuje ko je u pravu i da ne dodaje činjenice. Svaki takav tekst je označen i može da sadrži greške, pa je za tačan sadržaj uvek merodavan izvorni članak.</p>
+</section>
+
+<section class="mt-sec"><h2 id="ne-radimo"><span class="mt-no">07</span>Šta ne radimo</h2>
+<div class="mt-not">
+<div><b>Ne ocenjujemo tačnost</b>Ne dajemo medijima ocenu pouzdanosti i ne proveravamo činjenice. Za to postoje Raskrikavanje, Istinomer i FakeNews Tragač.</div>
+<div><b>Ne kažemo ko je u pravu</b>Pokazujemo kako se ista vest prenosi. Zaključak je vaš.</div>
+<div><b>Ne prenosimo članke</b>Prikazujemo naslov, kratak uvod, medij i link. Tekst i fotografije pripadaju medijima.</div>
+</div>
+<h3 id="ogranicenja">Ograničenja</h3>
 <ul>
 <li>Program grupiše vesti po rečima, pa ponekad spoji dve različite vesti ili razdvoji istu.</li>
-<li>AI sažeci mogu da sadrže greške: proverite ih u izvornim člancima.</li>
 <li>Neki mediji blokiraju automatsko čitanje. Te blokade ne zaobilazimo: takve medije pauziramo dok ne dobijemo RSS ili dozvolu redakcije.</li>
 <li>Manji mediji objavljuju malo vesti, pa se ređe pojavljuju u pričama.</li>
+<li>Oznake su grube: medij unutar grupe može o pojedinoj temi pisati drugačije od ostalih.</li>
 </ul>
+</section>
 
-<h2 id="merenje">Merenje posećenosti</h2>
+<section class="mt-sec"><h2 id="osporavanje"><span class="mt-no">08</span>Kako osporiti oznaku ili podatak</h2>
+<div class="mt-call"><p>Mislite da je neki medij pogrešno svrstan, ili da je podatak o vlasniku netačan? Pošaljite nam izvor.</p><a class="btn" href="mailto:info@obestrane.rs">info@obestrane.rs</a></div>
+<p>Možete i da otvorite prijavu na <a href="https://github.com/SrdjanKn/obe-strane/issues" target="_blank" rel="noopener">GitHubu</a>. Navedite medij i, ako možete, izvor koji pokazuje drugačije. Svaku primedbu čitamo; ako dokaz stoji, menjamo oznaku ili podatak i upisujemo izmenu na stranici <a href="./#/ispravke">Ispravke</a>. Sve izmene spiska medija vide se i u javnoj istoriji koda.</p>
+</section>
+
+<section class="mt-sec"><h2 id="merenje">Merenje posećenosti</h2>
 <p>Da bismo videli koje se vesti i rubrike čitaju, koristimo Google Analytics, ali tek ako to prihvatite u poruci pri dnu stranice. Beležimo koju stranicu ste otvorili, otprilike odakle dolazite (država i uređaj) i koliko dugo ostajete. Ne beležimo ime, e-adresu ni sadržaj pretrage, a reklame i praćenje radi oglašavanja su isključeni. Podatke obrađuje Google. Ako odbijete, ništa se ne šalje. Izbor možete da promenite bilo kada: <button type="button" data-consent-open style="font:inherit;padding:2px 10px;border:1px solid currentColor;border-radius:4px;background:none;color:inherit;cursor:pointer">Promeni izbor</button></p>
-
 <h2 id="brifing-posta">Jutarnji brifing e-poštom</h2>
 <p>Ako se prijavite za brifing, vašu e-adresu čuva servis <a href="https://buttondown.com/" target="_blank" rel="noopener">Buttondown</a> i koristimo je samo da vam jednom dnevno pošaljemo brifing. Ne prodajemo je i ne delimo. Odjava je jednim klikom u dnu svake poruke, a adresu možete da obrišete i tako što nam pišete na <a href="mailto:info@obestrane.rs">info@obestrane.rs</a>.</p>
-
 <h2 id="projekat">O projektu</h2>
 <p>Projekat je nezavisan, neprofitan i u fazi prototipa. Kod je javan na <a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">GitHubu</a>, pa svako može da proveri kako radi. Tekst poslednji put izmenjen: {METHOD_UPDATED}</p>
+</section>
 </article></div>'''
+
     ld = ldjson({"@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url, "name": "Metodologija", "description": desc,
                  "inLanguage": "sr-Latn", "isPartOf": {"@type": "WebSite", "name": "Obe strane", "url": site}})
     return f'''<!DOCTYPE html>
@@ -869,7 +1097,7 @@ def build(con, data):
         f.write_text(htm, encoding="utf-8")
     (SITE / "metodologija").mkdir(exist_ok=True)
     n_out = sum(1 for x in data["sources"] if not x.get("paused"))
-    (SITE / "metodologija" / "index.html").write_text(methodology_html(site, v, n_out, data.get("ai_model") or "Claude"), encoding="utf-8")
+    (SITE / "metodologija" / "index.html").write_text(methodology_html(site, v, n_out, data.get("ai_model") or "Claude", data), encoding="utf-8")
     (SITE / "sitemap.xml").write_text(sitemap(site, recs, data.get("topics")), encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {site}sitemap.xml\n", encoding="utf-8")
     (SITE / "404.html").write_text(not_found(site, v), encoding="utf-8")
