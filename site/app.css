@@ -1248,3 +1248,12 @@ html,body{overflow-x:clip;max-width:100%}
  .iz-guide-c .iz-gl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 8px;padding:0 16px 6px}
  .iz-guide-c .iz-gl a{flex:0 0 72%;scroll-snap-align:start}
 }
+@media(min-width:900px){
+ .izh-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"top top" "h field" "p field" "sum field" "note field";column-gap:56px;align-items:start;padding:40px 24px 36px}
+ .izh-top{grid-area:top}.izh-h{grid-area:h}.izh-p{grid-area:p}.izh-sum{grid-area:sum;margin-top:4px}.izh-note{grid-area:note}
+ .izh-field{grid-area:field;align-self:center;max-width:none;gap:22px;margin-top:18px}
+ .izh-c img{max-width:150px}
+ .izh-c b{font-size:19px}
+ .izh-cd b{font-size:84px}
+ .izh::after{right:auto;left:55%;top:-120px;width:620px;height:620px}
+}
