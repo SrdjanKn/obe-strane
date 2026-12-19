@@ -1234,14 +1234,14 @@
     ["Saopštenja RIK-a", "Odluke, rokovi i lista kandidata", RIK + "sekcija/34/saopstenja-za-javnost.php"]];
   const RIK_PROCLAIMED = new Set(["saicic", "dacic", "karic", "mihajlovic"]);   // proclaimed by RIK per Tanjug/N1/RSE reports; edit when the list changes
   const izLinks = () => `<div class="iz-gl">${IZ_LINKS.map(([h, t, u]) => `<a href="${u}" target="_blank" rel="noopener"><b>${h}</b><span>${t}</span></a>`).join("")}</div>`;
-  function izGuide(C) {
+  function izGuide(C, compact) {
     const wdt = c => { const [, m, d] = (c.withdrawn || "").split("-"); return m ? ` ${+d}. ${+m}.` : ""; };
     const rows = C.map(c => `<li><div><b>${esc(c.name)}</b><span class="meta">${esc(c.nominator || "")}</span></div>
       <span class="iz-gs ${c.status === "withdrawn" ? "off" : ""}">${c.status === "withdrawn" ? "Povukao kandidaturu" + wdt(c) : RIK_PROCLAIMED.has(c.id) ? "Kandidatura proglašena" : "Najavljena kandidatura"}</span></li>`).join("");
-    return `<section class="iz-guide" id="vodic"><div class="sec-head"><h2>Vodič za birače</h2><span class="meta">samo zvanični izvori</span></div>
+    return `<section class="iz-guide${compact ? " iz-guide-c" : ""}" id="vodic"><div class="sec-head"><h2>Vodič za birače</h2><span class="meta">samo zvanični izvori</span></div>
       <p class="page-p">Datum i vreme glasanja, vaše biračko mesto i rokove proveravajte na zvaničnim stranicama Republičke izborne komisije (RIK). Mi ne objavljujemo uputstva o glasanju, nego vas vodimo do izvora.</p>
       ${izLinks()}
-      ${rows ? `<h3 class="iz-gh3">Ko je u trci</h3><ul class="iz-gl2">${rows}</ul><p class="meta">Status prema izveštajima medija o odlukama RIK-a. Zvaničnu listu i redosled kandidata objavljuje RIK.</p>` : ""}
+      ${rows && !compact ? `<h3 class="iz-gh3">Ko je u trci</h3><ul class="iz-gl2">${rows}</ul><p class="meta">Status prema izveštajima medija o odlukama RIK-a. Zvaničnu listu i redosled kandidata objavljuje RIK.</p>` : ""}
     </section>`;
   }
   const izSilentNote = () => `<section class="iz-silence" role="note"><h2>Izborna tišina</h2>
@@ -1264,6 +1264,28 @@
       <p class="page-p">Predsednički izbori su 27. decembra 2026. Svakog dana brojimo koliko medija piše o kojem kandidatu, koje strane to rade i šta kandidati kažu. Bez anketa, bez prognoza i bez preporuka za koga glasati.</p>`;
     if (izSilent()) return head + izSilentNote() + `</main>${footer()}`;
     if (!C.length || !days.length) return head + izGuide(C) + `<p class="meta" style="margin:24px 0 60px">Merenje je tek počelo. Prvi podaci se pojavljuju posle prve cele dnevne serije.</p></main>${footer()}`;
+    // 0. hero: countdown, the field of candidates and their status (list order, not ranked)
+    const eDay = Date.parse("2026-12-27T00:00:00+01:00"), left = Math.ceil((eDay - Date.now()) / 864e5);
+    const cd = left > 1 ? `<div class="izh-cd"><b>${left}</b><span>dana do<br>izbora</span></div>` : left === 1 ? `<div class="izh-cd"><b>1</b><span>dan do<br>izbora</span></div>` : `<div class="izh-cd izh-cd-done"><span>Izbori su<br>održani</span></div>`;
+    const stat = c => out_(c) ? `Odustao ${wdate(c)}` : RIK_PROCLAIMED.has(c.id) ? "Proglašen" : "Najavljen";
+    const hero = `<section class="izh"><div class="izh-in">
+      <div class="izh-top"><span class="izh-k">Izbori 27. decembra</span>${cd}</div>
+      <h1 class="izh-h">Ko o kome piše</h1>
+      <p class="izh-p">Brojimo koliko svaki medij piše o kandidatima. Bez anketa, bez prognoza i bez preporuka za koga glasati.</p>
+      <div class="izh-field" style="--n:${C.length}">${C.map((c, i) => `<div class="izh-c${out_(c) ? " off" : ""}" style="--c:${INK[i % 7]}"><img src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy"><b>${esc(c.short)}</b><span>${stat(c)}</span></div>`).join("")}</div>
+      <div class="izh-sum"><span><b data-count="${grand}">${grand}</b> članaka</span><span><b>${Object.keys(E.outlets || {}).length || "51"}</b> medija</span><span><b>${days.length}</b> dana</span></div>
+      <p class="izh-note">Status prema izveštajima medija o odlukama RIK-a. Zvaničnu listu objavljuje RIK.</p>
+    </div></section>`;
+    // butterfly: the same candidate, seen from both sides (opposition-labelled outlets left, pro-government-labelled right)
+    const bfMax = Math.max(1, ...C.map(c => Math.max(sum(c.id, "pro_government", 1), sum(c.id, "critical", 1))));
+    const bfly = `<section class="iz-bf iz-anim" aria-label="Pominjanja po stranama"><div class="sec-head"><h2>Ista trka, dve strane</h2><span class="meta">članci o kandidatu, po grupi medija</span></div>
+      <div class="iz-bf-h"><span style="color:var(--pg)">← ${esc(cl("pro_government"))}</span><span style="color:var(--cr)">${esc(cl("critical"))} →</span></div>
+      ${C.map((c, i) => { const a = sum(c.id, "pro_government", 1), b = sum(c.id, "critical", 1), s = a + b;
+        return `<div class="iz-bf-r${out_(c) ? " iz-out" : ""}" style="--d:${i * 120}ms">
+        <div class="iz-bf-l"><em>${a}</em><span style="--w:${(a / bfMax * 100).toFixed(1)}%"></span></div>
+        <div class="iz-bf-m"><img src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" style="--c:${INK[i % 7]}"><b>${esc(c.short)}</b>${s ? `<small>${Math.round(a / s * 100)} : ${Math.round(b / s * 100)}</small>` : ""}</div>
+        <div class="iz-bf-rt"><span style="--w:${(b / bfMax * 100).toFixed(1)}%"></span><em>${b}</em></div></div>`; }).join("")}
+      <p class="meta iz-how">Levo članci medija sa oznakom ${esc(cl("pro_government"))}, desno ${esc(cl("critical"))}. Broj ispod imena je odnos te dve strane u procentima. Javni servis i ostali mediji nisu u ovoj slici.</p></section>`;
     // 1. race for attention: one row per candidate, bar length relative to the leader, animated in
     const ranked = C.map((c, i) => ({c, i, n: tot(c.id)})).filter(x => !out_(x.c)).sort((a, b) => b.n - a.n), lead = Math.max(1, (ranked[0] || {n: 1}).n);
     const gone = C.filter(out_);
@@ -1301,10 +1323,10 @@
     const groups = camps.map(k => [k, order.filter(([sid]) => src(sid).camp === k)]).filter(g => g[1].length);
     let row = 0;
     const dot = (v, ci) => v ? `<div class="iz-bc"><span class="iz-dot" style="--c:${INK[ci % 7]};--s:${(8 + 30 * Math.sqrt(v / cellMax)).toFixed(0)}px;--d:${Math.min(row, 24) * 35 + ci * 60}ms"></span><em>${v}</em></div>` : `<div class="iz-bc iz-0"></div>`;
-    const heat = order.length ? `<section class="iz-anim"><div class="sec-head"><h2>Ko o kome piše</h2><span class="meta">članaka po mediju, od ${fmtD(days[0].d)}</span></div>
+    const heat = order.length ? `<section class="iz-anim"><details class="iz-more"${window.innerWidth > 700 ? " open" : ""}><summary class="sec-head"><h2>Medij po medij</h2><span class="meta">članaka po mediju, od ${fmtD(days[0].d)}</span></summary>
       <p class="meta iz-how">Veći krug znači više članaka tog medija o kandidatu. Mediji su složeni po grupama, kao na ostatku sajta.</p>
       <div class="iz-mx" style="--cols:${C.length}"><div></div>${C.map((c, ci) => `<div class="iz-mh"><img src="img/lica/${esc(c.id)}.webp?v=${ART_VER}" alt="" loading="lazy" style="--c:${INK[ci % 7]}"><span>${esc(c.short)}</span></div>`).join("")}
-      ${groups.map(([k, rows]) => `<div class="iz-gh" style="--g:${VAR[k]}">${esc(cl(k))}</div>${rows.map(([sid]) => { row++; return `<div class="iz-mr">${esc(src(sid).name)}</div>${C.map((c, ci) => dot(O[sid][c.id] || 0, ci)).join("")}`; }).join("")}`).join("")}</div></section>` : "";
+      ${groups.map(([k, rows]) => `<div class="iz-gh" style="--g:${VAR[k]}">${esc(cl(k))}</div>${rows.map(([sid]) => { row++; return `<div class="iz-mr">${esc(src(sid).name)}</div>${C.map((c, ci) => dot(O[sid][c.id] || 0, ci)).join("")}`; }).join("")}`).join("")}</div></details></section>` : "";
     // 5. quotes
     const shortFold = C.map(c => [c.id, fold(toLat(c.short))]);
     const qs = D.stories.flatMap(storyQuotes).filter(q => { const w = fold(toLat(q.who)); return shortFold.some(([, f]) => w.includes(f)); }).sort((a, b) => b.n - a.n).slice(0, 6);
@@ -1314,7 +1336,7 @@
     const nm = id => (C.find(c => c.id === id) || {}).short || id;
     const bs = bsAll.length ? `<section><div class="sec-head"><h2>Prećutano o kandidatima</h2><span class="meta">vesti o kandidatu koje je prenela samo jedna strana</span></div>
       <div class="iz-bs">${bsAll.map(s => `<a href="${link(s)}"><span class="meta">${esc(s.cand.map(nm).join(", "))} · ${s.blindspot === "pro_government" ? "opozicioni mediji nisu preneli" : "provladini mediji nisu preneli"}</span><div class="hl">${esc(s.headline)}</div></a>`).join("")}</div></section>` : "";
-    return head + izGuide(C) + race + trend + `<div class="sec-head"><h2>Kako pišu dve strane</h2><span class="meta">najnoviji naslovi o svakom kandidatu</span></div><div class="iz-grid">${cards}</div>${heat}${quotesSec}${bs}
+    return `${compactHeader()}${hero}<main class="wrap iz">` + race + bfly + `<div class="sec-head"><h2>Kako pišu dve strane</h2><span class="meta">najnoviji naslovi o svakom kandidatu</span></div><p class="meta iz-swipe">Prevucite za sledećeg kandidata →</p><div class="iz-grid">${cards}</div>` + trend + heat + quotesSec + bs + izGuide(C, true) + `
       <p class="meta iz-note">Brojimo članke iz medija koje pratimo koji pominju kandidata u naslovu ili uvodu, sa svim padežima i na oba pisma. Nije svako pominjanje vest o kandidatu, pa brojke pokazuju pažnju, a ne ton. Prikazujemo samo naslove i izjave sa vezom ka medijima. Na listi su samo javno najavljeni kandidati; službenu listu objavljuje RIK. Grupe medija su iste kao na ostatku sajta, <a href="metodologija/">kako ih određujemo</a>.</p></main>${footer()}`;
   }
 
