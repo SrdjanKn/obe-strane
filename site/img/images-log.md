@@ -17,3 +17,4 @@
 - vlast.webp: city hall (gradonacelnik, opstina, javno preduzece, gradska uprava); ART_VER 32
 - crkva.webp: Orthodox church + family with slava bread (topic crkva; only Politika/Društvo; skipped for attack/fire/arrest headlines). ART_VER 34
 - 19 Dec 2026: holiday topic art deda-mraz, nova-godina, bozic, slavska (HOLI set; sections Društvo/Kultura/Ekonomija/Svet/Region/Vesti only; skipped for violence/police/protest headlines); skola also skipped for violence headlines; ART_VER 35
+- 19 Dec 2026: slavska.webp replaced (version without hands; the first had a distorted hand); ART_VER 36
