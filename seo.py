@@ -852,7 +852,7 @@ def build(con, data):
         elif cardf.exists():
             cardf.unlink()
         (d / "index.html").write_text(story_html(rec, live, site, v), encoding="utf-8")
-    (SITE / "og" / "default.png").write_bytes(card("Ista vest, dve strane", {"pro_government": 5, "critical": 5}, 12, counts=False, sub="Uporedite kako je prenose opozicioni i provladini mediji – i šta jedna strana prećuti.", host=host, art=SITE / "img" / "sekcije" / "vesti.webp"))
+    (SITE / "og" / "default.png").write_bytes((ASSETS / "og-default.png").read_bytes())   # static branded card, designed by hand
     for name, tall in (("izbori-nedelja", True), ("izbori-nedelja-x", False)):   # weekly election card, redrawn on every build
         try:
             png = week_card(data.get("election") or {}, tall, host)
