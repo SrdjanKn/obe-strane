@@ -15,3 +15,4 @@
 - lajen.webp replaced 18 Dec 2026: serious stippled-halftone portrait of von der Leyen (reference photo from Srdjan, style of brnabic.webp); lajen-kos.webp rebuilt with it
 - 18 Dec 2026: Društvo section fallback is now only the rainy-street picture (sekcije/drustvo.webp); school -> teme/skola.webp, hospital -> teme/zdravstvo.webp (topic rules skola, zdravstvo); protest crowd parked as teme/gomila.webp (unused). ART_VER 31
 - vlast.webp: city hall (gradonacelnik, opstina, javno preduzece, gradska uprava); ART_VER 32
+- crkva.webp: Orthodox church + family with slava bread (topic crkva; only Politika/Društvo; skipped for attack/fire/arrest headlines). ART_VER 34

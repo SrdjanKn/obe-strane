@@ -171,7 +171,7 @@ PEOPLE = [("makron", r"Makron"), ("mali", r"Siniš\w*\s+Mal\w*"), ("cvijic", r"V
           ("karic", r"Bogoljub" + _L + r"*\s+Kari[ćc]"), ("nestorovic", r"Nestorovi[ćc]"), ("pavlovic", r"Brank" + _L + r"*\s+Pavlovi[ćc]"),
           ("vucicevic", r"Vučićević", 1), ("cupic", r"Čupić"), ("vucic", r"Vučić(?!ević)", 1), ("dacic", r"\bDa[čc]i[ćc]"), ("aleksic", r"Miroslav" + _L + r"*\s+Aleksi[ćc]"), ("jovanov", r"Milenk" + _L + r"*\s+Jovanov(?!i)|\bJovanov(?:a|u|om)?(?!" + _L + ")"), ("mihajlovic", r"Zoran" + _L + r"*\s+Mihajlovi[ćc]"), ("gasic-j", r"Jugoslav" + _L + r"*\s+Ga[šs]i[ćc]"), ("soskic", r"Dejan" + _L + r"*\s+Šoški[ćc]|\bŠoški[ćc]"), ("sarovic", r"Nemanj" + _L + r"*\s+Šarovi[ćc]|\bŠarovi[ćc]")]
 TOPICS = [("eksplozija", r"baric|prva iskra|eksplozij|eksplodir"), ("rem", r"\brem(?:a|u|om|e|i)?\b|regulatorn\w* tel\w* za elektronsk|elektronsk\w* medij"),
-          ("nadstresnica", r"nadstresnic|kanop"), ("voz", r"\bvoz(?:a|u|om|e|i|ovi|ova|ovima)?\b|srbijavoz|zeleznic|zeleznick|\bprug(?:a|e|u|om)\b"), ("skola", r"\bskol|ucenic|nastavnik|prosvet|\bdjak|vrtic"), ("zdravstvo", r"bolnic|klinick\w* centar|\blekar|zdravstv|hitn\w* pomoc|dom\w* zdravlja"), ("vlast", r"gradonacelnik|\bopstin|gradsk\w* uprav|gradsk\w* vlast|javn\w* preduzec|skupstin\w* grada"), ("litijum", r"litijum|rio tinto|jadar"), ("kosovo", r"kosov|pristin|kurti|kfor"),
+          ("nadstresnica", r"nadstresnic|kanop"), ("voz", r"\bvoz(?:a|u|om|e|i|ovi|ova|ovima)?\b|srbijavoz|zeleznic|zeleznick|\bprug(?:a|e|u|om)\b"), ("skola", r"\bskol|ucenic|nastavnik|prosvet|\bdjak|vrtic"), ("zdravstvo", r"bolnic|klinick\w* centar|\blekar|zdravstv|hitn\w* pomoc|dom\w* zdravlja"), ("vlast", r"gradonacelnik|\bopstin|gradsk\w* uprav|gradsk\w* vlast|javn\w* preduzec|skupstin\w* grada"), ("crkva", r"crkv|patrijarh|\bsvet(?:i|og|om|a|e|u)\s+\w+|krsn\w*\s+slav|slavsk|nikoljdan|djurdjevdan|bozic|uskrs|vaskrs|manastir|svestenik|\bspc\b|vladik|bogosluz|vernik|mitropolit|eparhij"), ("litijum", r"litijum|rio tinto|jadar"), ("kosovo", r"kosov|pristin|kurti|kfor"),
           ("kina", r"\bkin[aeiu]\b|kinesk|peking"), ("sad", r"tramp|trump|vasington|bela kuc|ameri[ck]"),
           ("rusija-ukrajina", r"ukrajin|rusij|rusk|moskv|kijev"), ("eu", r"evropsk\w* unij|\beu\b|brisel|evropsk\w* komisij"),
           ("energetika", r"naftn|gazprom|\bstruj[aeiu]?\b|energet|\beps\b"), ("protesti", r"protest|studenti u blokadi|blokad|\bzbor|plenum"),
@@ -210,7 +210,7 @@ def art_for(rec):
         hit = re.search(pat, p) or (k == "sad" and re.search(r"\bSAD\b", h)) or (k == "energetika" and re.search(r"\bNIS\b", h))
         if hit and k == "region":
             continue                                    # old red-style art retired until redrawn: use the section picture
-        if hit and not (k == "pravosudje" and rec.get("section") not in ("Politika", "Društvo")) and not (k == "eksplozija" and rec.get("section") not in ("Hronika", "Društvo")):
+        if hit and not (k == "pravosudje" and rec.get("section") not in ("Politika", "Društvo")) and not (k == "eksplozija" and rec.get("section") not in ("Hronika", "Društvo")) and not (k == "crkva" and (rec.get("section") not in ("Politika", "Društvo") or re.search(r"gori|pogodjen|udar|napad|raket|dron|plamen|pozar|haker|uhapsen|preminul|poginu|umr|mrtv|ubijen|bulevar|\bpark", p))):
             n = TOPIC_N.get(k, 1)
             h = 7                                       # same hash as app.js, so the card matches the site
             for c in str(rec.get("id", "")):

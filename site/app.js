@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 33;
+  const OUTLET_PHOTOS = false, ART_VER = 34;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -39,7 +39,7 @@
   const plain = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "dj");
   const TOPIC_ART = [
     ["eksplozija", /baric|prva iskra|eksplozij|eksplodir/],
-    ["rem", /\brem(?:a|u|om|e|i)?\b|regulatorn\w* tel\w* za elektronsk|elektronsk\w* medij/], ["nadstresnica", /nadstresnic|kanop/], ["voz", /\bvoz(?:a|u|om|e|i|ovi|ova|ovima)?\b|srbijavoz|zeleznic|zeleznick|\bprug(?:a|e|u|om)\b/], ["skola", /\bskol|ucenic|nastavnik|prosvet|\bdjak|vrtic/], ["zdravstvo", /bolnic|klinick\w* centar|\blekar|zdravstv|hitn\w* pomoc|dom\w* zdravlja/], ["vlast", /gradonacelnik|\bopstin|gradsk\w* uprav|gradsk\w* vlast|javn\w* preduzec|skupstin\w* grada/], ["litijum", /litijum|rio tinto|jadar/], ["kosovo", /kosov|pristin|kurti|kfor/],
+    ["rem", /\brem(?:a|u|om|e|i)?\b|regulatorn\w* tel\w* za elektronsk|elektronsk\w* medij/], ["nadstresnica", /nadstresnic|kanop/], ["voz", /\bvoz(?:a|u|om|e|i|ovi|ova|ovima)?\b|srbijavoz|zeleznic|zeleznick|\bprug(?:a|e|u|om)\b/], ["skola", /\bskol|ucenic|nastavnik|prosvet|\bdjak|vrtic/], ["zdravstvo", /bolnic|klinick\w* centar|\blekar|zdravstv|hitn\w* pomoc|dom\w* zdravlja/], ["vlast", /gradonacelnik|\bopstin|gradsk\w* uprav|gradsk\w* vlast|javn\w* preduzec|skupstin\w* grada/], ["crkva", /crkv|patrijarh|\bsvet(?:i|og|om|a|e|u)\s+\w+|krsn\w*\s+slav|slavsk|nikoljdan|djurdjevdan|bozic|uskrs|vaskrs|manastir|svestenik|\bspc\b|vladik|bogosluz|vernik|mitropolit|eparhij/], ["litijum", /litijum|rio tinto|jadar/], ["kosovo", /kosov|pristin|kurti|kfor/],
     ["kina", /\bkin[aeiu]\b|kinesk|peking/], ["sad", /tramp|trump|vasington|bela kuc|ameri[ck]/],
     ["rusija-ukrajina", /ukrajin|rusij|rusk|moskv|kijev/], ["eu", /evropsk\w* unij|\beu\b|brisel|evropsk\w* komisij/],
     ["energetika", /naftn|gazprom|\bstruj[aeiu]?\b|energet|\beps\b/], ["protesti", /protest|studenti u blokadi|blokad|\bzbor|plenum/],
@@ -54,7 +54,7 @@
     for (const [k, re] of TOPIC_ART) {
       const hit = re.test(h) || (k === "sad" && /\bSAD\b/.test(x.headline)) || (k === "energetika" && /\bNIS\b/.test(x.headline));
       if (hit && OLD_ART.has(k)) continue;   // old red-style art retired until redrawn: Region stories use the section picture, others their own section
-      if (hit && !(k === "pravosudje" && !/^(Politika|Društvo)$/.test(x.section)) && !(k === "eksplozija" && !/^(Hronika|Društvo)$/.test(x.section))) { const h = idHash(x.id) % (TOPIC_N[k] || 1); return `img/teme/${k}${h ? "-" + (h + 1) : ""}.webp?v=${ART_VER}`; }
+      if (hit && !(k === "pravosudje" && !/^(Politika|Društvo)$/.test(x.section)) && !(k === "eksplozija" && !/^(Hronika|Društvo)$/.test(x.section)) && !(k === "crkva" && (!/^(Politika|Društvo)$/.test(x.section) || /gori|pogodjen|udar|napad|raket|dron|plamen|pozar|haker|uhapsen|preminul|poginu|umr|mrtv|ubijen|bulevar|\bpark/.test(h)))) { const h = idHash(x.id) % (TOPIC_N[k] || 1); return `img/teme/${k}${h ? "-" + (h + 1) : ""}.webp?v=${ART_VER}`; }
     }
     return "";
   };
