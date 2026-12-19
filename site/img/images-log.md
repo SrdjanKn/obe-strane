@@ -16,3 +16,4 @@
 - 18 Dec 2026: Društvo section fallback is now only the rainy-street picture (sekcije/drustvo.webp); school -> teme/skola.webp, hospital -> teme/zdravstvo.webp (topic rules skola, zdravstvo); protest crowd parked as teme/gomila.webp (unused). ART_VER 31
 - vlast.webp: city hall (gradonacelnik, opstina, javno preduzece, gradska uprava); ART_VER 32
 - crkva.webp: Orthodox church + family with slava bread (topic crkva; only Politika/Društvo; skipped for attack/fire/arrest headlines). ART_VER 34
+- 19 Dec 2026: holiday topic art deda-mraz, nova-godina, bozic, slavska (HOLI set; sections Društvo/Kultura/Ekonomija/Svet/Region/Vesti only; skipped for violence/police/protest headlines); skola also skipped for violence headlines; ART_VER 35
