@@ -697,9 +697,15 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 /* static story page (what search engines and share previews read; the app takes over in the browser) */
 .st{max-width:900px;padding-bottom:56px}
 .st-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 18px;border-bottom:1px solid #dde2ea;margin-bottom:22px}
-.st-top img{height:40px;width:auto;display:block}
+.st-top img{height:40px;width:auto;display:block;flex:none}
 .st-top nav{display:flex;flex-wrap:wrap;gap:6px 20px;font:600 14px var(--sans)}
 .st-top nav a{color:var(--ink);text-decoration:none}.st-top nav a:hover{text-decoration:underline}
+@media (max-width:640px){
+.st-top{flex-direction:column;align-items:flex-start;gap:0;padding:16px 0 0;margin-bottom:20px}
+.st-top nav{flex-wrap:nowrap;gap:0;width:100%;margin-top:12px;border-top:1px solid #dde2ea;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.st-top nav::-webkit-scrollbar{display:none}
+.st-top nav a{flex:none;padding:13px 18px 13px 0;font-size:15px}
+}
 .st-crumb{font:500 13px var(--sans);color:#5a6573;margin:0 0 10px}.st-crumb a{color:inherit}
 .st h1{font:700 clamp(30px,5.2vw,46px)/1.1 var(--head);letter-spacing:-.012em;margin:0 0 12px;text-wrap:balance}
 .st-meta{font:500 14px var(--sans);color:#5a6573;margin:0 0 18px}
