@@ -24,7 +24,7 @@ TW = os.environ.get("BUFFER_X_CHANNEL", "6b17d7d25ead0a865d56d221")
 FB = os.environ.get("BUFFER_FB_CHANNEL", "6b17d3b95ead0a865d568f55")
 TOKEN = os.environ.get("BUFFER_ACCESS_TOKEN", "")
 REPO = os.environ.get("GITHUB_REPOSITORY", "SrdjanKn/obe-strane")
-ELECTION = ("izbori", "kandidat", "predsedni", "glasanj", "rik", "vučić", "karić", "nestorović", "šarović", "mihajlović", "pavlović")
+ELECTION = ("izbori", "kandidat", "predsedni", "glasanj", "rik", "vučić", "karić", "nestorović", "šarović", "pavlović")
 
 
 def http(url, body=None, headers=None, method=None):

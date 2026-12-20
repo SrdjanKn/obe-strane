@@ -1232,7 +1232,7 @@
     ["Portal za birače", "Zvanični portal sa uputstvima", "https://biraci.parlament.gov.rs/"],
     ["O izborima za predsednika", "Pravila i postupak, na stranici RIK-a", RIK + "tekst/78/o-izborima-za-predsednika-republike.php"],
     ["Saopštenja RIK-a", "Odluke, rokovi i lista kandidata", RIK + "sekcija/34/saopstenja-za-javnost.php"]];
-  const RIK_PROCLAIMED = new Set(["saicic", "dacic", "karic", "mihajlovic"]);   // proclaimed by RIK per Tanjug/N1/RSE reports; edit when the list changes
+  const RIK_PROCLAIMED = new Set(["saicic", "dacic", "karic"]);   // proclaimed by RIK per Tanjug/N1/RSE reports; edit when the list changes
   const izLinks = () => `<div class="iz-gl">${IZ_LINKS.map(([h, t, u]) => `<a href="${u}" target="_blank" rel="noopener"><b>${h}</b><span>${t}</span></a>`).join("")}</div>`;
   function izGuide(C, compact) {
     const wdt = c => { const [, m, d] = (c.withdrawn || "").split("-"); return m ? ` ${+d}. ${+m}.` : ""; };

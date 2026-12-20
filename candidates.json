@@ -34,21 +34,6 @@
    "context": "predsedni|kandidat|izbor|trk|trci|trku|pokret\\w* snag|\\bbk\\b|bogoljub"
   },
   {
-   "id": "mihajlovic",
-   "name": "Zorana Mihajlović",
-   "short": "Mihajlović",
-   "nominator": "Pokret Uvek za Srbiju",
-   "status": "withdrawn",
-   "withdrawn": "2026-12-11",
-   "name_only": [
-    "\\bzoran\\w*\\s+mihajlovic\\w*"
-   ],
-   "needs_context": [
-    "\\bmihajlovic\\w*"
-   ],
-   "context": "predsedni|kandidat|izbor|trk|trci|trku|potpis|uvek za srbiju"
-  },
-  {
    "id": "dacic",
    "name": "Ivica Dačić",
    "short": "Dačić",
