@@ -395,24 +395,7 @@
           </div>
         </aside>
       </section>
-      <section class="tl" aria-label="Alati">
-        ${lvHead("Proveri i uporedi")}
-        <div class="tl-feat">
-          <div class="tl-art"><img src="img/sekcije/vesti.webp?v=${ART_VER}" alt="" loading="lazy" width="1200" height="800"></div>
-          <div class="tl-txt">
-            <div class="tl-kick"><span class="tl-badge">${EYE}</span>Proveri link</div>
-            <h3 class="tl-big">Čiji je medij i kako je istu vest prenela druga strana?</h3>
-            <p class="tl-p">Nalepite link članka iz bilo kog srpskog medija. Pokazaćemo kojoj grupi medija pripada i kako su istu vest naslovili drugi.</p>
-            ${chkForm()}
-            <div class="tl-ex">Na primer: link sa N1, Informera, Danasa ili Kurira.</div>
-          </div>
-        </div>
-        <div class="tl-cards">
-          ${D.briefing ? `<a class="tl-card" href="#/brifing">${tlBrief()}<div class="tl-cb"><h3 class="tl-ct">Obe strane u 5 minuta</h3><p class="tl-cp">Jutarnji brifing: ${(D.briefing.stories || []).length} najvažnijih vesti i kako ih je koja strana uokvirila. Izdanje u ${clock(D.briefing.made)}.</p><span class="tl-btn">Pročitaj brifing</span></div></a>` : ""}
-          ${D.tone && D.tone.days.filter(d => (d.c.pro_government || [0])[0] >= 150).length > 1 && tlTone() ? `<a class="tl-card" href="#/ton">${tlTone()}<div class="tl-cb"><h3 class="tl-ct">Kako se menja ton</h3><p class="tl-cp">Posle izbora: koje reči jedna i druga strana biraju u naslovima, dan po dan.</p><span class="tl-btn">Pogledaj promene</span></div></a>` : ""}
-          ${tlSpin(used) ? `<a class="tl-card" href="#/najrazlicitije">${tlSpin(used)}<div class="tl-cb"><h3 class="tl-ct">Ista vest, različiti naslovi</h3><p class="tl-cp">Događaji koje su dve strane naslovile potpuno drugačije, jedan pored drugog.</p><span class="tl-btn">Uporedi naslove</span></div></a>` : ""}
-        </div>
-      </section>
+      ${dataStrip(used)}
       <div class="lv-pair">
         ${strip.length ? `<section class="${sec1 ? "c4" : "c12"}" aria-label="Najvažnije danas">${lvHead("Najvažnije danas")}<div class="lv-list">${strip.map(lvRow).join("")}</div></section>` : ""}
         ${sec1 ? `<div class="${strip.length ? "c8" : "c12"}">${sec1}</div>` : ""}
@@ -1506,6 +1489,44 @@
     return `<div class="sp-cols">${col("pro_government", "Opozicioni naslovi", w.pg)}${col("critical", "Provladini naslovi", w.cr)}</div>`;
   }
   // ---- tool cards on home: a small live preview of each tool's own data instead of an illustration
+  // ---- data strip (home): four live numbers side by side, in the spirit of a newspaper data module
+  function dataStrip(used = new Set()) {
+    const S = D.stories.filter(st => Object.values(st.split || {}).reduce((a, b) => a + b, 0) >= 2);
+    if (!S.length) return "";
+    let both = 0, onlyP = 0, onlyC = 0;
+    S.forEach(st => { const a = st.split.pro_government || 0, b = st.split.critical || 0; if (a && b) both++; else if (a) onlyP++; else if (b) onlyC++; });
+    const pct = Math.round(both / S.length * 100), L = k => ((D.camps || {})[k] || {}).label || k;
+    const w = n => (n / S.length * 100).toFixed(1) + "%";
+    const c1 = `<div class="ds-col ds-cov"><h3>Prenele obe strane</h3>
+      <div class="ds-big"><b>${pct}</b><span class="ds-pc">%</span><span class="ds-sub"><b>${both}</b> od ${S.length} vesti<br>poslednjih ${D.hours || 36} sati</span></div>
+      <div class="ds-stack" role="img" aria-label="Obe strane ${both}, samo ${L("pro_government")} ${onlyP}, samo ${L("critical")} ${onlyC}"><i style="width:${w(both)}" class="ds-both"></i><i style="width:${w(onlyP)};background:var(--pg)"></i><i style="width:${w(onlyC)};background:var(--cr)"></i></div>
+      <ul class="ds-leg"><li><i class="ds-both"></i>Obe strane <b>${both}</b></li><li><i style="background:var(--pg)"></i>Samo ${L("pro_government").toLowerCase()} <b>${onlyP}</b></li><li><i style="background:var(--cr)"></i>Samo ${L("critical").toLowerCase()} <b>${onlyC}</b></li></ul>
+      <a class="ds-more" href="#/slepe-tacke">Slepe tačke${CHEV}</a></div>`;
+    const list = spunStories(), top = list.find(x => !used.has(x.st.id)) || list[0];
+    let c2 = "";
+    if (top) { const st = top.st; used.add(st.id);
+      const q = k => { const i = st.items.find(x => camp(x.source) === k); return i ? `<a class="ds-q" href="${link(st)}" style="--c:${VAR[k]}"><span>„${esc(tidy(i.title, 95))}“</span><small>${esc(src(i.source).name)}</small></a>` : ""; };
+      c2 = `<div class="ds-col ds-gap"><h3>Najveća razlika danas</h3><p class="ds-k">Ista vest, naslovi se poklapaju samo <b>${Math.round(top.sp.across * 100)}%</b></p>${q("pro_government")}${q("critical")}
+        <a class="ds-more" href="#/najrazlicitije">Svi primeri${CHEV}</a></div>`; }
+    const today = new Date().toLocaleDateString("sv-SE", {timeZone: "Europe/Belgrade"}), days = ((D.tone || {}).days || []).filter(d => d.d < today && (d.c.pro_government || d.c.critical)).slice(-30);
+    let c3 = "";
+    if (days.length > 6) {
+      const W = 260, H = 92, P = days.map(d => (d.c.pro_government || [0])[0]), C = days.map(d => (d.c.critical || [0])[0]);
+      const mx = Math.max(...P, ...C) || 1, x = i => (i / (days.length - 1) * W).toFixed(1), y = v => (H - 4 - v / mx * (H - 10)).toFixed(1);
+      const line = (a, k) => `<polyline points="${a.map((v, i) => x(i) + "," + y(v)).join(" ")}" fill="none" stroke="${VAR[k]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(a.length - 1)}" cy="${y(a[a.length - 1])}" r="3.6" fill="${VAR[k]}"/>`;
+      const area = a => `<polygon points="0,${H} ${a.map((v, i) => x(i) + "," + y(v)).join(" ")} ${W},${H}" fill="var(--pg)" opacity=".08"/>`;
+      const dd = iso => { const [, m, d] = iso.split("-"); return `${+d}. ${+m}.`; };
+      const sum = a => a.reduce((t, v) => t + v, 0), r = Math.round(sum(P) / Math.max(1, sum(C)) * 10) / 10;
+      c3 = `<div class="ds-col ds-vol"><h3>Ko koliko piše</h3><p class="ds-k">Naslovi po danu, poslednjih ${days.length} dana. ${r >= 1 ? `Opozicioni mediji objave <b>${String(r).replace(".", ",")}</b> puta više naslova od provladinih.` : `Provladini mediji objave <b>${String(Math.round(10 / r) / 10).replace(".", ",")}</b> puta više naslova od opozicionih.`}</p>
+        <svg class="ds-spark" viewBox="0 -4 ${W} ${H + 4}" preserveAspectRatio="none" role="img" aria-label="Broj naslova po danu za obe grupe medija">${area(P)}${line(P, "pro_government")}${line(C, "critical")}</svg>
+        <div class="ds-ax"><span>${dd(days[0].d)}</span><span>${dd(days[days.length - 1].d)}</span></div>
+        <ul class="ds-leg"><li><i style="background:var(--pg)"></i>${L("pro_government")} <b>${P[P.length - 1].toLocaleString("sr-RS")}</b> juče</li><li><i style="background:var(--cr)"></i>${L("critical")} <b>${C[C.length - 1].toLocaleString("sr-RS")}</b></li></ul></div>`;
+    }
+    const c4 = `<div class="ds-col ds-chk"><h3>Kako je druga strana prenela vašu vest?</h3><p class="ds-k">Nalepite link članka iz bilo kog srpskog medija.</p>${chkForm()}
+      ${D.briefing ? `<a class="ds-more ds-brief" href="#/brifing">Jutarnji brifing, izdanje u ${clock(D.briefing.made)}${CHEV}</a>` : ""}</div>`;
+    return `<section class="ds" aria-label="Danas u brojkama"><div class="ds-head"><h2>Kako danas izveštavaju obe strane</h2><p>${(D.sources || []).filter(x => !x.paused).length} medija · ${D.articles.toLocaleString("sr-RS")} članaka · ažurirano u ${clock(D.generated)}</p></div>
+      <div class="ds-row">${c1}${c2}${c3}${c4}</div></section>`;
+  }
   function tlBrief() {
     const list = ((D.briefing || {}).stories || []).slice(0, 3);
     const row = s => { const p = s.split.pro_government || 0, c = s.split.critical || 0, t = p + c;
