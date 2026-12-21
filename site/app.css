@@ -745,6 +745,9 @@ button.w-chip{cursor:pointer;transition:background .15s,color .15s}
 .ph.art-sq img{object-fit:contain}
 .ph.art-p img,.ph.art-p.art-sq img{object-fit:cover;object-position:50% 28%}
 .ph.art-t img,.ph.art-t.art-sq img{object-fit:cover;object-position:50% 50%}
+.ph-anim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;pointer-events:none}
+.ph.art-sq .ph-anim{object-fit:cover}
+@media (prefers-reduced-motion:reduce){.ph-anim{display:none}}
 
 /* izbori */
 .iz-race{margin:8px 0 34px}.iz-rbar{display:flex;height:54px;border-radius:999px;overflow:hidden;background:#eceef1}

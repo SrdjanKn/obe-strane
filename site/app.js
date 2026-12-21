@@ -10,7 +10,7 @@
     const nextUp = a[i + 1] && a[i + 1] !== a[i + 1].toLowerCase(), prevUp = a[i - 1] && a[i - 1] !== a[i - 1].toLowerCase();
     return nextUp || prevUp ? m.toUpperCase() : m[0].toUpperCase() + m.slice(1); }).join("");
   // Fotografije medija su isključene dok ne dobijemo dozvole: svaka priča dobija ilustraciju svoje rubrike (img/sekcije).
-  const OUTLET_PHOTOS = false, ART_VER = 37;
+  const OUTLET_PHOTOS = false, ART_VER = 38;
   (() => { let y = window.scrollY, tick = false;
     const run = () => { tick = false; const n = window.scrollY, bd = document.body;
       bd.classList.toggle("hd-stuck", n > 160);
@@ -35,6 +35,9 @@
     const v = best.n ? "-" + (1 + (parseInt(String(x.id).slice(-1), 16) || 0) % best.n) : "";
     return `img/lica/${best.k}${v}.webp?v=${ART_VER}`;
   };
+  // Animirani portret (tihi loop) kao druga opcija uz statičnu sliku, samo za vesti o hapšenju. Statična slika ostaje podloga i rezerva.
+  const ANIM = [[/Vučevi/u, /uhap[sš]|hapš|pritvor|zadrž|tereti|Bocar/iu, "img/anim/vucevic.mp4"]];
+  const animArt = x => { const h = x.headline || ""; const a = ANIM.find(([p, q]) => p.test(h) && q.test(h)); return a ? `${a[2]}?v=${ART_VER}` : ""; };
   // Slike tema: priča dobija sliku teme ako je naslov jasno pominje (redosled je prioritet). Pravosuđe samo u Politici i Društvu (u Hronici je sirena); SAD i NIS se prepoznaju samo velikim slovima.
   const plain = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "dj");
   const TOPIC_ART = [
@@ -82,7 +85,7 @@
   const prep = d => { fixAI(d); (d.stories || []).forEach(x => { x.headline = unent(x.headline); x.summary = unent(x.summary); (x.items || []).forEach(a => { a.title = unent(a.title); }); }); learnNames(d);
     const seen = new Set(), key = u => String(u || "").replace(/-\d{2,4}x\d{2,4}(?=\.)/, "").split("?")[0];
     (d.stories || []).forEach(x => { x.headline = calm(lat(x.headline)); x.summary = lat(x.summary).replace(/\s*\bThe post\b[\s\S]*$/, "");
-      if (!OUTLET_PHOTOS) { x.photo_orig = x.image; const pa = personArt(x), ta = pa ? "" : topicArt(x); x.image = pa || ta || ART_V(x.section, x.id); x.person = !!pa; x.topicArt = !!ta; x.image_source = ""; x.art = true; return; }
+      if (!OUTLET_PHOTOS) { x.photo_orig = x.image; const pa = personArt(x), ta = pa ? "" : topicArt(x); x.image = pa || ta || ART_V(x.section, x.id); x.anim = pa ? animArt(x) : ""; x.person = !!pa; x.topicArt = !!ta; x.image_source = ""; x.art = true; return; }
       if (x.image) { const k = key(x.image); if (seen.has(k)) { x.image = ""; x.image_source = ""; } else seen.add(k); } });
     ((d.briefing || {}).stories || []).forEach(x => { x.headline = lat(x.headline); });
     return d; };
@@ -125,7 +128,8 @@
   function photo(s, ratio = "3/2", lead = false) {
     const tone = TONES[s.section] || TONES.Vesti;
     const img = s.image ? `<img src="${esc(safe(s.image))}" alt="" ${lead ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has-img');this.remove()">` : "";
-    return `<div class="ph${s.image ? " has-img" : ""}${s.art ? (ratio === "1/1" ? " art art-sq" : " art") + (s.person ? " art-p" : s.topicArt ? " art-t" : "") : ""}" style="aspect-ratio:${ratio};${s.art ? "" : `background:${tone}`}">${img}<span>${esc(s.section || "Vesti")}</span></div>`;
+    const vid = s.anim ? `<video class="ph-anim" src="${esc(s.anim)}" muted loop playsinline autoplay preload="metadata" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>` : "";
+    return `<div class="ph${s.image ? " has-img" : ""}${s.art ? (ratio === "1/1" ? " art art-sq" : " art") + (s.person ? " art-p" : s.topicArt ? " art-t" : "") : ""}" style="aspect-ratio:${ratio};${s.art ? "" : `background:${tone}`}">${img}${vid}<span>${esc(s.section || "Vesti")}</span></div>`;
   }
   // Serbian number agreement: 1 opozicioni, 2-4 opoziciona, 5+ opozicionih (11-14 -> many)
   const FORMS = {pro_government: ["opozicioni", "opoziciona", "opozicionih"], critical: ["provladini", "provladina", "provladinih"],
