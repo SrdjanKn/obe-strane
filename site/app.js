@@ -253,12 +253,7 @@
       <nav aria-label="Rubrike"><a href="#/slepe-tacke" class="sig">${EYE}Slepe tačke</a>${secsWithNews().slice(0, 5).map(n => `<a href="#/rubrika/${encodeURIComponent(n)}" style="${n === sec ? "border-bottom:2px solid var(--ink)" : ""}">${n}</a>`).join("")}<a href="#/brifing">Brifing</a></nav>
       <a class="btn dark" href="#/">Naslovna</a></div></header>${ticker()}`;
   }
-  const footer = () => `<footer><div class="wrap top">
-      <div style="flex:1 1 260px;min-width:0"><div class="logo" style="color:#fff">${brand(38)}</div>
-      <p style="margin:14px 0 0;font:400 14px/1.55 var(--sans);color:#b8b8bd">Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti; povezujemo ih sa izvorima.</p></div>
-      <div class="links"><b>Rubrike</b>${secsWithNews().slice(0, 5).map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
-      <div class="links"><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a>${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a href="metodologija/#merenje">Merenje posećenosti</a><a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/proveri">Proveri link</a><a href="#/ton">Kako se menja ton</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/sacuvano">Sačuvane vesti</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/za-medije">Za medije</a><a href="#/moja-ishrana">Moja medijska ishrana</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a></div>
-    </div><div class="wrap bottom">${balanceLine()} · ${D.sources.filter(s => !s.paused).length} medija · poslednjih ${D.hours} h · ${D.articles} članaka. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima.</div></footer>`;
+  const footer = () => siteFoot(false);
   function balanceLine() {
     const b = balanceObj();
     if (!b.sources) return "Prototip";
@@ -549,13 +544,23 @@
           <div class="x-pod-sh">${esc(sh.name || "")}<span> · ${e.date ? epAgo(e.date) : ""}</span></div><h3 class="x-h4">${esc(tidy(e.title, 110))}</h3></a>`; }).join("")}</div></section>`;
   }
   const v2News = () => `<div class="x-wrap">${nlMini("home")}</div>`;
-  const v2Foot = () => `<footer class="x-foot"><div class="x-wrap">
-      <div class="x-foot-top"><div class="x-foot-b">${brand(40)}<p>Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti, povezujemo ih sa izvorima.</p></div>
-        <div><b>Rubrike</b>${secsWithNews().map(n => `<a href="#/rubrika/${encodeURIComponent(n)}">${n}</a>`).join("")}</div>
-        <div><b>Alati</b><a href="#/slepe-tacke">Slepe tačke</a><a href="izbori/">Izbori 2026</a><a href="#/proveri">Proveri link</a><a href="#/najrazlicitije">Ista vest, različiti naslovi</a><a href="#/reci">Reči koje biraju</a><a href="#/citati">Citati</a><a href="#/ton">Kako se menja ton</a><a href="#/moja-ishrana">Moja medijska ishrana</a></div>
-        <div><b>O projektu</b><a href="#/o-nama">O nama</a><a href="metodologija/">Metodologija</a><a href="#/ispravke">Ispravke</a>${pushReady() ? '<a href="#" data-push-open>Obaveštenja</a>' : ""}<a href="#/izvori">Izvori i vlasništvo</a><a href="#/brifing">Jutarnji brifing</a><a href="#/podkasti">Podkasti i emisije</a><a href="#/za-medije">Za medije</a><a href="#/pratim">Moje praćenje</a><a href="#/sacuvano">Sačuvane vesti</a><a href="https://github.com/SrdjanKn/obe-strane" target="_blank" rel="noopener">Kod projekta</a><a class="gps" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a></div></div>
-      <div class="x-foot-bot">${balanceLine()}. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima. <a href="?v1#/">Stari izgled</a></div>
+  // one footer for every page: dark, five columns with a bold heading each (Politico-style), links grouped by purpose
+  const siteFoot = (old) => {
+    const A = (h, t, x = "") => `<a href="${h}"${x}>${t}</a>`, col = (t, links) => `<nav class="sf-col" aria-label="${t}"><h2>${t}</h2>${links.join("")}</nav>`;
+    return `<footer class="sf"><div class="sf-in">
+      <div class="sf-top">
+        <div class="sf-brand">${brand(44)}<p>Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti, povezujemo ih sa izvorima.</p>
+          <a class="sf-pill" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a>
+          ${pushReady() ? '<a class="sf-pill sf-pill-o" href="#" data-push-open>Uključi obaveštenja</a>' : ""}</div>
+        ${col("Rubrike", [A("#/", "Naslovna"), ...secsWithNews().map(n => A("#/rubrika/" + encodeURIComponent(n), n))])}
+        ${col("Alati", [A("#/slepe-tacke", "Slepe tačke"), A("izbori/", "Izbori 2026"), A("#/proveri", "Proveri link"), A("#/najrazlicitije", "Ista vest, različiti naslovi"), A("#/reci", "Reči koje biraju"), A("#/citati", "Citati"), A("#/ton", "Kako se menja ton"), A("#/moja-ishrana", "Moja medijska ishrana")])}
+        ${col("Pratite", [A("#/brifing", "Jutarnji brifing"), A("#/podkasti", "Podkasti i emisije"), A("#/pratim", "Moje praćenje"), A("#/sacuvano", "Sačuvane vesti")])}
+        ${col("O projektu", [A("#/o-nama", "O nama"), A("metodologija/", "Metodologija"), A("metodologija/#merenje", "Merenje posećenosti"), A("#/ispravke", "Ispravke"), A("#/izvori", "Izvori i vlasništvo"), A("#/za-medije", "Za medije"), A("https://github.com/SrdjanKn/obe-strane", "Kod projekta", ' target="_blank" rel="noopener"')])}
+      </div>
+      <div class="sf-bot"><p>${balanceLine()} · ${D.sources.filter(x => !x.paused).length} medija · poslednjih ${D.hours} h · ${D.articles.toLocaleString("sr-RS")} članaka. Oznake medija su početne procene zasnovane na javnim analizama (CRTA, BIRN, Raskrikavanje). Naslovi i linkovi pripadaju izvornim medijima.${old ? ' <a href="?v1#/">Stari izgled</a>' : ""}</p></div>
     </div></footer>`;
+  };
+  const v2Foot = () => siteFoot(true);
   // shared with the current home: the black blind-spot band and the section rows
   function v2BsBand(bsDay, used) {
     if (!bsDay) return "";

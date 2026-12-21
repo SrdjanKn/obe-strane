@@ -1304,3 +1304,21 @@ html,body{overflow-x:clip;max-width:100%}
 @media (max-width:640px){.ds-row{grid-template-columns:minmax(0,1fr)}.ds-col,.ds-col:nth-child(n){padding:0;border-left:0}.ds-col+.ds-col{border-top:1px solid var(--rule,#dcdce0);padding-top:22px}.ds-big>b{font-size:64px}}
 .ds-chk .chk-form input{border:1.5px solid var(--ink);border-radius:6px;padding:0 14px;background:#fff}
 .ds .ds-chk .chk-form input{height:48px;min-height:48px;font-size:15px}
+
+/* shared site footer (every page) */
+.sf{background:#0a0d14;color:#fff;margin-top:56px;font-family:"Schibsted Grotesk","Helvetica Neue",Arial,system-ui,sans-serif}
+.sf-in{max-width:1320px;margin:0 auto;padding:60px 36px 30px}
+.sf-top{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:44px}
+.sf .brand-logo{color:#fff}
+.sf-brand p{margin:18px 0 20px;font:400 15px/1.5 "Schibsted Grotesk","Helvetica Neue",Arial,system-ui,sans-serif;color:#aeb4c0;max-width:34ch}
+.sf-pill{display:inline-block;margin:0 8px 10px 0;padding:11px 16px;border:1.5px solid #fff;border-radius:8px;font:700 14px/1.2 "Schibsted Grotesk","Helvetica Neue",Arial,system-ui,sans-serif;color:#fff;text-decoration:none}
+.sf-pill:hover{background:#fff;color:#0a0d14}.sf-pill-o{border-color:#F5B800;color:#F5B800}.sf-pill-o:hover{background:#F5B800;color:#0a0d14}
+.sf-col{display:flex;flex-direction:column;gap:13px;min-width:0}
+.sf-col h2{margin:0 0 8px;font:800 16px/1.2 "Schibsted Grotesk","Helvetica Neue",Arial,system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#F5B800}
+.sf-col a{font:400 16.5px/1.3 "Schibsted Grotesk","Helvetica Neue",Arial,system-ui,sans-serif;color:#fff;text-decoration:none}
+.sf-col a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.sf-bot{border-top:1px solid #262b36;margin-top:52px;padding-top:20px}
+.sf-bot p{margin:0;max-width:110ch;font:400 13px/1.55 "Schibsted Grotesk","Helvetica Neue",Arial,system-ui,sans-serif;color:#8b92a1}
+.sf-bot a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:1100px){.sf-top{grid-template-columns:repeat(3,minmax(0,1fr))}.sf-brand{grid-column:1/-1}}
+@media (max-width:640px){.sf-in{padding:44px 18px 24px}.sf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px}.sf-col a{padding:2px 0;font-size:16px}}
