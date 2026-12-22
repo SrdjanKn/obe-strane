@@ -214,10 +214,15 @@
   }
   const balanceObj = () => { const sh = (D.balance && D.balance.shown) || {}; return {split: sh, sources: Object.values(sh).reduce((a, b) => a + b, 0)}; };
 
+  const SOCIAL = [["Facebook", "https://www.facebook.com/Obestrane.rs", '<path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.8c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.7V13h2.7v8z"/>'],
+    ["Instagram", "https://www.instagram.com/obestrane.rs", '<path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17.1 5.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.200zM12 3c-2.4 0-2.7 0-3.7.1-2.500.1-3.900 1.500-4 4C4.200 8.100 4.200 8.400 4.200 12s0 3.900.1 4.900c.1 2.500 1.500 3.900 4 4 1 .1 1.300.1 3.700.1s2.700 0 3.700-.1c2.500-.1 3.900-1.500 4-4 .1-1 .1-1.300.1-4.900s0-3.900-.1-4.900c-.1-2.500-1.500-3.900-4-4C14.700 3 14.400 3 12 3zm0 1.600c2.400 0 2.700 0 3.600.1 1.700.1 2.600 1 2.700 2.700.1.900.1 1.200.1 3.600s0 2.700-.1 3.600c-.1 1.700-1 2.600-2.700 2.700-.9.1-1.200.1-3.600.1s-2.700 0-3.600-.1c-1.700-.1-2.600-1-2.700-2.700-.1-.9-.1-1.200-.1-3.600s0-2.700.1-3.600c.1-1.700 1-2.600 2.700-2.700.9-.1 1.200-.1 3.600-.1z"/>'],
+    ["X", "https://x.com/obestrane", '<path d="M17.8 3h3.100l-6.800 7.700L22 21h-6.200l-4.900-6.300L5.300 21H2.200l7.300-8.300L2 3h6.400l4.400 5.800zm-1.100 16.200h1.700L7.300 4.700H5.500z"/>']];
+  const socials = cls => `<span class="${cls}">${SOCIAL.map(([n, u, d]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="Obe strane na mreži ${n}" title="${n}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg></a>`).join("")}</span>`;
   function header(active) {
     return `
     <div class="util"><div class="wrap">
       <span class="date">${esc(day(D.generated))} · ažurirano u ${clock(D.generated)}<span class="u-stats"> · ${D.articles.toLocaleString("sr-RS")} članaka · ${D.sources.filter(x => !x.paused).length} medija · ${D.stories.length} priča</span></span>
+      ${socials("soc soc-u")}
       <form id="search" role="search"><label class="vh" for="q">Pretraga</label><input id="q" type="search" placeholder="Pretraži vesti…"><button class="btn dark" type="submit">Traži</button></form>
     </div></div>
     <header class="wrap mast"><a href="#/" class="mast-logo">${brand(56)}</a><button class="s-tog" type="button" aria-label="Pretraga" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button class="b-tog" type="button" aria-label="Meni" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -482,6 +487,7 @@
     const tops = (D.topics || []).filter(x => x.stories >= 2).sort((a, b) => b.stories - a.stories).slice(0, 6);
     return `<div class="x-util"><div class="x-wrap">
       <span>${esc(day(D.generated))}<span class="x-hide-s"> · ažurirano u ${clock(D.generated)} · ${D.articles.toLocaleString("sr-RS")} članaka iz ${D.sources.filter(x => !x.paused).length} medija</span></span>
+      ${socials("soc soc-u")}
       <form id="search" role="search"><label class="vh" for="q">Pretraga</label><input id="q" type="search" placeholder="Pretraži vesti"><button type="submit" aria-label="Traži"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></form>
     </div></div>
     <header class="x-mast"><div class="x-wrap">
@@ -555,6 +561,7 @@
       <div class="sf-top">
         <div class="sf-brand">${brand(44)}<p>Prikazujemo kako mediji u Srbiji izveštavaju o istim događajima. Ne pišemo vesti, povezujemo ih sa izvorima.</p>
           <a class="sf-pill" href="https://google.com/preferences/source?q=obestrane.rs" target="_blank" rel="noopener">Dodaj nas kao omiljeni izvor na Google-u</a>
+          ${socials("soc soc-f")}
           ${pushReady() ? '<a class="sf-pill sf-pill-o" href="#" data-push-open>Uključi obaveštenja</a>' : ""}</div>
         ${col("Rubrike", [A("#/", "Naslovna"), ...secsWithNews().map(n => A("#/rubrika/" + encodeURIComponent(n), n))])}
         ${col("Alati", [A("#/slepe-tacke", "Slepe tačke"), A("izbori/", "Izbori 2026"), A("#/proveri", "Proveri link"), A("#/najrazlicitije", "Ista vest, različiti naslovi"), A("#/reci", "Reči koje biraju"), A("#/citati", "Citati"), A("#/ton", "Kako se menja ton"), A("#/moja-ishrana", "Moja medijska ishrana")])}

@@ -1325,3 +1325,15 @@ html,body{overflow-x:clip;max-width:100%}
 .sf-bot a{color:#fff;text-decoration:underline;text-underline-offset:2px}
 @media (max-width:1100px){.sf-top{grid-template-columns:repeat(3,minmax(0,1fr))}.sf-brand{grid-column:1/-1}}
 @media (max-width:640px){.sf-in{padding:44px 18px 24px}.sf-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px}.sf-col a{padding:2px 0;font-size:16px}}
+
+/* social icons */
+.soc{display:inline-flex;align-items:center;gap:4px}
+.soc a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:inherit;opacity:.85;transition:opacity .15s,background .15s}
+.soc a:hover{opacity:1;background:rgba(255,255,255,.16)}
+.soc a:focus-visible{outline:2px solid #F5B800;outline-offset:2px}
+.soc-u{margin-left:auto;margin-right:14px}
+.util .soc a:hover{background:rgba(127,127,127,.2)}
+.soc-f{margin:16px 0 0;gap:8px}
+.soc-f a{width:38px;height:38px;border:1px solid rgba(255,255,255,.35);opacity:1}
+.soc-f a:hover{background:#F5B800;border-color:#F5B800;color:#000}
+@media (max-width:640px){.soc-u{margin-right:8px}.soc-u a{width:28px;height:28px}}
