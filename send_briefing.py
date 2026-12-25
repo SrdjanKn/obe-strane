@@ -4,6 +4,7 @@
 Reads the live site data (the same briefing the site shows at #/brifing), builds one e-mail and posts it to Buttondown.
   BUTTONDOWN_API_KEY   Buttondown -> Settings -> API (GitHub secret). Without it the script only writes a preview.
   BRIEFING_STATUS      "draft" (default: Buttondown keeps it, nothing is sent) or "about_to_send" (sends to everyone)
+  BRIEFING_PAUSE       optional "start/end" in Belgrade time: no e-mail inside it (default below). Set it to "" to turn the pause off.
   python3 send_briefing.py --file site/data.js --preview out.html     # local test, nothing is sent
 The site freezes the day's briefing at its first update after 07:00 and that update needs up to ~30 min to build and publish, so this
 runs every 30 min between 08:00 and 10:59 Belgrade time: it sends once, as soon as today's briefing is live, and skips when Buttondown
@@ -18,6 +19,7 @@ from collector import belgrade_now
 
 SITE = os.environ.get("SITE_URL", "https://www.obestrane.rs/").rstrip("/") + "/"
 MONTHS = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"]
+PAUSE = "2026-12-25T00:00/2026-12-28T00:00"   # election weekend: no briefing Sat Dec 26 or Sun Dec 27, sending again Mon Dec 28
 DAYS = ["ponedeljak", "utorak", "sreda", "četvrtak", "petak", "subota", "nedelja"]
 
 
@@ -89,6 +91,14 @@ def build(data):
     return f"Obe strane, {date}: {clip(top, 70)}", html_, b["day"]
 
 
+def paused(now):
+    w = os.environ.get("BRIEFING_PAUSE", PAUSE)
+    if not w:
+        return False
+    a, b = (datetime.fromisoformat(x) for x in w.split("/"))
+    return a <= now.replace(tzinfo=None) < b
+
+
 def already_sent(key, subject):
     """True when Buttondown already holds a non-draft e-mail with this subject (so a later cron run does not send it twice)."""
     try:
@@ -108,6 +118,8 @@ def main():
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     now = belgrade_now()
+    if not a.force and not a.preview and paused(now):
+        print(f"Paused ({now:%Y-%m-%d %H:%M} Belgrade): no briefing until {os.environ.get('BRIEFING_PAUSE', PAUSE).split('/')[1]}."); return 0
     subject, body, day = build(load(a.file))
     if not subject:
         print("No briefing in the data; nothing to send."); return 0
