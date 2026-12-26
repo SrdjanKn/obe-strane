@@ -19,3 +19,4 @@
 - 19 Dec 2026: holiday topic art deda-mraz, nova-godina, bozic, slavska (HOLI set; sections Društvo/Kultura/Ekonomija/Svet/Region/Vesti only; skipped for violence/police/protest headlines); skola also skipped for violence headlines; ART_VER 35
 - 19 Dec 2026: slavska.webp replaced (version without hands; the first had a distorted hand); ART_VER 36
 - 20 Dec 2026: lica/dacic.webp replaced with new engraving portrait (Higgsfield GPT Image 2.6 from a reference photo supplied by Srdjan; name from the file name he gave); ART_VER 37
+- 2026-12-26: teme/eksplozija-2 is now an animated WebP (looping, smoke drifts; made from the original still by warping only the smoke area, 1000x667, 12 fps, ~2 MB); ART_VER 40
