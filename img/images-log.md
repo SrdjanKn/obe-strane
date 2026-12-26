@@ -1,0 +1,22 @@
+- 2026-12-09: lica/soskic added (Higgsfield GPT Image 2.6 engraving from reference photo supplied by Srdjan, figure monochrome); ART_VER 15
+- 2026-12-10: teme/protesti and teme/nadstresnica redrawn in the black+yellow risograph style (Higgsfield GPT Image 2.6, text prompts only, no real people or text); old red versions retired; ART_VER 17
+- 2026-12-10: lica/dacic (Ivica Dačić) replaced with a new engraving portrait (Higgsfield GPT Image 2.6 from a reference photo supplied by Srdjan; flag/red background removed); ART_VER 18
+- 2026-12-11: lica/dacic replaced again with a centered engraving portrait (Higgsfield GPT Image 2.6, reference photo from Srdjan); ART_VER 19
+- 2026-12-12: teme/fabrika-eksplozija (Higgsfield GPT Image 2.6, text prompt, risograph style, no people); used for the Barić plant explosion social post
+- 2026-12-12: teme/eksplozija (copy of fabrika-eksplozija; Higgsfield GPT Image 2.6 text prompt, black+yellow risograph, no people) now used for explosion/Barič stories in Društvo and Hronika only; ART_VER 20
+- 2026-12-12: drustvo-2 (school), drustvo-3 (hospital), drustvo-4 (rainy street): Higgsfield GPT Image 2.6, risograph; ART_N drustvo=4
+- 2026-12-12: politika-2/3, ekonomija-2/3, hronika-2/3 (Higgsfield, risograph); ART_N drustvo 4, others 3; ART_VER 22
+- 2026-12-13: teme/eksplozija-2 (ambulance convoy, smoke column), eksplozija-3 (night roadblock); TOPIC_N eksplozija=3; ART_VER 23
+- 2026-12-14: lica/djokovic added (Novak Đoković; Higgsfield GPT Image 2.6 engraving from a reference photo supplied by Srdjan, black engraving + yellow circle; photo not published); matched by surname in headlines; ART_VER 24
+- 2026-12-16: teme/voz (train / Srbijavoz; Higgsfield GPT Image 2.6, text prompt, risograph black+yellow, no real people or logos); matched by voz/Srbijavoz/pruga/železnica in headlines; ART_VER 25
+- 2026-12-17: lica/fon-der-lajen (Ursula von der Leyen) and lica/kos (Marta Kos) added (Higgsfield GPT Image 2.6 engravings from reference photos supplied by Srdjan, black engraving + yellow circle; photos not published); matched by surname Lajen/Leyen and by Marta Kos; ART_VER 26
+- lajen-kos.webp: von der Leyen + Kos side by side (1200x800), used when a headline names both
+- igor-dodik.webp: engraving portrait of Igor Dodik (name and photo supplied by Srdjan), 1200x800; key igor-dodik matched before dodik (Milorad)
+- lajen.webp replaced 18 Dec 2026: serious stippled-halftone portrait of von der Leyen (reference photo from Srdjan, style of brnabic.webp); lajen-kos.webp rebuilt with it
+- 18 Dec 2026: Društvo section fallback is now only the rainy-street picture (sekcije/drustvo.webp); school -> teme/skola.webp, hospital -> teme/zdravstvo.webp (topic rules skola, zdravstvo); protest crowd parked as teme/gomila.webp (unused). ART_VER 31
+- vlast.webp: city hall (gradonacelnik, opstina, javno preduzece, gradska uprava); ART_VER 32
+- crkva.webp: Orthodox church + family with slava bread (topic crkva; only Politika/Društvo; skipped for attack/fire/arrest headlines). ART_VER 34
+- 19 Dec 2026: holiday topic art deda-mraz, nova-godina, bozic, slavska (HOLI set; sections Društvo/Kultura/Ekonomija/Svet/Region/Vesti only; skipped for violence/police/protest headlines); skola also skipped for violence headlines; ART_VER 35
+- 19 Dec 2026: slavska.webp replaced (version without hands; the first had a distorted hand); ART_VER 36
+- 20 Dec 2026: lica/dacic.webp replaced with new engraving portrait (Higgsfield GPT Image 2.6 from a reference photo supplied by Srdjan; name from the file name he gave); ART_VER 37
+- 2026-12-26: teme/eksplozija-2 is now an animated WebP (looping, smoke drifts; made from the original still by warping only the smoke area, 1000x667, 12 fps, ~2 MB); ART_VER 40
