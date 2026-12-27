@@ -20,3 +20,4 @@
 - 19 Dec 2026: slavska.webp replaced (version without hands; the first had a distorted hand); ART_VER 36
 - 20 Dec 2026: lica/dacic.webp replaced with new engraving portrait (Higgsfield GPT Image 2.6 from a reference photo supplied by Srdjan; name from the file name he gave); ART_VER 37
 - 2026-12-26: teme/eksplozija-2 is now an animated WebP (looping, smoke drifts; made from the original still by warping only the smoke area, 1000x667, 12 fps, ~2 MB); ART_VER 40
+- 2026-12-27: new topic art teme/hapsenje (prison gate, release), hapsenje-2 (arrest at night), hapsenje-3 (detention corridor); Higgsfield GPT Image 2.6 text prompts, black+yellow engraving, no faces; arrests/detention/release headlines in Hronika, Društvo, Politika; release->1, arrest->2, else 3; ART_VER 41
