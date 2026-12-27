@@ -20,6 +20,16 @@ from collector import belgrade_now
 SITE = os.environ.get("SITE_URL", "https://www.obestrane.rs/").rstrip("/") + "/"
 MONTHS = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"]
 PAUSE = "2026-12-25T00:00/2026-12-28T00:00"   # election weekend: no briefing Sat Dec 26 or Sun Dec 27, sending again Mon Dec 28
+# One-off editor's note shown above the stories on the given briefing day only (HTML, written by hand). Empty dict = no note.
+NOTE = {
+    "2026-12-28": (
+        '<p style="margin:0 0 12px;font-size:17px;line-height:1.5;color:#121212"><b>Radomir Saičić je izabran za predsednika Srbije u prvom krugu.</b> '
+        'Prema preliminarnim rezultatima Republičke izborne komisije, na osnovu 50,39 odsto obrađenih biračkih mesta, Saičić je osvojio 82,75 odsto glasova, '
+        'Ivica Dačić 9,68 odsto, a Bogoljub Karić 4,65 odsto. Do 18 časova glasalo je 30,17 odsto upisanih birača.</p>'
+        '<p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#121212">Izbornu noć su obe strane pratile kroz čestitke novom predsedniku. '
+        'Opozicioni mediji su više pisali o čestitkama iz Republike Srpske i Crne Gore i o Saičićevoj biografiji, a provladini o njegovim programskim porukama '
+        'i o malom broju kandidata. Izjave Ane Brnabić, Zorane Mihajlović i Vladimira Vuletića da mala izlaznost slabi rezultat preneli su samo opozicioni mediji.</p>'),
+}
 DAYS = ["ponedeljak", "utorak", "sreda", "četvrtak", "petak", "subota", "nedelja"]
 
 
@@ -84,7 +94,7 @@ def build(data):
     html_ = (f'<style>@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Inter:wght@500&display=swap");</style>'
              f'<div style="font-family:{FONT};color:#121212;max-width:600px;margin:0 auto">'
              f'<p style="margin:0 0 2px;font-family:{META};font-size:13px;color:#666">Jutarnji brifing · {e(date)}</p>'
-             f'<h1 style="margin:0 0 22px;font-family:{FONT};font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em">Obe strane u 5 minuta</h1>{body}'
+             f'<h1 style="margin:0 0 22px;font-family:{FONT};font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em">Obe strane u 5 minuta</h1>{NOTE.get(b["day"], "")}{body}'
              f'<p style="font-family:{META};font-size:12px;color:#777;line-height:1.5">Sažetke i opise uokviravanja piše AI model na osnovu naslova i uvoda članaka i mogu da sadrže greške. '
              f'<a href="{SITE}metodologija/" style="color:#777">Kako radimo</a>. Vesti tokom dana: <a href="{SITE}" style="color:#777">obestrane.rs</a>.</p></div>')
     top = latin(stories[0]["headline"]) if stories else "Vesti dana"

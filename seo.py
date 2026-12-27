@@ -84,15 +84,11 @@ def form(n, k):
     return f[0] if n == 1 or (d == 1 and h != 11) else f[1] if 2 <= d <= 4 and not 12 <= h <= 14 else f[2]
 
 
-RELAB = {"": "opozicioni", "i": "opozicioni", "ih": "opozicionih", "a": "opoziciona", "e": "opozicione", "im": "opozicionim",
-         "og": "opozicionog", "om": "opozicionom", "u": "opozicionu"}
-
-
 def relabel(t):
-    """The AI texts say 'provladini'; the site says 'opozicioni' (same rule as the app)."""
-    t = re.sub(r"\b([Pp])rovladin(i|ih|a|e|im|og|om|u)?\b",
-               lambda m: ("O" if m.group(1) == "P" else "o") + RELAB[m.group(2) or ""][1:], t or "")
-    t = t.replace("REŽIMSKI", "OPOZICIJA")
+    """Old AI texts may still say 'režimski' (the camp now called Opozicija). Since Dec 16 the AI writes 'opozicioni' and
+    'provladini' itself, so those are left as they are (turning 'provladini' into 'opozicioni' here is what put
+    'Opozicioni mediji' in the Provladini paragraphs of the e-mail and the story pages)."""
+    t = (t or "").replace("REŽIMSKI", "OPOZICIJA")
     return re.sub(r"\b([Rr])ežimsk(i|a|e|ih|im|og|om|u)\b", lambda m: ("O" if m.group(1) == "R" else "o") + "pozicion" + m.group(2), t)
 
 

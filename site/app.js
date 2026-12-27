@@ -1,7 +1,7 @@
 (() => {
   "use strict";
-  const RELAB = {"":"opozicioni",i:"opozicioni",ih:"opozicionih",a:"opoziciona",e:"opozicione",im:"opozicionim",og:"opozicionog",om:"opozicionom",u:"opozicionu"};
-  const relabel = t => typeof t === "string" ? t.replace(/\b([Pp])rovladin(i|ih|a|e|im|og|om|u)?\b/g, (w, P, suf = "") => (P === "P" ? "O" : "o") + RELAB[suf].slice(1)).replace(/\bREŽIMSKI\b/g, "OPOZICIJA").replace(/\b([Rr])ežimsk(i|a|e|ih|im|og|om|u)\b/g, (w, R, suf) => (R === "R" ? "O" : "o") + "pozicion" + suf) : t;
+  // Old AI texts may still say "režimski" (the camp now called Opozicija). Since Dec 16 the AI writes "opozicioni"/"provladini" itself, so those stay as they are.
+  const relabel = t => typeof t === "string" ? t.replace(/\bREŽIMSKI\b/g, "OPOZICIJA").replace(/\b([Rr])ežimsk(i|a|e|ih|im|og|om|u)\b/g, (w, R, suf) => (R === "R" ? "O" : "o") + "pozicion" + suf) : t;
   const fixAI = d => { (d.stories || []).forEach(x => { if (x.ai) for (const k in x.ai) x.ai[k] = relabel(x.ai[k]); }); ((d.briefing || {}).stories || []).concat((d.briefing || {}).blindspots || []).forEach(x => { if (x.ai) for (const k in x.ai) x.ai[k] = relabel(x.ai[k]); }); return d; };
   // story headlines are shown in Latin script everywhere; the outlets' own titles ("Kako su naslovili") stay as published
   const LATM = {"а":"a","б":"b","в":"v","г":"g","д":"d","ђ":"đ","е":"e","ж":"ž","з":"z","и":"i","ј":"j","к":"k","л":"l","љ":"lj","м":"m","н":"n","њ":"nj","о":"o","п":"p","р":"r","с":"s","т":"t","ћ":"ć","у":"u","ф":"f","х":"h","ц":"c","ч":"č","џ":"dž","ш":"š"};
