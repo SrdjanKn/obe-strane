@@ -51,7 +51,10 @@ def image_url(s):
     """Same illustration the site shows for the story (portrait, topic or section art), as a JPEG made for e-mail."""
     from seo import art_for
     p = art_for({"headline": latin(s["headline"]), "section": s.get("section") or "Vesti", "id": s["id"]})
-    return f"{SITE}img/mail/{p.parent.name}-{p.stem}.jpg"
+    name = f"{p.parent.name}-{p.stem}.jpg"
+    if not (Path(__file__).parent / "site" / "img" / "mail" / name).exists():    # no e-mail copy yet (run make_mail_images.py): no picture
+        return None
+    return f"{SITE}img/mail/{name}"
 
 
 def story_html(s, n, live_ids, blind=False):
@@ -70,7 +73,10 @@ def story_html(s, n, live_ids, blind=False):
     p, c, tot = split.get("pro_government", 0), split.get("critical", 0), s.get("sources", 0)
     cov = f'{tot} {form(tot, "medij")} · {p} {form(p, "pro_government")} · {c} {form(c, "critical")}'
     href = link(s, live_ids)
-    return (f'<div style="margin:0 0 28px;padding-bottom:24px;border-bottom:1px solid #ddd">'
+    src = image_url(s)
+    pic = (f'<a href="{href}"><img src="{src}" width="600" alt="" style="display:block;border:0;width:100%;max-width:600px;height:auto;'
+           f'border-radius:6px;margin:0 0 12px"></a>') if src else ""     # one picture on top, full width: no side-by-side table (broke on phones)
+    return (f'<div style="margin:0 0 28px;padding-bottom:24px;border-bottom:1px solid #ddd">{pic}'
             f'<div style="font-family:{META};font-size:12px;color:#666;margin:0 0 6px">{n}. {e(s.get("section", ""))} · {cov}</div>'
             f'<h2 style="margin:0 0 10px;font-family:{FONT};font-size:{"25" if n == 1 else "22"}px;line-height:1.22;font-weight:700;color:#121212">'
             f'<span style="color:#121212;text-decoration:none">{e(head)}</span></h2>'
@@ -95,7 +101,7 @@ def build(data):
              f'<div style="font-family:{FONT};color:#121212;max-width:600px;margin:0 auto">'
              f'<p style="margin:0 0 2px;font-family:{META};font-size:13px;color:#666">Jutarnji brifing · {e(date)}</p>'
              f'<h1 style="margin:0 0 22px;font-family:{FONT};font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em">Obe strane u 5 minuta</h1>{NOTE.get(b["day"], "")}{body}'
-             f'<p style="font-family:{META};font-size:12px;color:#777;line-height:1.5">Sažetke i opise uokviravanja piše AI model na osnovu naslova i uvoda članaka i mogu da sadrže greške. '
+             f'<p style="font-family:{META};font-size:12px;color:#777;line-height:1.5">Ilustracije: Obe strane. Sažetke i opise uokviravanja piše AI model na osnovu naslova i uvoda članaka i mogu da sadrže greške. '
              f'<a href="{SITE}metodologija/" style="color:#777">Kako radimo</a>. Vesti tokom dana: <a href="{SITE}" style="color:#777">obestrane.rs</a>.</p></div>')
     top = latin(stories[0]["headline"]) if stories else "Vesti dana"
     return f"Obe strane, {date}: {clip(top, 70)}", html_, b["day"]
