@@ -191,6 +191,9 @@ def art_for(rec):
     """Path of the illustration the site shows for this story: person portrait, else topic art, else section art."""
     h, img = rec["headline"], SITE / "img"
     best = None; hit = set()
+    _p = _plain(h)
+    if re.search(r"Tramp|Trump", h) and "kub" in _p and re.search(r"napad|udar|vojn|bombard|raket|izvel|agresij|invazij", _p):
+        return img / "teme" / "trump-kuba.webp"         # same rule as app.js personArt
     for k, pat, *n in PEOPLE:
         m = re.search(pat, h)
         if m:
