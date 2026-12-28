@@ -326,7 +326,9 @@
   const lvCard = (s, ratio = "3/2") => `<a class="lv-card" href="${link(s)}">${photo(s, ratio)}${secKick(s)}<div class="hl">${esc(s.headline)}</div>${lvDek(s)}${bar(s, 4)}<div style="margin-top:6px">${lvMeta(s)}</div></a>`;
   const lvRow = s => `<a class="lv-row${s.image ? "" : " no-pic"}" href="${link(s)}"><div>${secKick(s)}<div class="hl">${esc(s.headline)}</div>${bar(s, 4)}<div style="margin-top:6px">${lvMeta(s)}</div></div>${s.image ? photo(s, "1/1") : ""}</a>`;
   const lvBs = s => `<a class="rail-item${s.image ? "" : " no-pic"}" href="${link(s)}"><div><div class="hl">${esc(s.headline)}</div>${silence(s)}</div>${s.image ? photo(s, "1/1") : ""}</a>`;
-  const lvOver = (s, ratio, tag) => `<a class="lv-over" href="${link(s)}">${photo(s, ratio, true)}<div class="lv-over-txt">${secKick(s, s.sources + " medija")}<${tag}${tag === "h2" && s.headline.length > 70 ? ` class="long${s.headline.length > 110 ? " xlong" : ""}"` : ""}>${esc(s.headline)}</${tag}><div class="lv-over-meta">Prvi je objavio ${esc(src(s.broke).name)} u ${clock(s.first)}</div></div></a>`;
+  // coverage widget inside the featured picture (like Ground News): split bar + share of opposition / pro-government media
+  const lvCov = s => s.sources ? `<div class="lv-cov" role="img" aria-label="${s.sources} medija: ${pct(s, "pro_government")}% opozicioni, ${pct(s, "critical")}% provladini"><div class="lv-cov-bar">${ORDER.filter(k => s.split[k]).map(k => `<i style="flex:${s.split[k]};background:${VAR[k]}"></i>`).join("")}</div><div class="lv-cov-row"><span><i class="dot" style="background:${VAR.pro_government}"></i><b>${pct(s, "pro_government")}%</b> opozicioni</span><span class="lv-cov-n">${s.sources} medija</span><span><b>${pct(s, "critical")}%</b> provladini<i class="dot" style="background:${VAR.critical}"></i></span></div></div>` : "";
+  const lvOver = (s, ratio, tag) => `<a class="lv-over" href="${link(s)}">${photo(s, ratio, true)}<div class="lv-over-txt">${secKick(s)}<${tag}${tag === "h2" && s.headline.length > 70 ? ` class="long${s.headline.length > 110 ? " xlong" : ""}"` : ""}>${esc(s.headline)}</${tag}>${lvCov(s)}<div class="lv-over-meta">Prvi je objavio ${esc(src(s.broke).name)} u ${clock(s.first)}</div></div></a>`;
   const lvHead = (title, href, label) => `<div class="sec-head"><h2>${title}</h2>${href ? `<a href="${href}">${label} →</a>` : ""}</div>`;
 
   const INTRO_KEY = "os_intro_seen";
@@ -386,7 +388,7 @@
           <div class="lv-under">
             ${top.image && top.image_source ? `<div class="meta" style="margin-bottom:8px">Fotografija: ${esc(src(top.image_source).name)}</div>` : ""}
             ${top.summary ? `<p class="dek">${esc(tidy(top.summary, 220))}</p>` : ""}
-            ${bar(top, 8)}${barKey()}${cov(top)}
+            ${bar(top, 8)}${barKey()}
             ${quotes(top)}
           </div>
           ${liveTrack() || pulse()}

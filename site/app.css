@@ -1337,3 +1337,16 @@ html,body{overflow-x:clip;max-width:100%}
 .soc-f a{width:38px;height:38px;border:1px solid rgba(255,255,255,.35);opacity:1}
 .soc-f a:hover{background:#F5B800;border-color:#F5B800;color:#000}
 @media (max-width:640px){.soc-u{margin-right:8px}.soc-u a{width:28px;height:28px}}
+
+/* coverage widget inside the featured picture */
+.lv-cov{margin:16px auto 0;max-width:460px}
+.lv-cov-bar{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.2)}
+.lv-cov-bar i{display:block;min-width:3px}
+.lv-cov-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font:500 13px/1.2 var(--sans);color:#fff}
+.lv-cov-row b{font-weight:800}
+.lv-cov-row .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px;vertical-align:0;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+.lv-cov-row span:first-child .dot{margin-left:0}.lv-cov-row span:last-child .dot{margin-right:0}
+.lv-cov-n{opacity:.85}
+.lv-over h3~.lv-cov{max-width:320px;margin-top:12px}
+.lv-over h3~.lv-cov .lv-cov-row{font-size:12px}
+@media (max-width:640px){.lv-cov{max-width:none;margin-top:12px}.lv-cov-row{font-size:12px}.lv-cov-n{display:none}}
